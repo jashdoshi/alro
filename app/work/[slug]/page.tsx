@@ -131,7 +131,7 @@ export default async function WorkDetailPage({ params }: Props) {
           </Link>
         }
         aside={
-          <aside className="glass grid gap-4 rounded-[1.5rem] p-6 md:p-8" aria-label="How to read this">
+          <aside className="surface grid gap-4 rounded-[1.5rem] p-6 md:p-8" aria-label="How to read this">
             <span className="eyebrow">How to read this</span>
             <span className="chip w-fit max-w-full truncate">{item.label}</span>
             <p className="font-serif text-[1.25rem] leading-snug">{item.readingNote}</p>

@@ -62,11 +62,6 @@ export default function Home() {
     <>
       {/* ═════════ 02 · HERO ═════════ */}
       <section data-hero-root className="relative overflow-x-clip pb-[clamp(2rem,5vh,3.5rem)] pt-[clamp(7.5rem,17vh,10rem)]">
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%]"
-          style={{ background: "radial-gradient(55% 85% at 15% 100%, rgb(var(--ink-rgb) / .05), transparent 70%), radial-gradient(45% 75% at 85% 100%, rgb(var(--mist-rgb) / .9), transparent 72%)" }}
-          aria-hidden="true"
-        />
         <div className="wrap relative">
           <h1 className="flex flex-col font-serif leading-[0.98] tracking-[-0.025em]">
             <span className="block w-fit text-[clamp(2.5rem,7.6vw,8.2rem)] will-change-transform md:whitespace-nowrap" data-hero="top">
@@ -89,7 +84,7 @@ export default function Home() {
                 We design websites that make a business look as good as it is, and build AI systems that help its team find what it already knows.
               </p>
               <div className="flex flex-col items-start gap-6 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link href={routes.services} className="btn liquid" data-hero="cta" data-magnetic="0.3">
+                <Link href={routes.services} className="btn liquid" data-hero="cta">
                   <Swap>Explore what we do</Swap>
                   <Arrow />
                 </Link>
@@ -110,19 +105,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* velocity marquee — the two service vocabularies */}
-      <div className="marquee" data-marquee aria-hidden="true">
-        <div className="mtrack" data-marquee-track data-marquee-speed="70">
-          <div className="mgroup">
-            {["Strategy", "Design", "Development", "Interactions", "Company Knowledge", "AI Assistants", "Automations", "Integrations"].map((w) => (
-              <span key={w} className="contents">
-                <span>{w}</span>
-                <span className="dot">✦</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
 
       <div className="relative" data-flow-wrap>
         {/* scroll-drawn line behind the services */}
@@ -144,7 +126,7 @@ export default function Home() {
             />
             <div className="mt-[clamp(2.5rem,5vw,4rem)] grid gap-6 lg:grid-cols-2">
               {services.map((s, k) => (
-                <article key={s.n} className="panel glass flex flex-col gap-8" data-reveal="fade">
+                <article key={s.n} className="panel surface flex flex-col gap-8" data-reveal="fade">
                   <div className="relative overflow-hidden rounded-2xl" data-clip>
                     {k === 0 ? <WebsiteCraft /> : <BrainFlow />}
                   </div>
@@ -334,7 +316,7 @@ export default function Home() {
 /** Websites: exceptional web craft — a type-led page in a browser frame. */
 function WebsiteCraft() {
   return (
-    <div className="frost-field frost-field--web relative aspect-[16/10] p-[6%]" data-clip-img>
+    <div className="plate aspect-[16/10] p-[6%]" data-clip-img>
       <div className="window h-full">
         <div className="window-bar">
           <i />

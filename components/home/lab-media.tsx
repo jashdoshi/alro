@@ -89,7 +89,7 @@ function Scene({ kind, alt }: { kind: SceneKind; alt: boolean }) {
 
   return (
     <div
-      className={`absolute inset-0 grid place-items-center p-[7%] ${kind === "assistant" ? "frost-field frost-field--assistant" : ""}`}
+      className={`absolute inset-0 grid place-items-center p-[7%] ${kind === "assistant" ? "plate" : ""}`}
       style={background ? { background } : undefined}
     >
       {(kind === "story" || kind === "design") && (

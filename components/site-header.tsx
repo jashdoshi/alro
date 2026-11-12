@@ -13,7 +13,7 @@ const links = [
   { href: routes.about, label: "About" },
 ];
 
-/** Floating glass pill: wordmark, three light links with a sliding pill, one black button. */
+/** Floating surface pill: wordmark, three light links with a sliding pill, one black button. */
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -29,7 +29,7 @@ export function SiteHeader() {
   return (
     <>
       <header id="siteHeader" className="fixed inset-x-0 top-[calc(16px+env(safe-area-inset-top,0px))] z-50 px-4">
-        <nav className="glass mx-auto flex max-w-[46rem] items-center justify-between gap-4 rounded-full py-2.5 pl-6 pr-3" aria-label="Primary">
+        <nav className="surface mx-auto flex max-w-[46rem] items-center justify-between gap-4 rounded-full py-2.5 pl-6 pr-3" aria-label="Primary">
           <Link href={routes.home} className="block text-copy no-underline" aria-label="alro. home">
             <Logo className="h-[22px] w-auto" />
           </Link>
@@ -42,7 +42,7 @@ export function SiteHeader() {
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href={routes.contact} className="btn liquid sm hidden md:inline-flex" data-magnetic="0.25">
+            <Link href={routes.contact} className="btn liquid sm hidden md:inline-flex">
               <Swap>Let’s talk</Swap>
               <Arrow />
             </Link>

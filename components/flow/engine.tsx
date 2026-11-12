@@ -18,16 +18,13 @@ import { useEffect, useRef } from "react";
  *   data-clip (+ [data-clip-img])         clip-path reveal with inner scale
  *   data-parallax                         image yPercent drift
  *   data-drift                            ghost numerals slide against scroll
- *   data-magnetic="0.3"                   magnetic pull
  *   data-cursor-label="View" · data-cursor-invert · data-cursor-flower
- *   data-marquee / data-marquee-track     velocity-reactive marquee
  *   data-flow-line                        svg path drawn by scroll
  *   data-steps / data-step                process timeline active state
  *   data-nav-pill · #siteHeader           sliding hover pill, hide on scroll
  */
 
 let lenis: Lenis | null = null;
-let velocity = 0;
 /* the header drops in once per visit, not on every route */
 let headerIn = false;
 
@@ -66,10 +63,7 @@ export function FlowEngine() {
         touchMultiplier: 1.5,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       });
-      lenis.on("scroll", (e: Lenis) => {
-        velocity = e.velocity || 0;
-        ScrollTrigger.update();
-      });
+      lenis.on("scroll", ScrollTrigger.update);
       const raf = (t: number) => lenis?.raf(t * 1000);
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
@@ -174,8 +168,7 @@ export function FlowEngine() {
     };
     if (pre && !html.classList.contains("pl-skip") && !reduce) {
       lenis?.stop();
-      const logo = pre.querySelector(".pl-logo-mark"), tag = pre.querySelector(".pl-tag"), cnt = pre.querySelector(".pl-count") as HTMLElement;
-      const n = { v: 0 };
+      const logo = pre.querySelector(".pl-logo-in"), fill = pre.querySelector(".pl-logo-fill"), tag = pre.querySelector(".pl-tag");
       gsap
         .timeline({
           onComplete: () => {
@@ -187,13 +180,10 @@ export function FlowEngine() {
           },
         })
         .set(pre, { yPercent: 0 })
-        .from(logo, { yPercent: 130, duration: 0.9, ease: "power4.out" })
-        .to(tag, { opacity: 1, duration: 0.5 }, "-=0.4")
-        .to(cnt, { opacity: 1, duration: 0.4 }, "<")
-        .to(n, { v: 100, duration: 1.3, ease: "power2.inOut", onUpdate: () => void (cnt.textContent = String(Math.round(n.v))) }, 0.35)
-        .to(logo, { yPercent: -130, duration: 0.6, ease: "power3.in" }, "+=0.05")
-        .to([tag, cnt], { opacity: 0, duration: 0.35 }, "<")
-        .to(pre, { yPercent: -112, duration: 1.1, ease: "expo.inOut" }, "-=0.3")
+        .to(tag, { opacity: 1, duration: 0.5 }, 0.1)
+        .fromTo(fill, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "power2.inOut" }, 0.1)
+        .to([logo, tag], { opacity: 0, y: -16, duration: 0.45, ease: "power2.in" }, "+=0.2")
+        .to(pre, { yPercent: -112, duration: 1.1, ease: "expo.inOut" }, "-=0.2")
         .add(markReady, "-=0.75");
     } else {
       if (pre) pre.style.display = "none";
@@ -242,7 +232,6 @@ export function FlowEngine() {
   /* ───────── per route: everything that scans the page ───────── */
   useEffect(() => {
     const reduce = REDUCE();
-    const fine = FINE();
     lenis?.scrollTo(0, { immediate: true });
 
     // uncover after a transition
@@ -261,6 +250,7 @@ export function FlowEngine() {
     }
 
     const offs: (() => void)[] = [];
+    let dead = false;
     const ctx = gsap.context(() => {
       /* masked lines */
       const pad = (s: SplitText) =>
@@ -320,9 +310,9 @@ export function FlowEngine() {
        */
       const arm = (el: Element) => el.setAttribute("data-armed", "");
 
-      // masked lines: re-split when fonts load or the width changes, keeping
-      // whatever state the reveal has reached, so line breaks never jump
-      gsap.utils.toArray<HTMLElement>('[data-reveal="lines"]').forEach((el) => {
+      // masked lines: split once the fonts are in (re-split if the width
+      // changes), keeping whatever state the reveal has reached
+      const splitLines = () => gsap.utils.toArray<HTMLElement>('[data-reveal="lines"]').forEach((el) => {
         let shown = false;
         let split: SplitText | null = null;
         SplitText.create(el, {
@@ -346,6 +336,11 @@ export function FlowEngine() {
           },
         });
       });
+      if (document.fonts?.status === "loaded" || !document.fonts) splitLines();
+      else
+        document.fonts.ready.then(() => {
+          if (!dead) ctx.add(splitLines);
+        });
       gsap.utils.toArray<HTMLElement>('[data-reveal="fade"]').forEach((el) => {
         gsap.fromTo(el, { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.1, ease: "power4.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } });
         arm(el);
@@ -409,49 +404,6 @@ export function FlowEngine() {
           }),
         );
       });
-
-      /* velocity marquee */
-      gsap.utils.toArray<HTMLElement>("[data-marquee-track]").forEach((track) => {
-        const base = track.children[0] as HTMLElement;
-        if (!base) return;
-        while (track.scrollWidth < innerWidth * 2 && track.children.length < 8) {
-          const c = base.cloneNode(true) as HTMLElement;
-          c.setAttribute("aria-hidden", "true");
-          track.appendChild(c);
-        }
-        const speed = Number(track.dataset.marqueeSpeed) || 70;
-        const w = base.offsetWidth;
-        const tw = gsap.to(track, { x: -w, duration: w / speed, ease: "none", repeat: -1 });
-        const skew = gsap.quickTo(track, "skewX", { duration: 0.4, ease: "power2.out" });
-        const tick = () => {
-          const v = Math.min(Math.abs(velocity) / 60, 4);
-          tw.timeScale(gsap.utils.interpolate(tw.timeScale(), 1 + v, 0.08));
-          skew(gsap.utils.clamp(-8, 8, velocity * 0.08));
-        };
-        gsap.ticker.add(tick);
-        offs.push(() => {
-          gsap.ticker.remove(tick);
-          track.querySelectorAll("[aria-hidden=true]").forEach((c) => c !== base && c.remove());
-        });
-      });
-
-      /* magnetic */
-      if (fine) {
-        gsap.utils.toArray<HTMLElement>("[data-magnetic]").forEach((el) => {
-          const s = parseFloat(el.dataset.magnetic || "") || 0.35;
-          const move = (e: MouseEvent) => {
-            const r = el.getBoundingClientRect();
-            gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * s, y: (e.clientY - r.top - r.height / 2) * s, duration: 0.4, ease: "power3.out" });
-          };
-          const leave = () => gsap.to(el, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.4)" });
-          el.addEventListener("mousemove", move);
-          el.addEventListener("mouseleave", leave);
-          offs.push(() => {
-            el.removeEventListener("mousemove", move);
-            el.removeEventListener("mouseleave", leave);
-          });
-        });
-      }
     });
 
     /* nav pill */
@@ -514,6 +466,7 @@ export function FlowEngine() {
     document.fonts?.ready.then(refresh);
 
     return () => {
+      dead = true;
       removeEventListener("load", refresh);
       offs.forEach((f) => f());
       ctx.revert();

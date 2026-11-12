@@ -82,7 +82,7 @@ export default function WebsitesPage() {
         lead="Your first meeting with a potential customer often happens without you in the room. We build distinctive websites that tell your story, earn attention and make that introduction count."
         actions={
           <>
-            <Link href={enquire} className="btn liquid min-h-11" data-magnetic="0.3">
+            <Link href={enquire} className="btn liquid min-h-11">
               <Swap>Start a project</Swap>
               <Arrow />
             </Link>
@@ -95,19 +95,6 @@ export default function WebsitesPage() {
         aside={<SiteCraft />}
       />
 
-      {/* velocity marquee: the skeleton's website vocabulary */}
-      <div className="marquee" data-marquee aria-hidden="true">
-        <div className="mtrack" data-marquee-track data-marquee-speed="70">
-          <div className="mgroup">
-            {["Strategy", "Design", "Development", "Interactions", "Typography", "Accessibility", "Performance", "Handover"].map((w) => (
-              <span key={w} className="contents">
-                <span>{w}</span>
-                <span className="dot">✦</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* ═════════ WHAT WE MAKE ═════════ */}
       <section className="section">
@@ -174,7 +161,7 @@ export default function WebsitesPage() {
               Hosting, domains, fonts and subscriptions are listed separately, with accounts opened in your name where we can.
             </p>
           </div>
-          <article className="panel glass" data-reveal="fade">
+          <article className="panel surface" data-reveal="fade">
             <ul className="relative grid gap-x-10 sm:grid-cols-2">
               {deliverables.map((d, k) => (
                 <li key={d.t} className={`grid grid-cols-[1.5rem_minmax(0,1fr)] gap-4 border-ink/12 py-5 ${k > 0 ? "border-t" : ""} ${k === 1 ? "sm:border-t-0" : ""}`}>
@@ -280,7 +267,7 @@ export default function WebsitesPage() {
       {/* ═════════ ENQUIRY ═════════ */}
       <section className="section !pt-0">
         <div className="wrap">
-          <article className="panel glass grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end" data-reveal="fade">
+          <article className="panel surface grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end" data-reveal="fade">
             <div className="relative grid gap-5">
               <span className="eyebrow">Project enquiry</span>
               <h2 className="h2 max-w-[18ch]">
@@ -299,7 +286,7 @@ export default function WebsitesPage() {
                   </li>
                 ))}
               </ul>
-              <Link href={enquire} className="btn liquid min-h-11 w-fit" data-magnetic="0.3">
+              <Link href={enquire} className="btn liquid min-h-11 w-fit">
                 <Swap>Start a project</Swap>
                 <Arrow />
               </Link>

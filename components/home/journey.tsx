@@ -63,7 +63,7 @@ export function Journey() {
         })}
       </div>
 
-      <div id="journey-panel" role="tabpanel" aria-labelledby={`journey-tab-${i}`} className="glass grid gap-3 rounded-[1.5rem] p-6 md:grid-cols-[10rem_1fr] md:items-baseline md:gap-8 md:p-8" aria-live="polite">
+      <div id="journey-panel" role="tabpanel" aria-labelledby={`journey-tab-${i}`} className="surface grid gap-3 rounded-[1.5rem] p-6 md:grid-cols-[10rem_1fr] md:items-baseline md:gap-8 md:p-8" aria-live="polite">
         <span className="tiny">
           Step {String(i + 1).padStart(2, "0")} — {steps[i].label}
         </span>

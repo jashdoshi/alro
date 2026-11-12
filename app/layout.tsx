@@ -38,10 +38,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <div className="preloader" data-preloader aria-hidden="true">
           <div className="pl-logo">
-            <Logo className="pl-logo-mark" />
+            <div className="pl-logo-in">
+              <Logo className="pl-logo-mark" />
+              <Logo className="pl-logo-fill" />
+            </div>
           </div>
           <div className="pl-tag">design. engineering. intelligence.</div>
-          <div className="pl-count">0</div>
         </div>
 
         <SiteHeader />

@@ -176,7 +176,7 @@ export function ContactFormV3({ initialTopic }: { initialTopic?: Topic }) {
           </Link>
           .
         </p>
-        <button type="submit" className="btn liquid min-h-12" data-magnetic="0.3" disabled={pending} aria-disabled={pending}>
+        <button type="submit" className="btn liquid min-h-12" disabled={pending} aria-disabled={pending}>
           <Swap>{pending ? "Sending" : "Send your note"}</Swap>
           <Arrow />
         </button>

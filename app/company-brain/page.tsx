@@ -130,7 +130,7 @@ export default function CompanyBrainPage() {
         lead="In a document. A spreadsheet. A conversation from last Tuesday. We connect your company knowledge and build intelligent workflows so your team can spend less time looking for things and more time getting things done."
         actions={
           <>
-            <Link href={pilotHref} className="btn liquid" data-magnetic="0.3">
+            <Link href={pilotHref} className="btn liquid">
               <Swap>Explore a pilot</Swap>
               <Arrow />
             </Link>
@@ -243,7 +243,7 @@ export default function CompanyBrainPage() {
           {/* illustrative cards */}
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {useCases.map((u) => (
-              <article key={u.t} className="panel glass flex flex-col gap-6" data-reveal="fade">
+              <article key={u.t} className="panel surface flex flex-col gap-6" data-reveal="fade">
                 <span className="tiny relative">Illustrative · {jobLabel[u.job]}</span>
                 <h3 className="relative text-[clamp(1.6rem,2.4vw,1.9rem)] leading-tight">{u.t}</h3>
                 <p className="body relative">{u.c}</p>
@@ -313,7 +313,7 @@ export default function CompanyBrainPage() {
               </p>
             </div>
 
-            <div className="panel glass grid content-start gap-8" data-reveal="fade">
+            <div className="panel surface grid content-start gap-8" data-reveal="fade">
               <div className="grid gap-4">
                 <span className="tiny">Tool categories we typically assess</span>
                 <div className="chips">
@@ -402,7 +402,7 @@ export default function CompanyBrainPage() {
           />
           <div className="grid gap-6 lg:grid-cols-3">
             {deployment.options.map((o, k) => (
-              <article key={o.title} className="panel glass flex flex-col gap-6" data-reveal="fade">
+              <article key={o.title} className="panel surface flex flex-col gap-6" data-reveal="fade">
                 <span className="ico relative">
                   <Icon name={deployIcons[k]} />
                 </span>
@@ -451,7 +451,7 @@ export default function CompanyBrainPage() {
               }
               lead="One workflow, not a company-wide transformation. Each stage is scoped and priced on its own, and you can stop after any of them."
             />
-            <div className="glass grid gap-3 rounded-[1.5rem] p-6 md:p-8" data-reveal="fade">
+            <div className="surface grid gap-3 rounded-[1.5rem] p-6 md:p-8" data-reveal="fade">
               <span className="tiny">A first pilot includes</span>
               <p className="font-serif text-[clamp(1.25rem,2.2vw,1.6rem)] leading-snug">
                 [One workflow, up to [n] connected sources, [n] weeks, a fixed price, and the criteria it will be judged against.]
@@ -498,7 +498,7 @@ export default function CompanyBrainPage() {
       {/* ═════════ PILOT ENQUIRY ═════════ */}
       <section className="section">
         <div className="wrap">
-          <div className="panel glass grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end" data-reveal="fade">
+          <div className="panel surface grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end" data-reveal="fade">
             <div className="relative grid gap-5">
               <span className="eyebrow">Pilot enquiry</span>
               <h2 className="h2 max-w-[20ch]">
@@ -509,7 +509,7 @@ export default function CompanyBrainPage() {
               </p>
             </div>
             <div className="relative flex flex-col items-start gap-6 lg:items-end">
-              <Link href={pilotHref} className="btn liquid" data-magnetic="0.3">
+              <Link href={pilotHref} className="btn liquid">
                 <Swap>Explore a pilot</Swap>
                 <Arrow />
               </Link>

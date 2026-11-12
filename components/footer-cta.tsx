@@ -35,7 +35,7 @@ export function FooterCta() {
               ))}
             </div>
             <div>
-              <Link href={routes.contact} className="btn mist-btn" data-magnetic="0.3">
+              <Link href={routes.contact} className="btn mist-btn">
                 <Swap>Start a conversation</Swap>
                 <Arrow />
               </Link>

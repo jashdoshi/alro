@@ -26,11 +26,6 @@ export function PageHero({
   const fs = size === "lg" ? "text-[clamp(2.4rem,7vw,7.4rem)]" : "text-[clamp(2.2rem,5.6vw,5.6rem)]";
   return (
     <section data-hero-root className="relative overflow-x-clip pb-[clamp(3rem,7vh,5rem)] pt-[clamp(7.5rem,17vh,10rem)]">
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%]"
-        style={{ background: "radial-gradient(55% 85% at 15% 100%, rgb(var(--ink-rgb) / .045), transparent 70%), radial-gradient(45% 75% at 85% 100%, rgb(var(--mist-rgb) / .9), transparent 72%)" }}
-        aria-hidden="true"
-      />
       <div className="wrap relative">
         <span className="eyebrow wide" data-hero="kicker">
           {eyebrow}

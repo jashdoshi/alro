@@ -12,18 +12,7 @@ export function SiteFooter() {
     <footer id="contact" className="on-dark relative overflow-hidden" data-cursor-invert>
       <FooterCta />
 
-      <div className="marquee mt-[clamp(4rem,9vw,7rem)]" data-marquee aria-hidden="true">
-        <div className="mtrack" data-marquee-track data-marquee-speed="60">
-          <div className="mgroup">
-            <span>Make a good impression</span>
-            <span className="dot">✦</span>
-            <span>Then make good on it</span>
-            <span className="dot">✦</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="wrap flex flex-col gap-6 py-10 text-[13px] text-mist/55 md:flex-row md:items-center md:justify-between">
+      <div className="wrap mt-[clamp(4rem,9vw,7rem)] flex flex-col gap-6 border-t border-mist/10 py-10 text-[13px] text-mist/55 md:flex-row md:items-center md:justify-between">
         <p className="flex items-center gap-4">
           <Logo className="h-[20px] w-auto self-center text-paper" />
           <span>design. engineering. intelligence.</span>

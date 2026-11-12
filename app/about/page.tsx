@@ -80,7 +80,7 @@ export default function AboutPage() {
         lead="alro is two founders with complementary strengths. One makes businesses show up better: design and frontend development. The other makes teams work better: AI and systems. You get both in the same conversation, and you work with us directly."
         actions={
           <>
-            <Link href={routes.contact} className="btn liquid min-h-11" data-magnetic="0.3">
+            <Link href={routes.contact} className="btn liquid min-h-11">
               <Swap>Start a conversation</Swap>
               <Arrow />
             </Link>
@@ -171,7 +171,7 @@ export default function AboutPage() {
           />
           <div className="grid gap-6 lg:grid-cols-2">
             {expertise.map((e) => (
-              <article key={e.n} className="panel glass flex flex-col gap-8" data-reveal="fade">
+              <article key={e.n} className="panel surface flex flex-col gap-8" data-reveal="fade">
                 <span className="tiny relative">{e.role}</span>
                 <div className="relative grid gap-4">
                   <h3 className="h3">{e.t}</h3>
@@ -230,7 +230,7 @@ export default function AboutPage() {
             }
           />
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="panel glass grid content-start gap-6" data-reveal="fade">
+            <div className="panel surface grid content-start gap-6" data-reveal="fade">
               <h3 className="font-serif text-[1.75rem]">A good fit</h3>
               <ul className="grid">
                 {fit.map((t) => (
@@ -278,7 +278,7 @@ export default function AboutPage() {
             ))}
           </div>
           <div className="flex justify-center pt-[clamp(1rem,3vw,2rem)]">
-            <Link href={routes.contact} className="btn liquid min-h-11" data-magnetic="0.3">
+            <Link href={routes.contact} className="btn liquid min-h-11">
               <Swap>Start a conversation</Swap>
               <Arrow />
             </Link>

@@ -82,9 +82,6 @@ export default function WorkPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             {evidence.map((e) => (
               <article key={e.n} className="panel glass flex flex-col gap-8" data-reveal="fade">
-                <span className="ghost-num" data-drift aria-hidden="true">
-                  {e.n}
-                </span>
                 <div className="relative grid gap-4">
                   <span className="tiny">Evidence — {e.n}</span>
                   <h3 className="h3">{e.title}</h3>

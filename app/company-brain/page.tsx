@@ -4,6 +4,7 @@ import { FaqList, type FaqItem } from "@/components/brain/faq-list";
 import { Arrow, SectionHead, Swap } from "@/components/flow/bits";
 import { PageHero } from "@/components/flow/page-hero";
 import { BrainDemo } from "@/components/home/brain-demo";
+import { Illo, type IlloName } from "@/components/illustrations/illo";
 import { Journey } from "@/components/home/journey";
 import { ciJobs, ciStatus, deployment, faqCI, tracks } from "@/lib/content";
 import { email, routes } from "@/lib/routes";
@@ -34,11 +35,11 @@ const frustrations = [
   { t: "The latest version is the one called ‘final-v3’.", c: "Probably. Unless someone saved over it, or sent a newer one by email." },
 ];
 
-const pillars = [
-  { t: "Connected knowledge", c: "The information your team needs, without the scavenger hunt.", icon: "nodes" },
-  { t: "Context-aware assistance", c: "Answers grounded in your business, not just plausible-sounding guesses.", icon: "chat" },
-  { t: "Workflow automation", c: "Less copying, chasing and updating. More time for the work that matters.", icon: "loop" },
-] as const;
+const pillars: { t: string; c: string; illo: IlloName }[] = [
+  { t: "Connected knowledge", c: "What your team needs, without the scavenger hunt.", illo: "connected" },
+  { t: "Answers with sources", c: "Grounded in your business, not plausible-sounding guesses.", illo: "cited" },
+  { t: "Less busywork", c: "Less copying, chasing and updating between tools.", illo: "automate" },
+];
 
 const readingNotes = [
   { t: "Answers show their sources.", c: "Each answer points back to where it came from, so a person can check it rather than take it on trust." },
@@ -187,23 +188,20 @@ export default function CompanyBrainPage() {
           </div>
 
           <div className="grid gap-8 border-t border-ink/12 pt-10 md:grid-cols-3 md:gap-10" data-reveal-group>
-            {readingNotes.map((n, k) => (
+            {readingNotes.map((n) => (
               <div key={n.t} className="grid content-start gap-3">
-                <span className="tiny">How to read it — {String(k + 1).padStart(2, "0")}</span>
                 <h3 className="text-[1.35rem] leading-snug">{n.t}</h3>
                 <p className="body">{n.c}</p>
               </div>
             ))}
           </div>
 
-          <div className="grid gap-px overflow-hidden rounded-[1.5rem] border border-ink/12 bg-ink/12 md:grid-cols-3" data-reveal-group>
+          <div className="grid gap-x-6 gap-y-12 md:grid-cols-3" data-reveal-group>
             {pillars.map((p) => (
-              <div key={p.t} className="grid content-start gap-4 bg-paper p-7">
-                <span className="ico">
-                  <Icon name={p.icon} />
-                </span>
-                <h3 className="text-[1.5rem]">{p.t}</h3>
-                <p className="body">{p.c}</p>
+              <div key={p.t} className="icard">
+                <Illo name={p.illo} />
+                <h3>{p.t}</h3>
+                <p>{p.c}</p>
               </div>
             ))}
           </div>
@@ -244,11 +242,8 @@ export default function CompanyBrainPage() {
 
           {/* illustrative cards */}
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {useCases.map((u, k) => (
+            {useCases.map((u) => (
               <article key={u.t} className="panel glass flex flex-col gap-6" data-reveal="fade">
-                <span className="ghost-num" data-drift aria-hidden="true">
-                  {String(k + 1).padStart(2, "0")}
-                </span>
                 <span className="tiny relative">Illustrative · {jobLabel[u.job]}</span>
                 <h3 className="relative text-[clamp(1.6rem,2.4vw,1.9rem)] leading-tight">{u.t}</h3>
                 <p className="body relative">{u.c}</p>
@@ -408,9 +403,6 @@ export default function CompanyBrainPage() {
           <div className="grid gap-6 lg:grid-cols-3">
             {deployment.options.map((o, k) => (
               <article key={o.title} className="panel glass flex flex-col gap-6" data-reveal="fade">
-                <span className="ghost-num" data-drift aria-hidden="true">
-                  {String(k + 1).padStart(2, "0")}
-                </span>
                 <span className="ico relative">
                   <Icon name={deployIcons[k]} />
                 </span>
@@ -507,9 +499,6 @@ export default function CompanyBrainPage() {
       <section className="section">
         <div className="wrap">
           <div className="panel glass grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end" data-reveal="fade">
-            <span className="ghost-num" data-drift aria-hidden="true">
-              a.
-            </span>
             <div className="relative grid gap-5">
               <span className="eyebrow">Pilot enquiry</span>
               <h2 className="h2 max-w-[20ch]">

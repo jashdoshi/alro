@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Arrow, SectionHead, Swap } from "@/components/flow/bits";
 import { PageHero, Underlined } from "@/components/flow/page-hero";
 import { LabMedia } from "@/components/home/lab-media";
-import { LineIcon, type LineIconName } from "@/components/websites/line-icon";
+import { Illo, type IlloName } from "@/components/illustrations/illo";
+import { LineIcon } from "@/components/websites/line-icon";
 import { OfferIndex, type Offer } from "@/components/websites/offer-index";
 import { routes } from "@/lib/routes";
 import { work } from "@/lib/work";
@@ -26,10 +27,10 @@ const offers: Offer[] = [
   { title: "Frontend build", line: "Already have a design? We build it properly: responsive, accessible and quick to load." },
 ];
 
-const principles: { t: string; c: string; icon: LineIconName }[] = [
-  { t: "Type first.", c: "Words and typography carry most of a website. We get them right before we decorate anything.", icon: "type" },
-  { t: "Motion with purpose.", c: "Movement should guide attention, not compete for it. And it steps aside for anyone who prefers less.", icon: "motion" },
-  { t: "Built to be maintained.", c: "Clean code, sensible structure and documentation, so changing a headline doesn’t need a phone call to us.", icon: "wrench" },
+const principles: { t: string; c: string; illo: IlloName }[] = [
+  { t: "Type first.", c: "Words and typography carry most of a website. We get them right before we decorate anything.", illo: "type" },
+  { t: "Motion with purpose.", c: "Movement should guide attention, not compete for it.", illo: "motion" },
+  { t: "Built to be maintained.", c: "Clean code and documentation, so changing a headline doesn’t need a call to us.", illo: "maintain" },
 ];
 
 const deliverables = [
@@ -44,27 +45,27 @@ const deliverables = [
   { t: "Documented handover", c: "Code, design files and decisions written down, so the site stays yours." },
 ];
 
-/* Skeleton section 07 headings and copy, with what each stage means on a website project. */
-const process = [
+/* Skeleton section 07 headings and copy. */
+const process: { t: string; c: string; illo: IlloName }[] = [
   {
     t: "Figure out the real problem.",
     c: "We get into your business, audience, existing tools and constraints. The goal is to solve the right problem, not just the most interesting one.",
-    site: ["Audience", "Positioning", "Current site review"],
+    illo: "discover",
   },
   {
     t: "Make the plan make sense.",
     c: "You’ll know what we’re building, why we’re building it, what it costs and what success should look like.",
-    site: ["Written proposal", "Page plan", "Timeline"],
+    illo: "plan",
   },
   {
     t: "Build. Test. Refine.",
     c: "We make the work tangible early, gather feedback and keep improving until it does what it’s supposed to.",
-    site: ["Art direction", "Design", "Development", "Real-device testing"],
+    illo: "build",
   },
   {
     t: "Launch isn’t the whole story.",
     c: "We hand over properly and can continue supporting, maintaining and improving what we’ve built.",
-    site: ["Launch", "Analytics", "Handover", "Optional care"],
+    illo: "care",
   },
 ];
 
@@ -121,9 +122,6 @@ export default function WebsitesPage() {
               }
               lead="One page or fifty, the brief doesn’t really change: tell your story clearly, earn attention and make the next step obvious."
             />
-            <p className="tiny max-w-[18rem] md:text-right" data-reveal="fade">
-              Strategy · Design · Development · Interactions
-            </p>
           </div>
           <OfferIndex offers={offers} href={enquire} />
         </div>
@@ -147,14 +145,12 @@ export default function WebsitesPage() {
               A template can get you online. It can’t make anyone remember you.
             </p>
           </div>
-          <div className="grid gap-10 border-t border-ink/12 pt-10 md:grid-cols-3" data-reveal-group>
+          <div className="grid gap-x-6 gap-y-12 pt-4 md:grid-cols-3" data-reveal-group>
             {principles.map((p) => (
-              <div key={p.t} className="grid content-start gap-4">
-                <span className="ico">
-                  <LineIcon name={p.icon} />
-                </span>
-                <h3 className="text-[1.6rem]">{p.t}</h3>
-                <p className="body">{p.c}</p>
+              <div key={p.t} className="icard">
+                <Illo name={p.illo} />
+                <h3>{p.t}</h3>
+                <p>{p.c}</p>
               </div>
             ))}
           </div>
@@ -179,9 +175,6 @@ export default function WebsitesPage() {
             </p>
           </div>
           <article className="panel glass" data-reveal="fade">
-            <span className="ghost-num" data-drift aria-hidden="true">
-              09
-            </span>
             <ul className="relative grid gap-x-10 sm:grid-cols-2">
               {deliverables.map((d, k) => (
                 <li key={d.t} className={`grid grid-cols-[1.5rem_minmax(0,1fr)] gap-4 border-ink/12 py-5 ${k > 0 ? "border-t" : ""} ${k === 1 ? "sm:border-t-0" : ""}`}>
@@ -218,17 +211,12 @@ export default function WebsitesPage() {
             {process.map((p, k) => (
               <li key={p.t} className={`step ${k === 0 ? "is-active" : ""}`} data-step>
                 <span className="dot">{String(k + 1).padStart(2, "0")}</span>
-                <div className="grid gap-3 pt-2.5">
-                  <h3 className="title text-[clamp(1.6rem,3vw,2.4rem)] leading-tight">{p.t}</h3>
-                  <p className="copy body max-w-[32rem]">{p.c}</p>
-                  <div className="copy chips mt-1">
-                    <span className="sr-only">On a website project:</span>
-                    {p.site.map((s) => (
-                      <span key={s} className="chip">
-                        {s}
-                      </span>
-                    ))}
+                <div className="grid gap-5 pt-2.5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-start sm:gap-8">
+                  <div className="grid gap-3">
+                    <h3 className="title text-[clamp(1.6rem,3vw,2.4rem)] leading-tight">{p.t}</h3>
+                    <p className="copy body max-w-[28rem]">{p.c}</p>
                   </div>
+                  <Illo name={p.illo} className="copy w-full max-w-[14rem]" />
                 </div>
               </li>
             ))}

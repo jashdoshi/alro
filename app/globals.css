@@ -20,6 +20,7 @@
   --shadow-rgb: 17 17 17;
   --glass-rgb: 255 255 255;
   --on-media: #fbfbf9;
+  --accent: #d9d1c0;
   --scene-a: #f1efea;
   --scene-b: #dedbd4;
   --scene-c: #c4c0b8;
@@ -46,6 +47,7 @@
   --shadow-rgb: 0 0 0;
   --glass-rgb: 18 18 18;
   --on-media: #b5ac9a;
+  --accent: #3b362d;
   --scene-a: #141414;
   --scene-b: #242424;
   --scene-c: #343434;
@@ -143,28 +145,32 @@
 
   /* ───────── type ───────── */
   .eyebrow {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: fit-content;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--grey);
   }
-  .eyebrow.wide {
-    letter-spacing: 0.3em;
+  .eyebrow::before {
+    content: "";
+    width: 20px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
   }
   .tiny {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: rgb(var(--grey-rgb) / 0.75);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgb(var(--grey-rgb) / 0.85);
   }
   .h2 {
     font-family: var(--font-serif);
-    font-size: clamp(2.25rem, 5vw, 3.75rem);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    font-size: clamp(2.4rem, 5.4vw, 4.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
   }
   .h3 {
     font-family: var(--font-serif);
@@ -173,9 +179,9 @@
   }
   .lead {
     font-size: 1.125rem;
-    line-height: 1.625;
-    color: rgb(var(--copy-rgb) / 0.7);
-    max-width: 40rem;
+    line-height: 1.6;
+    color: rgb(var(--copy-rgb) / 0.66);
+    max-width: 34rem;
   }
   .body {
     font-size: 15px;
@@ -222,8 +228,7 @@
     justify-content: center;
     gap: 10px;
     border-radius: 999px;
-    text-transform: uppercase;
-    font-weight: 700;
+    font-weight: 500;
     white-space: nowrap;
   }
   .btn svg {
@@ -235,9 +240,8 @@
   .liquid {
     background: rgb(var(--ink-rgb) / 0.92);
     color: var(--paper);
-    padding: 14px 24px;
-    font-size: 12px;
-    letter-spacing: 0.1em;
+    padding: 15px 26px;
+    font-size: 15px;
     position: relative;
     overflow: hidden;
     /* never transition transform: GSAP (intro, magnetic) owns it */
@@ -248,7 +252,7 @@
   }
   .liquid.sm {
     padding: 10px 18px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .liquid:hover {
     background: rgb(var(--ink-rgb) / 1);
@@ -275,9 +279,8 @@
     background: var(--mist);
     color: var(--copy);
     border: 1px solid var(--mist);
-    padding: 14px 32px;
-    font-size: clamp(0.9rem, 1.6vw, 1.15rem);
-    letter-spacing: 0.18em;
+    padding: 16px 32px;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
     transition:
       background-color 0.3s,
       color 0.3s,
@@ -294,10 +297,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    font-size: 15px;
+    font-weight: 500;
     text-decoration: none;
     color: var(--copy);
     border-bottom: 1px solid rgb(var(--ink-rgb) / 0.3);
@@ -322,10 +323,8 @@
   }
   .ghost-btn {
     font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 500;
     padding: 10px 18px;
     border-radius: 999px;
     border: 1px solid rgb(var(--ink-rgb) / 0.2);
@@ -384,10 +383,8 @@
     padding: 6px 12px;
     border-radius: 999px;
     border: 1px solid rgb(var(--ink-rgb) / 0.15);
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: rgb(var(--copy-rgb) / 0.6);
+    font-size: 13px;
+    color: rgb(var(--copy-rgb) / 0.65);
     white-space: nowrap;
   }
   .on-dark .chip {
@@ -447,6 +444,152 @@
   .ico svg {
     width: 24px;
     height: 24px;
+  }
+
+  /* ───────── illustrations (components/illustrations/illo.tsx) ───────── */
+  .illo {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 3 / 2;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background:
+      radial-gradient(circle, rgb(var(--ink-rgb) / 0.13) 1px, transparent 1.3px) 0 0 / 16px 16px,
+      rgb(var(--mist-rgb) / 0.5);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06);
+  }
+  .illo svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 4%;
+    overflow: visible;
+  }
+  .illo svg * {
+    vector-effect: non-scaling-stroke;
+  }
+  .illo .s,
+  .illo .f,
+  .illo .a,
+  .illo .g,
+  .illo .lens {
+    stroke: var(--ink);
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .illo .s {
+    fill: none;
+  }
+  .illo .f {
+    fill: var(--white);
+  }
+  .illo .a {
+    fill: var(--accent);
+  }
+  .illo .g {
+    fill: none;
+    stroke-opacity: 0.4;
+    stroke-dasharray: 3 4;
+  }
+  .illo .o {
+    stroke-opacity: 0.45;
+  }
+  .illo .thick {
+    stroke-width: 2.4;
+  }
+  .illo .acc {
+    stroke: var(--grey);
+    stroke-width: 2.4;
+  }
+  .illo .dot {
+    fill: var(--ink);
+  }
+  .illo .t {
+    fill: var(--ink);
+    font-family: var(--font-serif);
+  }
+  .illo .l {
+    fill: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .illo .l.o {
+    fill-opacity: 0.45;
+  }
+  .illo .faint {
+    opacity: 0.45;
+  }
+  .illo .lens {
+    fill: rgb(var(--glass-rgb) / 0.18);
+    stroke-width: 2.6;
+  }
+  .illo .handle {
+    stroke-width: 6;
+  }
+  .illo .flow {
+    animation: illo-flow 1.6s linear infinite;
+  }
+  .illo .flow-solid {
+    stroke-width: 2;
+    stroke-dasharray: 2 6;
+    animation: illo-flow 1s linear infinite;
+  }
+  .illo .pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: illo-pulse 3s var(--quint) infinite;
+  }
+  .illo .float {
+    animation: illo-float 5s ease-in-out infinite;
+  }
+  .illo .lift {
+    transition: transform 0.8s var(--quint);
+  }
+  .illo .sway {
+    transform-box: view-box;
+    transform-origin: 96px 108px;
+    animation: illo-sway 6s ease-in-out infinite;
+  }
+  .illo .sway-key {
+    transform-box: view-box;
+    transform-origin: 88px 84px;
+    animation: illo-sway 7s ease-in-out infinite;
+  }
+  .illo .needle {
+    transform-box: view-box;
+    transform-origin: 120px 80px;
+    animation: illo-needle 6s var(--flow-ease) infinite;
+  }
+  .illo .drive {
+    animation: illo-drive 7s ease-in-out infinite;
+  }
+  .illo .draw {
+    stroke-dasharray: 1;
+    animation: illo-draw 6s var(--quint) infinite;
+  }
+  :hover > .illo .lift,
+  .illo:hover .lift {
+    transform: translateY(-4px);
+  }
+
+  /* illustrated card: plate on top, a title, one line */
+  .icard {
+    display: grid;
+    align-content: start;
+    gap: 1.1rem;
+  }
+  .icard h3 {
+    font-size: clamp(1.4rem, 2vw, 1.7rem);
+    line-height: 1.15;
+  }
+  .icard p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgb(var(--copy-rgb) / 0.66);
+    max-width: 24rem;
   }
 
   /* interface window (hero, demos) */
@@ -1030,6 +1173,76 @@ html.flow.pl-skip [data-hero] {
     transform: translateY(-66.66%);
   }
 }
+@keyframes illo-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  35%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes illo-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes illo-pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes illo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes illo-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes illo-needle {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  40% {
+    transform: rotate(10deg);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes illo-drive {
+  0% {
+    transform: translateX(0);
+  }
+  70%,
+  100% {
+    transform: translateX(196px);
+  }
+}
 @keyframes caret {
   50% {
     opacity: 0;
@@ -1044,8 +1257,12 @@ html.flow.pl-skip [data-hero] {
   .scroll-line::after,
   .c-flower .c-orbit,
   .portfolio-preview__track,
-  [data-orbit] {
+  [data-orbit],
+  .illo * {
     animation: none !important;
+  }
+  .illo .draw {
+    stroke-dashoffset: 0;
   }
   *,
   *::before,

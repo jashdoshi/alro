@@ -8,9 +8,9 @@ import { Logo } from "./flow/logo";
 import { ThemeToggle } from "./flow/theme-toggle";
 
 const links = [
-  { href: routes.work, label: "work" },
-  { href: routes.services, label: "services" },
-  { href: routes.about, label: "about" },
+  { href: routes.work, label: "Work" },
+  { href: routes.services, label: "Services" },
+  { href: routes.about, label: "About" },
 ];
 
 /** Floating glass pill: wordmark, three light links with a sliding pill, one black button. */
@@ -33,7 +33,7 @@ export function SiteHeader() {
           <Link href={routes.home} className="block text-copy no-underline" aria-label="alro. home">
             <Logo className="h-[22px] w-auto" />
           </Link>
-          <div className="relative hidden items-center gap-7 text-[13px] font-medium uppercase tracking-[0.1em] text-copy/80 md:flex" data-nav-pill>
+          <div className="relative hidden items-center gap-7 text-[14px] font-medium text-copy/75 md:flex" data-nav-pill>
             {links.map((l) => (
               <Link key={l.label} href={l.href} className="relative z-[1] no-underline">
                 {l.label}
@@ -43,7 +43,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Link href={routes.contact} className="btn liquid sm hidden md:inline-flex" data-magnetic="0.25">
-              <Swap>let’s talk</Swap>
+              <Swap>Let’s talk</Swap>
               <Arrow />
             </Link>
             <button
@@ -83,13 +83,13 @@ export function SiteHeader() {
           </button>
         </div>
         <nav className="mt-14 grid gap-2" aria-label="Mobile">
-          {[{ href: routes.home, label: "home" }, ...links, { href: routes.contact, label: "let’s talk" }].map((l) => (
+          {[{ href: routes.home, label: "Home" }, ...links, { href: routes.contact, label: "Let’s talk" }].map((l) => (
             <Link key={l.label} href={l.href} onClick={() => setOpen(false)} className="font-serif text-[2.6rem] leading-tight text-mist no-underline">
               {l.label}
             </Link>
           ))}
         </nav>
-        <a href={`mailto:${email}`} className="mt-auto text-[13px] uppercase tracking-[0.2em] text-mist/70">
+        <a href={`mailto:${email}`} className="mt-auto text-[14px] text-mist/70">
           {email}
         </a>
       </div>

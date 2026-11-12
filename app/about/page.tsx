@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Arrow, SectionHead, Swap } from "@/components/flow/bits";
 import { Logo } from "@/components/flow/logo";
 import { PageHero, Underlined } from "@/components/flow/page-hero";
-import { LineIcon, type LineIconName } from "@/components/websites/line-icon";
+import { Illo, type IlloName } from "@/components/illustrations/illo";
+import { LineIcon } from "@/components/websites/line-icon";
 import { founderNote, founders } from "@/lib/content";
 import { routes } from "@/lib/routes";
 
@@ -35,11 +36,11 @@ const expertise = [
   },
 ];
 
-const approach: { t: string; c: string; icon: LineIconName }[] = [
-  { t: "A written proposal first.", c: "Deliverables, timeline and price, on paper. Nothing starts until you’ve agreed to it.", icon: "doc" },
-  { t: "You own the work.", c: "Design files, source code and documentation are handed over at the end. If something is built on a reusable core of ours, the proposal says exactly what’s yours.", icon: "key" },
-  { t: "You talk to the people doing it.", c: "You work directly with the founders, from the first call to handover. No account manager relaying messages in between.", icon: "people" },
-  { t: "Honest advice.", c: "If AI isn’t the right tool, we’ll say so. Same goes for a new website when the old one only needs a few fixes.", icon: "compass" },
+const approach: { t: string; c: string; illo: IlloName }[] = [
+  { t: "A written proposal first.", c: "Deliverables, timeline and price, on paper. Nothing starts until you’ve agreed to it.", illo: "proposal" },
+  { t: "You own the work.", c: "Design files, source code and documentation are handed over at the end. If something is built on a reusable core of ours, the proposal says exactly what’s yours.", illo: "own" },
+  { t: "You talk to the people doing it.", c: "You work directly with the founders, from the first call to handover. No account manager relaying messages in between.", illo: "direct" },
+  { t: "Honest advice.", c: "If AI isn’t the right tool, we’ll say so. Same goes for a new website when the old one only needs a few fixes.", illo: "honest" },
 ];
 
 const fit = [
@@ -57,10 +58,10 @@ const notFit = [
   "Your procurement requires an established vendor with a large team.",
 ];
 
-const philosophy: { t: string; c: string; icon: LineIconName }[] = [
-  { t: "Taste matters.", c: "Especially when everyone has access to the same tools.", icon: "eye" },
-  { t: "It has to work.", c: "Beyond the demo and after the launch.", icon: "check" },
-  { t: "Keep it useful.", c: "Complexity isn’t the same thing as value.", icon: "minus" },
+const philosophy: { t: string; c: string; illo: IlloName }[] = [
+  { t: "Taste matters.", c: "Especially when everyone has access to the same tools.", illo: "taste" },
+  { t: "It has to work.", c: "Beyond the demo and after the launch.", illo: "works" },
+  { t: "Keep it useful.", c: "Complexity isn’t the same thing as value.", illo: "simple" },
 ];
 
 const founderImages = ["/images/sumedh-kudav.jpg", "/images/jash-doshi.jpg"] as const;
@@ -171,9 +172,6 @@ export default function AboutPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             {expertise.map((e) => (
               <article key={e.n} className="panel glass flex flex-col gap-8" data-reveal="fade">
-                <span className="ghost-num" data-drift aria-hidden="true">
-                  {e.n}
-                </span>
                 <span className="tiny relative">{e.role}</span>
                 <div className="relative grid gap-4">
                   <h3 className="h3">{e.t}</h3>
@@ -208,14 +206,12 @@ export default function AboutPage() {
             }
             lead="Not a list of values for the wall. These are the things that happen on every project, whether it’s a website or a system."
           />
-          <div className="grid gap-px overflow-hidden rounded-[1.5rem] border border-ink/12 bg-ink/12 sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
+          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
             {approach.map((a) => (
-              <div key={a.t} className="grid content-start gap-4 bg-paper p-7">
-                <span className="ico">
-                  <LineIcon name={a.icon} />
-                </span>
-                <h3 className="text-[1.5rem] leading-tight">{a.t}</h3>
-                <p className="body">{a.c}</p>
+              <div key={a.t} className="icard">
+                <Illo name={a.illo} />
+                <h3>{a.t}</h3>
+                <p>{a.c}</p>
               </div>
             ))}
           </div>
@@ -272,14 +268,12 @@ export default function AboutPage() {
               </>
             }
           />
-          <div className="grid gap-10 border-t border-ink/12 pt-10 md:grid-cols-3" data-reveal-group>
+          <div className="grid gap-x-6 gap-y-12 md:grid-cols-3" data-reveal-group>
             {philosophy.map((p) => (
-              <div key={p.t} className="grid content-start gap-4">
-                <span className="ico">
-                  <LineIcon name={p.icon} />
-                </span>
-                <h3 className="text-[1.6rem]">{p.t}</h3>
-                <p className="body">{p.c}</p>
+              <div key={p.t} className="icard">
+                <Illo name={p.illo} />
+                <h3>{p.t}</h3>
+                <p>{p.c}</p>
               </div>
             ))}
           </div>

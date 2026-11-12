@@ -6,6 +6,7 @@ import { BrainFlow } from "@/components/home/brain-flow";
 import { Faq } from "@/components/home/faq";
 import { HeroWindows } from "@/components/home/hero-windows";
 import { LabMedia } from "@/components/home/lab-media";
+import { Illo, type IlloName } from "@/components/illustrations/illo";
 import { routes } from "@/lib/routes";
 import { work } from "@/lib/work";
 
@@ -16,8 +17,7 @@ const services = [
     n: "01",
     name: "Bespoke websites",
     line: "An introduction worth making.",
-    body: "Your first meeting with a potential customer often happens without you in the room. We build distinctive websites that tell your story, earn attention and make that introduction count.",
-    chips: ["Strategy", "Design", "Development", "Interactions"],
+    body: "Your first meeting with a customer often happens without you in the room. We make sure your website makes that introduction count.",
     cta: "Explore websites",
     href: routes.websites,
   },
@@ -25,31 +25,30 @@ const services = [
     n: "02",
     name: "Company Brain",
     line: "The answer is probably in there somewhere.",
-    body: "In a document. A spreadsheet. A conversation from last Tuesday. We connect your company knowledge and build intelligent workflows so your team can spend less time looking for things and more time getting things done.",
-    chips: ["Company Knowledge", "AI Assistants", "Automations", "Integrations"],
+    body: "In a document, a spreadsheet, a call from last Tuesday. We connect what your company knows, so your team spends less time looking for it.",
     cta: "Explore Company Brain",
     href: routes.companyBrain,
   },
 ];
 
-const pillars = [
-  { t: "Connected knowledge", c: "The information your team needs, without the scavenger hunt.", icon: "nodes" },
-  { t: "Context-aware assistance", c: "Answers grounded in your business, not just plausible-sounding guesses.", icon: "chat" },
-  { t: "Workflow automation", c: "Less copying, chasing and updating. More time for the work that matters.", icon: "loop" },
-] as const;
-
-const process = [
-  { t: "Figure out the real problem.", c: "We get into your business, audience, existing tools and constraints. The goal is to solve the right problem, not just the most interesting one." },
-  { t: "Make the plan make sense.", c: "You’ll know what we’re building, why we’re building it, what it costs and what success should look like." },
-  { t: "Build. Test. Refine.", c: "We make the work tangible early, gather feedback and keep improving until it does what it’s supposed to." },
-  { t: "Launch isn’t the whole story.", c: "We hand over properly and can continue supporting, maintaining and improving what we’ve built." },
+const pillars: { t: string; c: string; illo: IlloName }[] = [
+  { t: "Connected knowledge", c: "What your team needs, without the scavenger hunt.", illo: "connected" },
+  { t: "Answers with sources", c: "Grounded in your business, not plausible-sounding guesses.", illo: "cited" },
+  { t: "Less busywork", c: "Less copying, chasing and updating between tools.", illo: "automate" },
 ];
 
-const philosophy = [
-  { t: "Taste matters.", c: "Especially when everyone has access to the same tools.", icon: "eye" },
-  { t: "It has to work.", c: "Beyond the demo and after the launch.", icon: "check" },
-  { t: "Keep it useful.", c: "Complexity isn’t the same thing as value.", icon: "minus" },
-] as const;
+const process: { t: string; c: string; illo: IlloName }[] = [
+  { t: "Figure out the real problem.", c: "Your business, audience, tools and constraints. The right problem, not the most interesting one.", illo: "discover" },
+  { t: "Make the plan make sense.", c: "What we’re building, why, what it costs and what success looks like. In writing.", illo: "plan" },
+  { t: "Build. Test. Refine.", c: "Something real early, then feedback, then better, until it does its job.", illo: "build" },
+  { t: "Launch isn’t the whole story.", c: "A proper handover, and support afterwards if you want it.", illo: "care" },
+];
+
+const philosophy: { t: string; c: string; illo: IlloName }[] = [
+  { t: "Taste matters.", c: "Especially when everyone has access to the same tools.", illo: "taste" },
+  { t: "It has to work.", c: "Beyond the demo and after the launch.", illo: "works" },
+  { t: "Keep it useful.", c: "Complexity isn’t the same thing as value.", illo: "simple" },
+];
 
 const labKinds = {
   "company-knowledge-assistant": "assistant",
@@ -84,10 +83,10 @@ export default function Home() {
             </span>
           </h1>
 
-          <div className="mt-[clamp(2.5rem,6vh,4.5rem)] grid items-end gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <div className="mt-[clamp(2.5rem,6vh,4.5rem)] grid items-center gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
             <div className="grid max-w-[30rem] gap-7">
               <p className="text-[1.125rem] font-light leading-[1.625] text-copy/70" data-hero="text">
-                We build bespoke websites and AI-powered business systems. One helps your business show up better. The other helps your team work better.
+                We design websites that make a business look as good as it is, and build AI systems that help its team find what it already knows.
               </p>
               <div className="flex flex-col items-start gap-6 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link href={routes.services} className="btn liquid" data-hero="cta" data-magnetic="0.3">
@@ -135,7 +134,7 @@ export default function Home() {
         <section id="services" className="section relative z-[1] scroll-mt-24">
           <div className="wrap">
             <SectionHead
-              eyebrow="Services · Two things, done properly"
+              eyebrow="What we do"
               title={
                 <>
                   Two very different problems. <em>One place</em> to solve them.
@@ -146,12 +145,6 @@ export default function Home() {
             <div className="mt-[clamp(2.5rem,5vw,4rem)] grid gap-6 lg:grid-cols-2">
               {services.map((s, k) => (
                 <article key={s.n} className="panel glass flex flex-col gap-8" data-reveal="fade">
-                  <span className="ghost-num" data-drift aria-hidden="true">
-                    {s.n}
-                  </span>
-                  <div className="relative flex items-center justify-between">
-                    <span className="tiny">Service — {s.n}</span>
-                  </div>
                   <div className="relative overflow-hidden rounded-2xl" data-clip>
                     {k === 0 ? <WebsiteCraft /> : <BrainFlow />}
                   </div>
@@ -160,14 +153,7 @@ export default function Home() {
                     <p className="font-serif text-[1.35rem] italic leading-snug text-copy/80">{s.line}</p>
                     <p className="body max-w-[30rem]">{s.body}</p>
                   </div>
-                  <div className="relative mt-auto flex flex-wrap items-center justify-between gap-6">
-                    <div className="chips">
-                      {s.chips.map((c) => (
-                        <span key={c} className="chip">
-                          {c}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="relative mt-auto">
                     <Link href={s.href} className="line-link">
                       {s.cta}
                       <Arrow />
@@ -184,25 +170,23 @@ export default function Home() {
       <section id="brain" className="section relative overflow-hidden bg-mist/55">
         <div className="wrap grid gap-[clamp(2.5rem,5vw,4rem)]">
           <SectionHead
-            eyebrow="Company Brain · Make it concrete"
+            eyebrow="Company Brain"
             title={
               <>
                 Your business knows a lot. <em>Finding it</em> shouldn’t be a full-time job.
               </>
             }
-            lead="Company Brain brings approved information from your existing tools into one useful place. Ask questions, find context and move work forward without digging through half your company’s digital history."
+            lead="Ask a question, get an answer with its sources. Try one."
           />
           <div data-reveal="fade">
             <BrainDemo />
           </div>
-          <div className="grid gap-px overflow-hidden rounded-[1.5rem] border border-ink/12 bg-ink/12 md:grid-cols-3" data-reveal-group>
+          <div className="grid gap-x-6 gap-y-12 md:grid-cols-3" data-reveal-group>
             {pillars.map((p) => (
-              <div key={p.t} className="grid content-start gap-4 bg-paper p-7">
-                <span className="ico">
-                  <Icon name={p.icon} />
-                </span>
-                <h3 className="text-[1.5rem]">{p.t}</h3>
-                <p className="body">{p.c}</p>
+              <div key={p.t} className="icard">
+                <Illo name={p.illo} />
+                <h3>{p.t}</h3>
+                <p>{p.c}</p>
               </div>
             ))}
           </div>
@@ -220,16 +204,15 @@ export default function Home() {
         <div className="wrap">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHead
-              eyebrow="From the lab"
+              eyebrow="Work"
               title={
                 <>
                   Less talk. <em>More things</em> we’ve actually made.
                 </>
               }
-              lead="A selection of websites, digital experiences and intelligent systems we’ve worked on."
-            />
+                          />
             <p className="tiny max-w-[22rem] md:text-right" data-reveal="fade">
-              Honestly labelled prototypes and the founders’ own work — no invented clients, testimonials or metrics.
+              Each one labelled for what it is. No invented clients.
             </p>
           </div>
           <div className="mt-[clamp(3rem,6vw,5rem)] grid gap-12 md:grid-cols-2 md:[&>*:nth-child(even)]:mt-24">
@@ -279,7 +262,7 @@ export default function Home() {
                   We like a good idea. <em>We like a working one more.</em>
                 </>
               }
-              lead="We start by understanding what you’re trying to achieve, not by deciding which technology to throw at it."
+              lead="We start with what you’re trying to achieve, not with which technology to throw at it."
             />
           </div>
           <ol className="relative" data-steps>
@@ -289,9 +272,12 @@ export default function Home() {
             {process.map((p, k) => (
               <li key={p.t} className={`step ${k === 0 ? "is-active" : ""}`} data-step>
                 <span className="dot">{String(k + 1).padStart(2, "0")}</span>
-                <div className="grid gap-3 pt-2.5">
-                  <h3 className="title text-[clamp(1.6rem,3vw,2.4rem)] leading-tight">{p.t}</h3>
-                  <p className="copy body max-w-[32rem]">{p.c}</p>
+                <div className="grid gap-5 pt-2.5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-start sm:gap-8">
+                  <div className="grid gap-3">
+                    <h3 className="title text-[clamp(1.6rem,3vw,2.4rem)] leading-tight">{p.t}</h3>
+                    <p className="copy body max-w-[28rem]">{p.c}</p>
+                  </div>
+                  <Illo name={p.illo} className="copy w-full max-w-[14rem]" />
                 </div>
               </li>
             ))}
@@ -308,23 +294,15 @@ export default function Home() {
           <h2 className="manifesto max-w-[24ch]" data-scrub-words>
             Good technology should make things simpler. Not give you another thing to manage.
           </h2>
-          <div className="grid gap-8 md:grid-cols-[1fr_1fr] md:items-start">
-            <p className="lead" data-reveal="fade">
-              We care about how things look, how they work and whether they’re actually useful. Sometimes that means a custom-built system. Sometimes it means
-              making the tools you already have work better together.
-            </p>
-            <p className="quote" data-reveal="fade">
-              We don’t believe every problem needs an AI agent. Or another dashboard.
-            </p>
-          </div>
-          <div className="grid gap-10 border-t border-ink/12 pt-10 md:grid-cols-3" data-reveal-group>
+          <p className="quote max-w-[36rem]" data-reveal="fade">
+            We don’t believe every problem needs an AI agent. Or another dashboard.
+          </p>
+          <div className="grid gap-x-6 gap-y-12 pt-4 md:grid-cols-3" data-reveal-group>
             {philosophy.map((p) => (
-              <div key={p.t} className="grid content-start gap-4">
-                <span className="ico">
-                  <Icon name={p.icon} />
-                </span>
-                <h3 className="text-[1.6rem]">{p.t}</h3>
-                <p className="body">{p.c}</p>
+              <div key={p.t} className="icard">
+                <Illo name={p.illo} />
+                <h3>{p.t}</h3>
+                <p>{p.c}</p>
               </div>
             ))}
           </div>
@@ -338,7 +316,7 @@ export default function Home() {
             eyebrow="FAQ"
             title={
               <>
-                Frequently asked <em>questions</em>
+                Fair <em>questions.</em>
               </>
             }
           />
@@ -380,54 +358,5 @@ function WebsiteCraft() {
         </div>
       </div>
     </div>
-  );
-}
-
-/* ───────── icons (line, 1.5px) ───────── */
-function Icon({ name }: { name: "nodes" | "chat" | "loop" | "eye" | "check" | "minus" }) {
-  const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      {name === "nodes" && (
-        <g {...p}>
-          <circle cx="5" cy="6" r="2" />
-          <circle cx="19" cy="6" r="2" />
-          <circle cx="12" cy="18" r="2" />
-          <path d="M7 6h10M6 8l5 8M18 8l-5 8" />
-        </g>
-      )}
-      {name === "chat" && (
-        <g {...p}>
-          <path d="M4 5h16v11H9l-5 4z" />
-          <path d="M9 11l2 2 4-4" />
-        </g>
-      )}
-      {name === "loop" && (
-        <g {...p}>
-          <path d="M4 12a8 8 0 0 1 14-5.3L20 9" />
-          <path d="M20 4v5h-5" />
-          <path d="M20 12a8 8 0 0 1-14 5.3L4 15" />
-          <path d="M4 20v-5h5" />
-        </g>
-      )}
-      {name === "eye" && (
-        <g {...p}>
-          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-          <circle cx="12" cy="12" r="3" />
-        </g>
-      )}
-      {name === "check" && (
-        <g {...p}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8 12.5l2.5 2.5L16 9.5" />
-        </g>
-      )}
-      {name === "minus" && (
-        <g {...p}>
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <path d="M8 12h8" />
-        </g>
-      )}
-    </svg>
   );
 }

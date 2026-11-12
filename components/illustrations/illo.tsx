@@ -1,0 +1,391 @@
+/**
+ * alro. illustration set: fine-line drawings on a dotted plate, one cream
+ * accent, one small idea each. Pure SVG; styling and the little bits of
+ * motion live in globals.css under ".illo" (and stop for reduced motion).
+ *
+ * Classes: s = line, f = paper-filled shape, a = accent-filled shape,
+ * g = faint dashed guide, t = serif text, l = small sans label.
+ * All drawings share a 240 × 160 canvas so plates line up in a row.
+ */
+
+import type { ReactNode } from "react";
+
+export type IlloName =
+  | "connected"
+  | "cited"
+  | "automate"
+  | "taste"
+  | "works"
+  | "simple"
+  | "discover"
+  | "plan"
+  | "build"
+  | "care"
+  | "type"
+  | "motion"
+  | "maintain"
+  | "proposal"
+  | "own"
+  | "direct"
+  | "honest";
+
+export function Illo({ name, className = "" }: { name: IlloName; className?: string }) {
+  return (
+    <figure className={`illo ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 240 160" fill="none">
+        {drawings[name]}
+      </svg>
+    </figure>
+  );
+}
+
+/** A small document with ruled lines. */
+function Doc({ x, y, w = 32, h = 38 }: { x: number; y: number; w?: number; h?: number }) {
+  return (
+    <g>
+      <path className="f" d={`M${x} ${y}h${w - 9}l9 9v${h - 9}h-${w}z`} />
+      <path className="s" d={`M${x + w - 9} ${y}v9h9`} />
+      <path className="s o" d={`M${x + 6} ${y + 16}h${w - 14}M${x + 6} ${y + 23}h${w - 12}M${x + 6} ${y + 30}h${w - 18}`} />
+    </g>
+  );
+}
+
+const check = (cx: number, cy: number) => `M${cx - 4.5} ${cy + 0.5}l3 3 6-6.5`;
+
+const drawings: Record<IlloName, ReactNode> = {
+  /* Company knowledge from scattered tools, joined in one place. */
+  connected: (
+    <>
+      <path className="g flow" d="M64 46C90 46 94 74 104 77M66 113C90 113 94 86 104 83M176 44C150 44 146 74 136 77M176 112C150 112 146 86 136 83" />
+      <Doc x={32} y={27} />
+      <rect className="f" x="30" y="100" width="36" height="26" rx="3" />
+      <path className="s" d="M30 103l18 12 18-12" />
+      <rect className="f" x="176" y="26" width="36" height="36" rx="3" />
+      <path className="s o" d="M176 38h36M176 50h36M188 26v36M200 26v36" />
+      <rect className="f" x="176" y="100" width="38" height="24" rx="8" />
+      <path className="f" d="M186 123l-3 8 9-8" />
+      <circle className="dot" cx="189" cy="112" r="1.8" />
+      <circle className="dot" cx="195" cy="112" r="1.8" />
+      <circle className="dot" cx="201" cy="112" r="1.8" />
+      <circle className="g pulse" cx="120" cy="80" r="27" />
+      <circle className="a" cx="120" cy="80" r="18" />
+      <text className="t" x="120" y="86" fontSize="17" textAnchor="middle">
+        a.
+      </text>
+    </>
+  ),
+
+  /* An answer that points at where it came from. */
+  cited: (
+    <>
+      <rect className="f" x="104" y="16" width="100" height="22" rx="11" />
+      <path className="s o" d="M116 27h62" />
+      <rect className="f" x="22" y="48" width="146" height="80" rx="10" />
+      <circle className="a" cx="40" cy="65" r="7" />
+      <path className="s" d="M56 63h90M56 73h98M56 83h62" />
+      <circle className="a" cx="128" cy="83" r="5.5" />
+      <circle className="a" cx="146" cy="83" r="5.5" />
+      <text className="l" x="128" y="85.6" textAnchor="middle">
+        1
+      </text>
+      <text className="l" x="146" y="85.6" textAnchor="middle">
+        2
+      </text>
+      <rect className="s o" x="56" y="102" width="32" height="12" rx="6" />
+      <rect className="s o" x="93" y="102" width="40" height="12" rx="6" />
+      <path className="g flow" d="M133 83C162 83 168 68 184 68M151 83C170 83 172 114 188 114" />
+      <Doc x={184} y={48} w={34} h={40} />
+      <Doc x={188} y={96} w={34} h={40} />
+    </>
+  ),
+
+  /* Work that goes round on its own. */
+  automate: (
+    <>
+      <path className="g" d="M76 40h88a40 40 0 0 1 0 80H76a40 40 0 0 1 0-80z" />
+      <path className="s" d="M146 35l6 5-6 5M94 115l-6 5 6 5" />
+      {[0, -3, -6].map((b) => (
+        <g key={b}>
+          <rect className="f" x="-12" y="-8" width="24" height="16" rx="3">
+            <animateMotion dur="9s" begin={`${b}s`} repeatCount="indefinite" path="M76 40h88a40 40 0 0 1 0 80H76a40 40 0 0 1 0-80z" />
+          </rect>
+        </g>
+      ))}
+      <circle className="a" cx="120" cy="80" r="16" />
+      <path className="s" d={check(120, 80)} />
+    </>
+  ),
+
+  /* Everyone has the same tools. Taste is what makes one stand out. */
+  taste: (
+    <>
+      <g className="faint">
+        <rect className="f" x="22" y="44" width="58" height="76" rx="6" />
+        <rect className="s o" x="30" y="52" width="42" height="26" rx="2" />
+        <path className="s o" d="M30 90h36M30 98h28M30 106h32" />
+        <rect className="f" x="160" y="44" width="58" height="76" rx="6" />
+        <rect className="s o" x="168" y="52" width="42" height="26" rx="2" />
+        <path className="s o" d="M168 90h36M168 98h28M168 106h32" />
+      </g>
+      <g className="lift">
+        <g transform="rotate(-5 120 78)">
+          <rect className="f" x="86" y="28" width="68" height="100" rx="6" />
+          <rect className="a" x="93" y="35" width="54" height="38" rx="3" />
+          <text className="t" x="96" y="104" fontSize="24">
+            Aa
+          </text>
+          <path className="s" d="M96 114h34" />
+        </g>
+      </g>
+      <path className="s" d="M164 22v10M159 27h10" />
+    </>
+  ),
+
+  /* Beyond the demo and after the launch: it holds the weight. */
+  works: (
+    <>
+      <path className="s" d="M10 112h54v40M230 112h-54v40" />
+      <path className="s" d="M64 112h112" />
+      <path className="s" d="M66 152Q120 108 174 152" />
+      <path className="s o" d="M80 112v29M100 112v21M120 112v18M140 112v21M160 112v29" />
+      <path className="g" d="M72 152q6-4 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0" />
+      <g className="drive">
+        <rect className="a" x="14" y="100" width="22" height="10" rx="3" />
+        <circle className="f" cx="20" cy="110" r="2.6" />
+        <circle className="f" cx="30" cy="110" r="2.6" />
+      </g>
+      <circle className="a" cx="120" cy="44" r="13" />
+      <path className="s" d={check(120, 44)} />
+    </>
+  ),
+
+  /* Complexity in, one clear line out. */
+  simple: (
+    <>
+      <path className="s" d="M18 86C26 40 46 122 56 72S38 46 68 62 92 114 82 78 66 44 98 70 104 92 106 80" />
+      <circle className="f" cx="118" cy="80" r="13" />
+      <circle className="s o" cx="118" cy="80" r="6" />
+      <path className="s draw thick" d="M131 80h74" pathLength={1} />
+      <circle className="a" cx="212" cy="80" r="7" />
+    </>
+  ),
+
+  /* Find the real problem among the many. */
+  discover: (
+    <>
+      {[
+        [30, 30],
+        [66, 52],
+        [40, 92],
+        [80, 118],
+        [104, 26],
+        [168, 34],
+        [196, 70],
+        [176, 112],
+        [134, 120],
+      ].map(([x, y]) => (
+        <rect key={`${x}-${y}`} className="f faint" x={x} y={y} width="20" height="15" rx="3" />
+      ))}
+      <rect className="a" x="112" y="68" width="22" height="16" rx="3" />
+      <g className="float">
+        <circle className="lens" cx="123" cy="76" r="26" />
+        <path className="s handle" d="M142 95l22 22" />
+      </g>
+    </>
+  ),
+
+  /* A plan you can read: what we're building, and what's still open. */
+  plan: (
+    <>
+      <rect className="f" x="34" y="18" width="156" height="126" rx="4" />
+      <path className="s o" d="M34 30h156" />
+      <rect className="a" x="94" y="38" width="36" height="16" rx="2" />
+      <path className="s" d="M112 54v10H70v12M112 64v12M112 64h42v12" />
+      <rect className="f" x="52" y="76" width="36" height="16" rx="2" />
+      <rect className="f" x="94" y="76" width="36" height="16" rx="2" />
+      <rect className="f" x="136" y="76" width="36" height="16" rx="2" />
+      <path className="s o" d="M56 104h26M56 111h18M98 104h26M98 111h20" />
+      <rect className="g" x="136" y="104" width="36" height="16" rx="2" />
+      <path className="g" d="M154 92v12" />
+      <g transform="translate(182 136) rotate(-42)">
+        <rect className="f" x="0" y="-4.5" width="58" height="9" rx="1.5" />
+        <path className="a" d="M0-4.5L-11 0 0 4.5z" />
+        <path className="s" d="M48-4.5v9" />
+      </g>
+    </>
+  ),
+
+  /* Layers, put together properly. */
+  build: (
+    <>
+      {[
+        { cy: 122, cls: "f" },
+        { cy: 98, cls: "f" },
+      ].map(({ cy, cls }) => (
+        <g key={cy}>
+          <path className={cls} d={`M60 ${cy}l60-24 60 24-60 24z`} />
+          <path className="f" d={`M60 ${cy}v6l60 24v-6zM180 ${cy}v6l-60 24v-6z`} />
+        </g>
+      ))}
+      <path className="g" d="M60 60v38M180 60v38M120 84v38" />
+      <g className="float">
+        <path className="a" d="M60 60l60-24 60 24-60 24z" />
+        <path className="f" d="M60 60v6l60 24v-6zM180 60v6l-60 24v-6z" />
+      </g>
+    </>
+  ),
+
+  /* Launch isn't the end: it keeps growing with care. */
+  care: (
+    <>
+      <rect className="f" x="36" y="22" width="168" height="116" rx="8" />
+      <path className="s o" d="M36 38h168" />
+      <circle className="dot" cx="47" cy="30" r="2" />
+      <circle className="dot" cx="54" cy="30" r="2" />
+      <circle className="dot" cx="61" cy="30" r="2" />
+      <path className="s o" d="M150 110V60M150 110h40" />
+      <path className="s draw" d="M152 100l10-8 9 4 15-20" pathLength={1} />
+      <g className="sway">
+        <path className="s" d="M96 108c0-14-2-24 0-38" />
+        <path className="f" d="M96 92c-12-2-18-10-18-16 10 0 16 6 18 16z" />
+        <path className="f" d="M96 80c12-2 18-10 18-16-10 0-16 6-18 16z" />
+        <circle className="a" cx="96" cy="68" r="4" />
+      </g>
+      <path className="a" d="M80 126l4-18h24l4 18z" />
+    </>
+  ),
+
+  /* Words and typography first. */
+  type: (
+    <>
+      <path className="g" d="M20 52h200M20 82h200M20 114h200" />
+      <text className="l o" x="220" y="48" textAnchor="end">
+        cap
+      </text>
+      <text className="l o" x="220" y="78" textAnchor="end">
+        x
+      </text>
+      <text className="l o" x="220" y="110" textAnchor="end">
+        base
+      </text>
+      <circle className="a" cx="146" cy="99" r="15" />
+      <text className="t" x="48" y="114" fontSize="86">
+        Aa
+      </text>
+      <circle className="g" cx="146" cy="99" r="22" />
+      <path className="s" d="M40 126h8M44 122v8" />
+    </>
+  ),
+
+  /* Motion with purpose: eased, and going somewhere. */
+  motion: (
+    <>
+      <path className="g" d="M24 120C80 120 100 40 216 40" />
+      {[
+        [47, 115, 0.15],
+        [68, 103, 0.25],
+        [90, 86, 0.35],
+        [114, 68, 0.45],
+        [145, 53, 0.6],
+        [184, 42, 0.75],
+      ].map(([x, y, o]) => (
+        <circle key={x} className="f" cx={x} cy={y} r="5" style={{ opacity: o }} />
+      ))}
+      <path className="s" d="M24 114l6 6-6 6-6-6zM216 34l6 6-6 6-6-6z" />
+      <circle className="a" r="8">
+        <animateMotion dur="3.2s" repeatCount="indefinite" path="M24 120C80 120 100 40 216 40" keyPoints="0;1;1" keyTimes="0;0.7;1" calcMode="spline" keySplines="0.65 0 0.35 1;0 0 1 1" />
+      </circle>
+      <path className="s o" d="M24 140h192" />
+      <path className="s o" d="M24 136v8M216 136v8M120 137v6" />
+    </>
+  ),
+
+  /* Built to be maintained: tidy code, written down. */
+  maintain: (
+    <>
+      <rect className="f" x="22" y="22" width="152" height="106" rx="8" />
+      <path className="s o" d="M22 38h152" />
+      <text className="l o" x="164" y="33" textAnchor="end">
+        {"</>"}
+      </text>
+      <path className="s acc" d="M36 52h40" />
+      <path className="s o" d="M46 62h56M46 72h36M56 82h44M46 92h30M36 102h24" />
+      <rect className="f lift" x="148" y="62" width="70" height="80" rx="6" />
+      <text className="l" x="158" y="80">
+        README
+      </text>
+      <circle className="a" cx="161" cy="94" r="3" />
+      <circle className="a" cx="161" cy="106" r="3" />
+      <circle className="a" cx="161" cy="118" r="3" />
+      <path className="s o" d="M169 94h38M169 106h32M169 118h36" />
+    </>
+  ),
+
+  /* A written proposal first. */
+  proposal: (
+    <>
+      <rect className="f" x="60" y="12" width="120" height="138" rx="4" />
+      <path className="s thick" d="M74 32h52" />
+      <path className="s o" d="M74 48h90M74 56h84M74 64h70" />
+      <path className="g" d="M74 82h92M74 94h92M74 106h92" />
+      <path className="s o" d="M74 88h34M148 88h16M74 100h28M148 100h16" />
+      <path className="s draw" d="M78 132c5-11 9 6 15-3s7-8 11 0 9 4 17-4" pathLength={1} />
+      <path className="s o" d="M74 137h62" />
+      <circle className="a" cx="158" cy="128" r="12" />
+      <path className="s" d={check(158, 128)} />
+    </>
+  ),
+
+  /* You own the work. */
+  own: (
+    <>
+      <path className="s o" d="M72 62C58 50 52 40 56 30" />
+      <g transform="rotate(-12 54 28)">
+        <rect className="f" x="30" y="18" width="50" height="22" rx="4" />
+        <circle className="s o" cx="37" cy="29" r="2.5" />
+        <text className="t" x="62" y="33.5" fontSize="12" fontStyle="italic" textAnchor="middle">
+          yours
+        </text>
+      </g>
+      <g className="sway-key">
+        <circle className="a" cx="88" cy="84" r="22" />
+        <circle className="f" cx="88" cy="84" r="7" />
+        <rect className="f" x="108" y="80" width="92" height="8" rx="2" />
+        <path className="f" d="M172 88v12h8v-6h8v6h8V88" />
+      </g>
+    </>
+  ),
+
+  /* You talk to the people doing it. No relay in between. */
+  direct: (
+    <>
+      <circle className="g" cx="120" cy="30" r="12" />
+      <path className="s o" d="M115 25l10 10M125 25l-10 10" />
+      <path className="g" d="M70 52C80 32 100 30 108 30M132 30c8 0 30 4 40 30" />
+      <rect className="f" x="20" y="54" width="76" height="42" rx="14" />
+      <path className="f" d="M36 95l-4 10 12-10" />
+      <path className="s o" d="M34 70h44M34 80h30" />
+      <rect className="a" x="144" y="74" width="76" height="42" rx="14" />
+      <path className="a" d="M204 115l4 10-12-10" />
+      <path className="s o" d="M158 90h44M158 100h30" />
+      <path className="s flow-solid" d="M98 78C120 78 124 92 142 92" />
+    </>
+  ),
+
+  /* Honest advice, even when it isn't the one you expected. */
+  honest: (
+    <>
+      <circle className="f" cx="120" cy="80" r="56" />
+      <circle className="g" cx="120" cy="80" r="46" />
+      <path className="s o" d="M120 28v8M120 124v8M68 80h8M164 80h8" />
+      <text className="l o" x="120" y="47" textAnchor="middle">
+        N
+      </text>
+      <g className="needle">
+        <path className="a" d="M120 42l8 38h-16z" />
+        <path className="f" d="M120 118l8-38h-16z" />
+      </g>
+      <circle className="f" cx="120" cy="80" r="4" />
+    </>
+  ),
+};

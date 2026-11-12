@@ -4,7 +4,7 @@ import { Arrow, SectionHead, Swap } from "@/components/flow/bits";
 import { BrainDemo } from "@/components/home/brain-demo";
 import { BrainFlow } from "@/components/home/brain-flow";
 import { Faq } from "@/components/home/faq";
-import { HeroWindows } from "@/components/home/hero-windows";
+import { HeroDemo } from "@/components/home/hero-demo";
 import { LabMedia } from "@/components/home/lab-media";
 import { Illo, type IlloName } from "@/components/illustrations/illo";
 import { routes } from "@/lib/routes";
@@ -99,7 +99,7 @@ export default function Home() {
               </div>
             </div>
             <div data-hero="aside">
-              <HeroWindows />
+              <HeroDemo />
             </div>
           </div>
         </div>

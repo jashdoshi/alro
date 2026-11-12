@@ -35,7 +35,13 @@ export type IlloName =
   | "find"
   | "surface"
   | "move"
-  | "pilot";
+  | "pilot"
+  | "siteStudio"
+  | "siteFounder"
+  | "siteSaas"
+  | "siteLanding"
+  | "siteInterface"
+  | "siteFrontend";
 
 export function Illo({ name, className = "" }: { name: IlloName; className?: string }) {
   return (
@@ -59,6 +65,19 @@ function Doc({ x, y, w = 32, h = 38 }: { x: number; y: number; w?: number; h?: n
 }
 
 const check = (cx: number, cy: number) => `M${cx - 4.5} ${cy + 0.5}l3 3 6-6.5`;
+
+/** A browser window, the frame every website drawing sits in. */
+function Browser({ x = 22, y = 14, w = 196, h = 132 }: { x?: number; y?: number; w?: number; h?: number }) {
+  return (
+    <g>
+      <rect className="f" x={x} y={y} width={w} height={h} rx="7" />
+      <path className="s o" d={`M${x} ${y + 14}h${w}`} />
+      <circle className="dot" cx={x + 9} cy={y + 7} r="1.6" />
+      <circle className="dot" cx={x + 15} cy={y + 7} r="1.6" />
+      <circle className="dot" cx={x + 21} cy={y + 7} r="1.6" />
+    </g>
+  );
+}
 
 const drawings: Record<IlloName, ReactNode> = {
   /* Company knowledge from scattered tools, joined in one place. */
@@ -556,4 +575,172 @@ const drawings: Record<IlloName, ReactNode> = {
       ))}
     </>
   ),
+  /* Company and studio sites: the work, shown properly. */
+  siteStudio: (
+    <>
+      <Browser />
+      <path className="s thick" d="M36 44h62M36 54h44" />
+      <path className="s o" d="M36 68h50M36 75h40" />
+      <rect className="a" x="112" y="38" width="92" height="50" rx="3" />
+      {[36, 98, 160].map((x) => (
+        <g key={x}>
+          <rect className="f" x={x} y="98" width="44" height="30" rx="3" />
+          <path className="s o" d={`M${x} 134h28`} />
+        </g>
+      ))}
+    </>
+  ),
+
+  /* Founder and personal-brand sites: the name is the business. */
+  siteFounder: (
+    <>
+      <Browser />
+      <circle className="a" cx="72" cy="78" r="30" />
+      <path className="s o" d="M58 84c4 6 24 6 28 0M64 70h2M80 70h2" />
+      <path className="s thick" d="M118 56h80M118 70h60" />
+      <path className="s o" d="M118 86h76M118 94h64M118 102h70" />
+      <path className="s" d="M118 120c6-10 10 6 16-2s8-6 12 0" />
+    </>
+  ),
+
+  /* SaaS marketing sites: show the product honestly. */
+  siteSaas: (
+    <>
+      <Browser />
+      <path className="s thick" d="M88 40h64" />
+      <path className="s o" d="M96 50h48" />
+      <rect className="f" x="62" y="60" width="116" height="62" rx="4" />
+      <path className="s o" d="M62 72h116M86 72v50" />
+      <path className="s" d="M96 106l14-12 12 6 18-16 22 8" />
+      <rect className="a" x="96" y="112" width="70" height="4" rx="2" />
+      {[84, 120, 156].map((x) => (
+        <circle key={x} className="s o" cx={x} cy="134" r="4" />
+      ))}
+    </>
+  ),
+
+  /* Landing pages: one page, one job. */
+  siteLanding: (
+    <>
+      <Browser x={70} w={100} />
+      <path className="s thick" d="M88 46h64M94 56h52" />
+      <path className="s o" d="M96 70h48M102 77h36" />
+      <rect className="a" x="96" y="90" width="48" height="16" rx="8" />
+      <path className="s" d="M120 116v14M114 124l6 6 6-6" />
+      <path className="g" d="M40 98h28M172 98h28" />
+    </>
+  ),
+
+  /* Interface design: screens that belong to the same company. */
+  siteInterface: (
+    <>
+      <Browser />
+      <path className="s o" d="M66 28v118" />
+      <path className="s o" d="M32 40h24M32 50h20M32 60h22" />
+      <rect className="a" x="30" y="36" width="28" height="9" rx="3" />
+      <rect className="f" x="76" y="38" width="64" height="44" rx="4" />
+      <rect className="f" x="148" y="38" width="60" height="44" rx="4" />
+      <path className="s" d="M84 70l10-8 10 4 14-12 14 6" />
+      <circle className="a" cx="178" cy="60" r="12" />
+      <path className="s o" d="M76 96h132M76 110h132M76 124h100" />
+    </>
+  ),
+
+  /* Frontend build: a design, built properly. */
+  siteFrontend: (
+    <>
+      <rect className="f" x="18" y="24" width="94" height="112" rx="6" />
+      <text className="l o" x="28" y="40">
+        {"</>"}
+      </text>
+      <path className="s acc" d="M28 54h34" />
+      <path className="s o" d="M36 64h50M36 74h38M44 84h44M36 94h30M28 104h24" />
+      <path className="g flow" d="M116 80h12" />
+      <Browser x={132} y={24} w={92} h={112} />
+      <path className="s thick" d="M142 52h50" />
+      <path className="s o" d="M142 62h40" />
+      <rect className="a" x="142" y="74" width="72" height="34" rx="3" />
+      <rect className="s" x="142" y="116" width="30" height="10" rx="5" />
+    </>
+  ),
 };
+
+const anatomy: { n: number; x: number; y: number }[] = [
+  { n: 1, x: 74, y: 10 },
+  { n: 2, x: 206, y: 86 },
+  { n: 3, x: 336, y: 76 },
+  { n: 4, x: 434, y: 104 },
+  { n: 5, x: 254, y: 259 },
+  { n: 6, x: 166, y: 142 },
+  { n: 7, x: 346, y: 50 },
+  { n: 8, x: 348, y: 178 },
+  { n: 9, x: 70, y: 194 },
+];
+
+/**
+ * Everything a website project includes, drawn as one page with numbered
+ * callouts. The list it refers to is rendered beside it by the page.
+ */
+export function Anatomy({ className = "" }: { className?: string }) {
+  return (
+    <figure className={`illo !aspect-[8/5] ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 480 300" fill="none">
+        {/* 9 · handover doc behind the page */}
+        <g transform="rotate(-6 50 236)">
+          <path className="f" d="M14 196h44l10 10v72H14z" />
+          <path className="s o" d="M22 220h32M22 230h28M22 240h34M22 250h24" />
+        </g>
+        {/* the page */}
+        <rect className="f" x="60" y="40" width="300" height="236" rx="10" />
+        <path className="s o" d="M60 60h300" />
+        <circle className="dot" cx="72" cy="50" r="2" />
+        <circle className="dot" cx="80" cy="50" r="2" />
+        <circle className="dot" cx="88" cy="50" r="2" />
+        {/* 7 · performance gauge in the bar */}
+        <path className="s" d="M318 54a8 8 0 0 1 16 0" />
+        <path className="s" d="M326 54l5-5" />
+        {/* 2 · headline and copy */}
+        <path className="s thick" d="M84 86h110M84 100h84" />
+        <path className="s o" d="M84 116h96M84 124h80" />
+        {/* 6 · button with its focus ring */}
+        <rect className="a" x="84" y="134" width="64" height="16" rx="8" />
+        <rect className="g" x="79" y="129" width="74" height="26" rx="13" />
+        {/* 3 · art direction */}
+        <rect className="a" x="214" y="76" width="122" height="84" rx="4" />
+        <path className="s o" d="M226 148l26-28 18 18 14-12 40 22" />
+        {/* 8 · analytics in the cards row */}
+        {[84, 176, 268].map((x) => (
+          <rect key={x} className="f" x={x} y="178" width="80" height="54" rx="4" />
+        ))}
+        <path className="s" d="M280 222v-14M292 222v-24M304 222v-18M316 222v-30" />
+        {/* 5 · code underneath */}
+        <rect className="f" x="150" y="250" width="92" height="18" rx="9" />
+        <text className="l" x="196" y="262" textAnchor="middle">
+          {"</>  built by hand"}
+        </text>
+        {/* 4 · phone */}
+        <rect className="f" x="370" y="104" width="64" height="124" rx="10" />
+        <path className="s thick" d="M380 132h38" />
+        <path className="s o" d="M380 142h30" />
+        <rect className="a" x="380" y="152" width="44" height="34" rx="3" />
+        <rect className="a" x="380" y="194" width="26" height="9" rx="4.5" />
+        {/* 1 · positioning note */}
+        <g transform="rotate(-6 46 30)">
+          <rect className="f" x="14" y="6" width="58" height="42" rx="3" />
+          <circle className="s" cx="43" cy="27" r="11" />
+          <circle className="s" cx="43" cy="27" r="5" />
+          <circle className="dot" cx="43" cy="27" r="1.6" />
+        </g>
+        {/* callouts */}
+        {anatomy.map((c) => (
+          <g key={c.n}>
+            <circle className="f" cx={c.x} cy={c.y} r="9" />
+            <text className="l" x={c.x} y={c.y + 2.8} textAnchor="middle">
+              {c.n}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </figure>
+  );
+}

@@ -4,9 +4,7 @@ import Link from "next/link";
 import { Arrow, SectionHead, Swap } from "@/components/flow/bits";
 import { PageHero, Underlined } from "@/components/flow/page-hero";
 import { LabMedia } from "@/components/home/lab-media";
-import { Illo, type IlloName } from "@/components/illustrations/illo";
-import { LineIcon } from "@/components/websites/line-icon";
-import { OfferIndex, type Offer } from "@/components/websites/offer-index";
+import { Anatomy, Illo, type IlloName } from "@/components/illustrations/illo";
 import { routes } from "@/lib/routes";
 import { work } from "@/lib/work";
 
@@ -18,13 +16,13 @@ export const metadata: Metadata = {
 
 const enquire = `${routes.contact}?topic=websites`;
 
-const offers: Offer[] = [
-  { title: "Company and studio sites", line: "For businesses whose work is better than their website currently suggests." },
-  { title: "Founder and personal-brand sites", line: "For people whose name is the business. Personal and considered, never a CV with a gradient." },
-  { title: "SaaS marketing sites", line: "Explain the product clearly, show it honestly and make the next step obvious." },
-  { title: "Landing pages", line: "One page, one job. A launch, a campaign or an offer that deserves its own room." },
-  { title: "Interface design", line: "Product screens and design systems that look like they belong to the same company as the website." },
-  { title: "Frontend build", line: "Already have a design? We build it properly: responsive, accessible and quick to load." },
+const offers: { title: string; line: string; illo: IlloName }[] = [
+  { title: "Company and studio sites", line: "For work that’s better than its website suggests.", illo: "siteStudio" },
+  { title: "Founder sites", line: "For people whose name is the business. Never a CV with a gradient.", illo: "siteFounder" },
+  { title: "SaaS marketing sites", line: "Explain the product clearly and show it honestly.", illo: "siteSaas" },
+  { title: "Landing pages", line: "One page, one job.", illo: "siteLanding" },
+  { title: "Interface design", line: "Product screens that belong to the same company as the website.", illo: "siteInterface" },
+  { title: "Frontend build", line: "Already have a design? We build it properly.", illo: "siteFrontend" },
 ];
 
 const principles: { t: string; c: string; illo: IlloName }[] = [
@@ -33,16 +31,17 @@ const principles: { t: string; c: string; illo: IlloName }[] = [
   { t: "Built to be maintained.", c: "Clean code and documentation, so changing a headline doesn’t need a call to us.", illo: "maintain" },
 ];
 
+/* Numbered to match the callouts in <Anatomy />. */
 const deliverables = [
-  { t: "Discovery and positioning", c: "Who it’s for, what they need to believe and what makes you the obvious choice." },
-  { t: "Messaging and page plan", c: "What each page says, in what order, and what it asks the visitor to do next." },
-  { t: "Art direction", c: "Type, colour, imagery and tone, set once so every page feels like the same company." },
-  { t: "Responsive design", c: "Layouts rethought for phones, not just shrunk. That’s usually where people meet you first." },
-  { t: "Production development", c: "Hand-built, versioned code on a managed platform, in your name where possible." },
-  { t: "Accessibility", c: "Contrast, keyboard navigation, labelled controls and reduced-motion support, built in from the start." },
-  { t: "Performance", c: "Fast loading, sensible images and nothing heavy that hasn’t earned its place." },
-  { t: "Analytics setup", c: "Measurement that answers real questions, set up before launch rather than after." },
-  { t: "Documented handover", c: "Code, design files and decisions written down, so the site stays yours." },
+  "Discovery and positioning",
+  "Messaging and page plan",
+  "Art direction",
+  "Responsive design",
+  "Production development",
+  "Accessibility",
+  "Performance",
+  "Analytics setup",
+  "Documented handover",
 ];
 
 /* Skeleton section 07 headings and copy. */
@@ -107,10 +106,20 @@ export default function WebsitesPage() {
                   Different shapes. <em>Same standard.</em>
                 </>
               }
-              lead="One page or fifty, the brief doesn’t really change: tell your story clearly, earn attention and make the next step obvious."
             />
           </div>
-          <OfferIndex offers={offers} href={enquire} />
+          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
+            {offers.map((o) => (
+              <Link key={o.title} href={enquire} className="icard group no-underline">
+                <Illo name={o.illo} />
+                <h3 className="flex items-center justify-between gap-4">
+                  {o.title}
+                  <Arrow className="h-4 w-4 flex-none opacity-40 transition-[opacity,transform] duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                </h3>
+                <p>{o.line}</p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -123,15 +132,9 @@ export default function WebsitesPage() {
           <h2 className="manifesto max-w-[26ch]" data-scrub-words>
             Most websites say the right things. Very few say them in a way anyone remembers.
           </h2>
-          <div className="grid gap-8 md:grid-cols-[1fr_1fr] md:items-start">
-            <p className="lead" data-reveal="fade">
-              We care about how a site looks, how it works and whether it actually helps someone decide to get in touch. Every visual and every interaction
-              has to earn its place.
-            </p>
-            <p className="quote" data-reveal="fade">
-              A template can get you online. It can’t make anyone remember you.
-            </p>
-          </div>
+          <p className="quote max-w-[36rem]" data-reveal="fade">
+            A template can get you online. It can’t make anyone remember you.
+          </p>
           <div className="grid gap-x-6 gap-y-12 pt-4 md:grid-cols-3" data-reveal-group>
             {principles.map((p) => (
               <div key={p.t} className="icard">
@@ -146,34 +149,33 @@ export default function WebsitesPage() {
 
       {/* ═════════ DELIVERABLES ═════════ */}
       <section className="section">
-        <div className="wrap grid gap-[clamp(3rem,6vw,5rem)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.3fr)]">
-          <div className="grid content-start gap-8 lg:sticky lg:top-32 lg:self-start">
-            <SectionHead
-              eyebrow="Deliverables"
-              title={
-                <>
-                  What a project <em>actually</em> includes.
-                </>
-              }
-              lead="Every project is scoped in writing, but most websites we make include all of this. Nothing here is an optional extra you discover later."
-            />
-            <p className="tiny max-w-[24rem]" data-reveal="fade">
-              Hosting, domains, fonts and subscriptions are listed separately, with accounts opened in your name where we can.
-            </p>
+        <div className="wrap grid gap-[clamp(2.5rem,5vw,4rem)]">
+          <SectionHead
+            eyebrow="Deliverables"
+            title={
+              <>
+                What a project <em>actually</em> includes.
+              </>
+            }
+          />
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
+            <div data-reveal="fade">
+              <Anatomy />
+            </div>
+            <div className="grid gap-6">
+              <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-1" data-reveal-group>
+                {deliverables.map((d, k) => (
+                  <li key={d} className="flex items-baseline gap-4 border-b border-ink/12 py-3">
+                    <span className="grid h-6 w-6 flex-none place-items-center rounded-full border border-ink/25 text-[11px] tabular-nums">{k + 1}</span>
+                    <span className="font-serif text-[1.2rem] leading-snug">{d}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="tiny" data-reveal="fade">
+                All of it, scoped in writing. Hosting, domains and fonts are listed separately, in your name where we can.
+              </p>
+            </div>
           </div>
-          <article className="panel surface" data-reveal="fade">
-            <ul className="relative grid gap-x-10 sm:grid-cols-2">
-              {deliverables.map((d, k) => (
-                <li key={d.t} className={`grid grid-cols-[1.5rem_minmax(0,1fr)] gap-4 border-ink/12 py-5 ${k > 0 ? "border-t" : ""} ${k === 1 ? "sm:border-t-0" : ""}`}>
-                  <LineIcon name="check" className="mt-0.5 h-6 w-6 text-copy/70" />
-                  <div className="grid gap-1.5">
-                    <h3 className="font-serif text-[1.3rem] leading-snug">{d.t}</h3>
-                    <p className="body">{d.c}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </article>
         </div>
       </section>
 
@@ -216,13 +218,12 @@ export default function WebsitesPage() {
         <div className="wrap">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHead
-              eyebrow="From the lab · Websites"
+              eyebrow="Work"
               title={
                 <>
-                  The work, <em>honestly labelled.</em>
+                  Sites we’ve <em>made.</em>
                 </>
               }
-              lead="A live product website and work made by one of the founders before alro. Each one says exactly what it is, and what it isn’t."
             />
             <Link href={routes.work} className="line-link relative after:absolute after:inset-x-0 after:-inset-y-3 self-start md:self-end" data-reveal="fade">
               See all work

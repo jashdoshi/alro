@@ -1119,6 +1119,15 @@ html.flow [data-hero] {
 html.flow.pl-skip [data-hero] {
   animation-delay: 1.6s;
 }
+/* Reveal targets stay hidden until the engine has set their start state
+   (it adds [data-armed]), so nothing flashes in, out and in again.
+   Reduced motion and no-JS never get html.flow's hiding. */
+html.flow [data-reveal="lines"]:not([data-armed]),
+html.flow [data-scrub-words]:not([data-armed]),
+html.flow [data-reveal="fade"]:not([data-armed]),
+html.flow [data-reveal-group]:not([data-armed]) > * {
+  visibility: hidden;
+}
 @keyframes hero-fallback {
   to {
     opacity: 1;
@@ -1253,6 +1262,12 @@ html.flow.pl-skip [data-hero] {
   html.flow [data-hero] {
     opacity: 1;
     animation: none;
+  }
+  html.flow [data-reveal="lines"],
+  html.flow [data-scrub-words],
+  html.flow [data-reveal="fade"],
+  html.flow [data-reveal-group] > * {
+    visibility: visible !important;
   }
   .scroll-line::after,
   .c-flower .c-orbit,

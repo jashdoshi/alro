@@ -28,6 +28,8 @@ import { useEffect, useRef } from "react";
 
 let lenis: Lenis | null = null;
 let velocity = 0;
+/* the header drops in once per visit, not on every route */
+let headerIn = false;
 
 const REDUCE = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE = () => typeof window !== "undefined" && matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -267,17 +269,14 @@ export function FlowEngine() {
           m.style.padding = "0.12em 0.18em 0.22em";
           m.style.margin = "-0.12em -0.18em -0.22em";
         });
-      const lines = (el: Element) => {
-        const s = new SplitText(el, { type: "lines", mask: "lines" });
-        pad(s);
-        return s.lines;
-      };
 
       /* hero intro */
       const hero = (part: string) => gsap.utils.toArray<HTMLElement>(`[data-hero="${part}"]`);
       const intro = () => {
         const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-        tl.set("[data-hero]", { opacity: 1 }).from("#siteHeader nav", { y: -90, opacity: 0, duration: 1 }, 0);
+        tl.set("[data-hero]", { opacity: 1 });
+        if (!headerIn) tl.from("#siteHeader nav", { y: -90, opacity: 0, duration: 1 }, 0);
+        headerIn = true;
         // each part is optional per page; skip the ones a page doesn't have
         const part = (name: string, vars: gsap.TweenVars, at: number, to?: gsap.TweenVars) => {
           const els = hero(name);
@@ -314,26 +313,53 @@ export function FlowEngine() {
 
       if (reduce) return;
 
-      /* reveals */
-      gsap.utils.toArray<HTMLElement>('[data-reveal="lines"]').forEach((el) =>
+      /*
+       * reveals. Everything that animates in is hidden by CSS before first paint
+       * (html.flow, see globals.css) and marked [data-armed] once its start
+       * state is set here, so text never shows, vanishes and comes back.
+       */
+      const arm = (el: Element) => el.setAttribute("data-armed", "");
+
+      // masked lines: re-split when fonts load or the width changes, keeping
+      // whatever state the reveal has reached, so line breaks never jump
+      gsap.utils.toArray<HTMLElement>('[data-reveal="lines"]').forEach((el) => {
+        let shown = false;
+        let split: SplitText | null = null;
+        SplitText.create(el, {
+          type: "lines",
+          mask: "lines",
+          autoSplit: true,
+          onSplit: (s) => {
+            split = s;
+            pad(s);
+            gsap.set(s.lines, { yPercent: shown ? 0 : 115 });
+            arm(el);
+          },
+        });
         ScrollTrigger.create({
           trigger: el,
           start: "top 90%",
           once: true,
-          onEnter: () => gsap.fromTo(lines(el), { yPercent: 115 }, { yPercent: 0, duration: 1.1, stagger: 0.09, ease: "power4.out" }),
-        }),
-      );
-      gsap.utils.toArray<HTMLElement>('[data-reveal="fade"]').forEach((el) =>
-        gsap.fromTo(el, { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.1, ease: "power4.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } }),
-      );
-      gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((g) =>
-        gsap.fromTo(g.children, { opacity: 0, y: 64 }, { opacity: 1, y: 0, duration: 1, stagger: 0.12, ease: "power4.out", scrollTrigger: { trigger: g, start: "top 85%", once: true } }),
-      );
+          onEnter: () => {
+            shown = true;
+            if (split) gsap.to(split.lines, { yPercent: 0, duration: 1.1, stagger: 0.09, ease: "power4.out", overwrite: true });
+          },
+        });
+      });
+      gsap.utils.toArray<HTMLElement>('[data-reveal="fade"]').forEach((el) => {
+        gsap.fromTo(el, { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.1, ease: "power4.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+        arm(el);
+      });
+      gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((g) => {
+        gsap.fromTo(g.children, { opacity: 0, y: 64 }, { opacity: 1, y: 0, duration: 1, stagger: 0.12, ease: "power4.out", scrollTrigger: { trigger: g, start: "top 85%", once: true } });
+        arm(g);
+      });
 
       /* scrub words */
       gsap.utils.toArray<HTMLElement>("[data-scrub-words]").forEach((el) => {
         const s = new SplitText(el, { type: "words" });
         gsap.fromTo(s.words, { opacity: 0.12 }, { opacity: 1, stagger: 0.04, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "top 30%", scrub: 0.6 } });
+        arm(el);
       });
 
       /* clip reveal + parallax */

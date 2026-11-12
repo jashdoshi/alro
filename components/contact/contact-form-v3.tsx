@@ -199,7 +199,7 @@ function Label({ htmlFor, children, optional, required }: { htmlFor: string; chi
           </span>
         )}
       </span>
-      {optional && <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-copy/40">Optional</span>}
+      {optional && <span className="text-[11px] font-medium text-copy/40">Optional</span>}
     </label>
   );
 }

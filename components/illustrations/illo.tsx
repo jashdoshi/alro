@@ -27,7 +27,15 @@ export type IlloName =
   | "proposal"
   | "own"
   | "direct"
-  | "honest";
+  | "honest"
+  | "lost"
+  | "retype"
+  | "askaround"
+  | "versions"
+  | "find"
+  | "surface"
+  | "move"
+  | "pilot";
 
 export function Illo({ name, className = "" }: { name: IlloName; className?: string }) {
   return (
@@ -386,6 +394,166 @@ const drawings: Record<IlloName, ReactNode> = {
         <path className="f" d="M120 118l8-38h-16z" />
       </g>
       <circle className="f" cx="120" cy="80" r="4" />
+    </>
+  ),
+  /* The decision is in last Tuesday's call notes. Somewhere. */
+  lost: (
+    <>
+      <g transform="rotate(-9 104 84)">
+        <rect className="f" x="62" y="30" width="84" height="104" rx="4" />
+        <rect className="a" x="72" y="104" width="48" height="8" rx="2" />
+      </g>
+      <g transform="rotate(5 132 80)">
+        <rect className="f" x="92" y="26" width="84" height="104" rx="4" />
+        <path className="s o" d="M104 46h56M104 56h48M104 66h58M104 76h40" />
+      </g>
+      <g className="float">
+        <rect className="f" x="150" y="24" width="38" height="22" rx="4" />
+        <text className="l" x="169" y="38.5" textAnchor="middle">
+          Tue
+        </text>
+      </g>
+      <path className="s" d="M42 108c0-9 12-9 12 0 0 6-6 6-6 12M48 128v.5" />
+    </>
+  ),
+
+  /* The same update, retyped into three tools. */
+  retype: (
+    <>
+      <rect className="f" x="18" y="58" width="52" height="44" rx="5" />
+      <path className="s acc" d="M28 74h32" />
+      <path className="s o" d="M28 84h24" />
+      <path className="g flow" d="M72 80C96 80 98 34 124 34M72 80h52M72 80C96 80 98 126 124 126" />
+      {[
+        [124, 16, "CRM"],
+        [124, 62, "Tracker"],
+        [124, 108, "Email"],
+      ].map(([x, y, t]) => (
+        <g key={t as string}>
+          <rect className="f" x={x as number} y={y as number} width="96" height="36" rx="5" />
+          <text className="l o" x={(x as number) + 10} y={(y as number) + 13}>
+            {t}
+          </text>
+          <path className="s acc" d={`M${(x as number) + 10} ${(y as number) + 24}h32`} />
+        </g>
+      ))}
+    </>
+  ),
+
+  /* Onboarding means asking around. */
+  askaround: (
+    <>
+      {[
+        [48, 44],
+        [192, 44],
+        [48, 124],
+        [192, 124],
+      ].map(([x, y]) => (
+        <g key={`${x}${y}`} className="faint">
+          <circle className="f" cx={x} cy={y - 8} r="8" />
+          <path className="f" d={`M${x - 14} ${y + 14}c0-10 6-14 14-14s14 4 14 14z`} />
+        </g>
+      ))}
+      <path className="g" d="M106 72L64 48M134 72l42-24M106 98L64 120M134 98l42 22" />
+      <circle className="a" cx="120" cy="74" r="10" />
+      <path className="a" d="M101 104c0-13 8-19 19-19s19 6 19 19z" />
+      <rect className="f" x="128" y="36" width="26" height="20" rx="8" />
+      <text className="t" x="141" y="51" fontSize="13" textAnchor="middle">
+        ?
+      </text>
+    </>
+  ),
+
+  /* The latest version is the one called "final-v3". Probably. */
+  versions: (
+    <>
+      {["final", "final-v2", "final-v3", "v3 (1)"].map((t, k) => (
+        <g key={t} transform={`translate(${18 + k * 54} ${k === 3 ? 44 : 52})`}>
+          <path className={k === 3 ? "a" : "f"} d="M0 0h30l10 10v46H0z" />
+          <path className="s" d="M30 0v10h10" />
+          <path className="s o" d="M7 22h24M7 30h20M7 38h24" />
+          <text className="l o" x="20" y="72" textAnchor="middle">
+            {t}
+          </text>
+        </g>
+      ))}
+      <text className="t" x="210" y="36" fontSize="20" textAnchor="middle">
+        ?
+      </text>
+    </>
+  ),
+
+  /* Find: the right card pulled from the drawer. */
+  find: (
+    <>
+      <rect className="f" x="62" y="48" width="116" height="96" rx="5" />
+      <path className="s o" d="M62 80h116M62 112h116" />
+      <path className="s" d="M110 64h20M110 96h20M110 128h20" />
+      <g className="float">
+        <rect className="f" x="76" y="22" width="88" height="34" rx="3" />
+        <rect className="a" x="96" y="12" width="48" height="22" rx="3" />
+        <path className="s" d="M104 23h32" />
+      </g>
+      <path className="g" d="M184 24h26M184 34h18" />
+    </>
+  ),
+
+  /* Surface: the thing with no owner gets flagged for a person. */
+  surface: (
+    <>
+      {[30, 58, 114].map((y) => (
+        <g key={y}>
+          <rect className="f" x="40" y={y} width="140" height="22" rx="4" />
+          <rect className="s" x="48" y={y + 6} width="10" height="10" rx="2" />
+          <path className="s" d={`M50 ${y + 11.5}l2.5 2.5 4-4.5`} />
+          <path className="s o" d={`M66 ${y + 11}h70`} />
+        </g>
+      ))}
+      <g className="lift-x">
+        <rect className="f" x="56" y="84" width="140" height="24" rx="4" />
+        <rect className="s" x="64" y="91" width="10" height="10" rx="2" />
+        <path className="s" d="M82 96h64" />
+        <path className="s" d="M204 78v34" />
+        <path className="a" d="M204 78h22l-6 7 6 7h-22z" />
+      </g>
+    </>
+  ),
+
+  /* Move: a draft, a person's approval, then it goes. */
+  move: (
+    <>
+      <path className="f" d="M18 40h40l10 10v62H18z" />
+      <path className="s" d="M58 40v10h10" />
+      <path className="s o" d="M26 64h32M26 74h28M26 84h34M26 94h20" />
+      <path className="g flow" d="M74 76h30M138 76h28" />
+      <circle className="a" cx="121" cy="76" r="16" />
+      <path className="s" d={check(121, 76)} />
+      <g className="float">
+        <path className="f" d="M176 76l46-22-12 48-12-14z" />
+        <path className="s" d="M198 88l24-34" />
+      </g>
+    </>
+  ),
+
+  /* A pilot: one small thing, measured. */
+  pilot: (
+    <>
+      <path className="a" d="M70 132l5-26h38l5 26z" />
+      <path className="s" d="M94 106c0-12-1-20 0-30" />
+      <path className="f" d="M94 88c-11-1-16-8-16-14 9 0 15 5 16 14z" />
+      <path className="f" d="M94 80c11-1 16-8 16-14-9 0-15 5-16 14z" />
+      <rect className="f" x="132" y="34" width="14" height="98" rx="2" />
+      {[44, 56, 68, 80, 92, 104, 116].map((y, k) => (
+        <path key={y} className="s o" d={`M132 ${y}h${k % 2 ? 4 : 7}`} />
+      ))}
+      <path className="g" d="M104 72h28" />
+      <rect className="f" x="164" y="54" width="56" height="62" rx="4" />
+      {[70, 86, 102].map((y, k) => (
+        <g key={y}>
+          <rect className={k < 2 ? "a" : "s"} x="172" y={y - 5} width="10" height="10" rx="2" />
+          <path className="s o" d={`M188 ${y}h${k === 1 ? 18 : 24}`} />
+        </g>
+      ))}
     </>
   ),
 };

@@ -117,41 +117,6 @@ export const ciJobs = [
   },
 ];
 
-export const ciStatus = [
-  {
-    title: "Working in our prototype",
-    note: "Built and running, tested with [sample / internal] data.",
-    items: [
-      "Live connectors to selected tools [list the connectors that work today]",
-      "Extraction of decisions, actions, owners and dates",
-      "Chat over the information it has connected",
-      "Automatic triggers, notifications and events",
-    ],
-    cta: "See the walkthrough",
-    href: "/company-intelligence#walkthrough",
-  },
-  {
-    title: "Through a scoped pilot",
-    note: "Configured with you, for one defined workflow, under an agreed scope.",
-    items: [
-      "Your own sources, with the permissions they already have",
-      "A deployment model agreed during discovery",
-      "A person approves every action that leaves the company",
-      "Evaluation against criteria agreed before the build",
-    ],
-    cta: "Explore a pilot",
-    href: "/contact",
-    hot: true,
-  },
-  {
-    title: "Future direction",
-    note: "Where we intend to go. Not available, and not part of any current offer.",
-    items: ["Agents dedicated to individual departments", "Shared memory across agents", "Agents that coordinate work between teams"],
-    cta: "Talk about the roadmap",
-    href: "/contact",
-  },
-];
-
 export type Faq = { q: string; a: string };
 
 export const faqGeneral: Faq[] = [
@@ -186,33 +151,6 @@ export const faqGeneral: Faq[] = [
   {
     q: "Do you work with early-stage startups?",
     a: "Yes, when scope and budget fit. Early-stage teams that need a considered digital presence or a well-defined operational fix are a good match.",
-  },
-];
-
-export const faqCI: Faq[] = [
-  {
-    q: "Is it a product or a custom build?",
-    a: "Both, deliberately. The core is reusable; each deployment is configured for your tools, sources, permissions and branding. The proposal sets out what’s configured, what’s built for you, and what’s licensed.",
-  },
-  {
-    q: "Which tools can it connect to?",
-    a: "[List the connectors that are working and tested.] Others are assessed during discovery. We only commit to connectors we’ve built and tested.",
-  },
-  {
-    q: "Will it act on its own?",
-    a: "It can raise notifications and trigger internal events automatically. Anything that leaves your company — an email, a booking, a change in another system — waits for a person to approve it.",
-  },
-  {
-    q: "Where does our data go?",
-    a: "That’s agreed in discovery and written down before anything is connected: where it’s stored, which providers receive it, how long it’s kept and how it’s deleted.",
-  },
-  {
-    q: "Can we try it?",
-    a: "We can walk you through the prototype on a call using sample data. A pilot then runs on your own sources, under an agreed scope.",
-  },
-  {
-    q: "Has it been deployed for a client?",
-    a: "Not yet. It’s a working prototype, and we’re looking for the first teams to pilot it with. We’d rather say that than imply otherwise.",
   },
 ];
 

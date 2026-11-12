@@ -544,6 +544,9 @@
     transform-origin: 120px 80px;
     animation: illo-needle 6s var(--flow-ease) infinite;
   }
+  .illo .lift-x {
+    animation: illo-nudge 4s ease-in-out infinite;
+  }
   .illo .drive {
     animation: illo-drive 7s ease-in-out infinite;
   }
@@ -685,10 +688,8 @@
     border-radius: 999px;
     background: rgb(5 5 5 / 0.76);
     color: #b5ac9a;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 500;
   }
   .pcard:hover .portfolio-preview__track,
   .pcard.opacity-100 .portfolio-preview__track {
@@ -1155,6 +1156,15 @@ html.flow [data-reveal-group]:not([data-armed]) > * {
   }
   60% {
     transform: rotate(4deg);
+  }
+}
+@keyframes illo-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
   }
 }
 @keyframes illo-drive {

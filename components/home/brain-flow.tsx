@@ -96,7 +96,7 @@ export function BrainFlow() {
       {outputs.map((o, i) => (
         <span
           key={o.label}
-          className="bf-out absolute flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full py-[0.35em] pl-[0.4em] pr-[0.8em] text-[9px] sm:gap-2 sm:text-[10px] sm:uppercase sm:tracking-[0.12em]"
+          className="bf-out absolute flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full py-[0.35em] pl-[0.4em] pr-[0.8em] text-[9px] sm:gap-2 sm:text-[10px]"
           style={{ left: `${(OUT_X / 160) * 100}%`, top: `${o.y}%`, animationDelay: `${1.7 + i * 0.22 + CYCLE * 0.3}s` }}
         >
           <OutIcon kind={o.icon} delay={1.7 + i * 0.22 + CYCLE * 0.3} />
@@ -104,7 +104,7 @@ export function BrainFlow() {
         </span>
       ))}
 
-      <p className="absolute bottom-[3%] right-[3%] text-[8px] uppercase tracking-[0.15em] opacity-40 sm:text-[9px]" style={{ color: "var(--on-media)" }}>
+      <p className="absolute bottom-[3%] right-[3%] text-[8px] opacity-40 sm:text-[9px]" style={{ color: "var(--on-media)" }}>
         Illustrative
       </p>
 

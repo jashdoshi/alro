@@ -104,7 +104,7 @@ function Scene({ kind, alt }: { kind: SceneKind; alt: boolean }) {
       )}
       {kind === "assistant" && (
         <div className="grid w-full max-w-[78%] gap-2.5 rounded-xl bg-white p-4 shadow-2xl">
-          <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.18em] text-copy/60">
+          <div className="flex items-center justify-between text-[9px] font-medium text-copy/60">
             <span>Knowledge assistant</span>
             <span>{alt ? "Weekly briefing" : "Ask"}</span>
           </div>
@@ -122,7 +122,7 @@ function Scene({ kind, alt }: { kind: SceneKind; alt: boolean }) {
               <p className="font-serif text-[12px] leading-snug">Hold prices for existing accounts until January.</p>
               <div className="flex gap-1.5">
                 {["Meeting notes", "Pricing v3"].map((s) => (
-                  <span key={s} className="rounded-full border border-ink/15 px-2 py-0.5 text-[8px] uppercase tracking-[0.12em] text-copy/55">
+                  <span key={s} className="rounded-full border border-ink/15 px-2 py-0.5 text-[8px] text-copy/55">
                     {s}
                   </span>
                 ))}

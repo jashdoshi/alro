@@ -42,7 +42,7 @@ export function BrainDemo() {
       {/* prompts */}
       <div className="border-b border-ink/10 bg-ink/[0.02] p-5 md:border-b-0 md:border-r md:p-7">
         <div className="flex items-center">
-          <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em]">
+          <span className="flex items-center gap-2 text-[11px] font-medium">
             <span className="h-1.5 w-1.5 rounded-full bg-ink" />
             Company Brain
           </span>
@@ -94,8 +94,7 @@ export function BrainDemo() {
           )}
         </div>
         <p className="mt-auto pt-10 text-[12px] leading-relaxed text-copy/55">
-          Illustrative demo with sample data — not a real client result. Answers may need checking against their sources, and anything sensitive that leaves
-          the business waits for review and the right permissions.
+          Sample data. Company Brain is a working prototype.
         </p>
       </div>
       <style>{`@keyframes demo-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}`}</style>

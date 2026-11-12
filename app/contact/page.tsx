@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactFormV3, type Topic } from "@/components/contact/contact-form-v3";
 import { PageHero } from "@/components/flow/page-hero";
+import { Illo, type IlloName } from "@/components/illustrations/illo";
 import { email } from "@/lib/routes";
 
 export const metadata: Metadata = {
@@ -12,10 +13,10 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 const topics: Topic[] = ["websites", "company-brain", "not-sure"];
 
-const next = [
-  { t: "We read your note.", c: "The founders read every message themselves. No sales team, no ticket number." },
-  { t: "A short conversation.", c: "If it looks like a fit, we’ll suggest a call to understand what you’re trying to achieve, the tools you use and the constraints you’re working with." },
-  { t: "A written proposal.", c: "What we’d build, why, what it costs and what success should look like, in writing." },
+const next: { t: string; c: string; illo: IlloName }[] = [
+  { t: "We read your note.", c: "The founders, personally. No ticket number.", illo: "letter" },
+  { t: "A short call.", c: "If it looks like a fit: your goals, tools and constraints.", illo: "call" },
+  { t: "A written proposal.", c: "What, why, what it costs. Nothing starts until you agree.", illo: "proposal" },
 ];
 
 export default async function ContactPage({ searchParams }: Props) {
@@ -52,19 +53,19 @@ export default async function ContactPage({ searchParams }: Props) {
             </div>
             <ol className="m-0 grid list-none gap-0 border-t border-ink/12 p-0" data-reveal-group>
               {next.map((s, k) => (
-                <li key={s.t} className="grid grid-cols-[2.75rem_1fr] gap-4 border-b border-ink/12 py-6">
-                  <span className="grid h-11 w-11 place-items-center rounded-full border border-ink/18 text-[11px] font-bold tracking-[0.15em] text-copy/55">{String(k + 1).padStart(2, "0")}</span>
-                  <div className="grid gap-1.5 pt-1.5">
+                <li key={s.t} className="grid grid-cols-[7.5rem_1fr] items-center gap-5 border-b border-ink/12 py-5">
+                  <Illo name={s.illo} className="!rounded-xl" />
+                  <div className="grid gap-1">
+                    <span className="tiny">{String(k + 1).padStart(2, "0")}</span>
                     <h3 className="text-[1.35rem] leading-snug">{s.t}</h3>
                     <p className="body">{s.c}</p>
                   </div>
                 </li>
               ))}
             </ol>
-            <p className="font-serif text-[1.25rem] italic leading-snug">Nothing starts until you’ve agreed.</p>
             <div className="grid gap-3">
               <span className="tiny">Prefer email?</span>
-              <a href={`mailto:${email}`} className="line-link w-fit !normal-case !tracking-normal text-[15px]">
+              <a href={`mailto:${email}`} className="line-link w-fit">
                 {email}
               </a>
             </div>

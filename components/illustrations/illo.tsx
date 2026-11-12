@@ -41,7 +41,11 @@ export type IlloName =
   | "siteSaas"
   | "siteLanding"
   | "siteInterface"
-  | "siteFrontend";
+  | "siteFrontend"
+  | "craft"
+  | "lab"
+  | "letter"
+  | "call";
 
 export function Illo({ name, className = "" }: { name: IlloName; className?: string }) {
   return (
@@ -663,7 +667,129 @@ const drawings: Record<IlloName, ReactNode> = {
       <rect className="s" x="142" y="116" width="30" height="10" rx="5" />
     </>
   ),
+  /* Craft evidence: judge the thinking and the finish. */
+  craft: (
+    <>
+      <Browser x={30} y={34} w={150} h={108} />
+      <path className="s thick" d="M44 66h58M44 76h40" />
+      <rect className="a" x="112" y="60" width="54" height="40" rx="3" />
+      <path className="s o" d="M44 116h120M44 124h90" />
+      <path className="s" d="M30 22h150M30 18v8M180 18v8M105 19v6" />
+      <g className="lift">
+        <path className="f" d="M168 140l52-52v52z" />
+        <path className="s o" d="M186 132l16-16v16z" />
+      </g>
+    </>
+  ),
+
+  /* Capability evidence: a working prototype, on sample data. */
+  lab: (
+    <>
+      <path className="f" d="M98 26h44M106 26v40l-34 62c-3 6 1 12 8 12h80c7 0 11-6 8-12l-34-62V26" />
+      <path className="a" d="M86 104h68l16 28c2 4-1 8-6 8H76c-5 0-8-4-6-8z" />
+      <circle className="f float" cx="118" cy="92" r="4" />
+      <circle className="f float" cx="128" cy="80" r="3" />
+      <rect className="f" x="150" y="40" width="68" height="26" rx="10" />
+      <path className="f" d="M160 65l-6 9 14-9" />
+      <path className="s o" d="M162 53h44" />
+      <g transform="rotate(8 44 70)">
+        <rect className="f" x="20" y="58" width="54" height="22" rx="4" />
+        <text className="l" x="47" y="72.5" textAnchor="middle">
+          sample data
+        </text>
+      </g>
+    </>
+  ),
+
+  /* We read your note ourselves. */
+  letter: (
+    <>
+      <path className="f" d="M50 70l70-44 70 44v66H50z" />
+      <g className="lift">
+        <rect className="f" x="72" y="38" width="96" height="74" rx="3" />
+        <path className="s o" d="M84 54h60M84 64h72M84 74h52" />
+        <text className="t" x="150" y="100" fontSize="14" fontStyle="italic">
+          a.
+        </text>
+      </g>
+      <path className="f" d="M50 70l70 44 70-44v66H50z" />
+      <path className="s o" d="M50 136l54-34M190 136l-54-34" />
+    </>
+  ),
+
+  /* A short conversation, if it looks like a fit. */
+  call: (
+    <>
+      <rect className="f" x="44" y="26" width="152" height="112" rx="8" />
+      <path className="s o" d="M44 48h152" />
+      <path className="s" d="M76 18v14M164 18v14" />
+      {[0, 1, 2, 3, 4].map((c) =>
+        [0, 1, 2].map((r) => (
+          <rect key={`${c}${r}`} className={c === 3 && r === 1 ? "a" : "s o"} x={56 + c * 27} y={58 + r * 25} width="20" height="17" rx="3" />
+        )),
+      )}
+      <circle className="f" cx="190" cy="126" r="20" />
+      <path className="s" d="M190 114v12l8 5" />
+    </>
+  ),
 };
+
+/** The knowledge assistant, simplified: sample documents in, sourced answers out. */
+export function Pipeline({ className = "" }: { className?: string }) {
+  const stages = [
+    { x: 46, label: "Sample docs" },
+    { x: 148, label: "Index" },
+    { x: 250, label: "Retrieve" },
+    { x: 382, label: "Answer + sources" },
+  ];
+  return (
+    <figure className={`illo !aspect-[12/5] ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 480 200" fill="none">
+        {/* documents */}
+        <path className="f" d="M22 46h36l10 10v52H22z" transform="rotate(-6 46 80)" />
+        <path className="f" d="M26 42h36l10 10v52H26z" />
+        <path className="s o" d="M33 62h28M33 70h24M33 78h30" />
+        {/* index */}
+        <rect className="f" x="122" y="44" width="52" height="64" rx="4" />
+        <path className="s o" d="M122 65h52M122 86h52" />
+        <path className="s" d="M142 54h12M142 75h12M142 96h12" />
+        {/* retrieve */}
+        <circle className="lens" cx="246" cy="72" r="18" />
+        <path className="s handle" d="M259 85l14 14" />
+        {/* answer */}
+        <rect className="f" x="320" y="40" width="124" height="70" rx="8" />
+        <circle className="a" cx="334" cy="54" r="5" />
+        <path className="s" d="M346 54h84M334 70h96M334 80h70" />
+        <circle className="a" cx="412" cy="96" r="5" />
+        <circle className="a" cx="428" cy="96" r="5" />
+        <text className="l" x="412" y="98.6" textAnchor="middle">
+          1
+        </text>
+        <text className="l" x="428" y="98.6" textAnchor="middle">
+          2
+        </text>
+        <path className="g flow" d="M76 76h38M182 76h40M280 76h34" />
+        {/* branches */}
+        <path className="g" d="M352 110v34M412 110v34" />
+        <rect className="f" x="318" y="144" width="68" height="30" rx="4" />
+        <path className="s o" d="M318 154h68" />
+        <path className="s" d="M330 164h8M344 164h8M358 164h8" />
+        <rect className="f" x="396" y="146" width="74" height="26" rx="10" />
+        <text className="l" x="433" y="162.5" textAnchor="middle">
+          not in the sources
+        </text>
+        {stages.map((st) => (
+          <text key={st.label} className="l o" x={st.x} y="28" textAnchor="middle">
+            {st.label}
+          </text>
+        ))}
+        <text className="l o" x="352" y="190" textAnchor="middle">
+          weekly briefing
+        </text>
+      </svg>
+    </figure>
+  );
+}
 
 const anatomy: { n: number; x: number; y: number }[] = [
   { n: 1, x: 74, y: 10 },

@@ -20,8 +20,9 @@ const expertise = [
     n: "01",
     t: "Web craft",
     role: "Design & Development",
-    c: "How a business shows up: what it says, how it looks and how it feels to use. From the first page plan to the last line of frontend code.",
-    chips: ["Positioning", "Messaging", "Art direction", "Typography", "Interface design", "Responsive design", "Frontend development", "Motion", "Accessibility", "Performance"],
+    c: "How a business shows up: what it says, how it looks, how it feels to use.",
+    chips: ["Positioning", "Art direction", "Interface design", "Frontend"],
+    illo: "craft" as IlloName,
     href: routes.websites,
     cta: "Explore websites",
   },
@@ -29,8 +30,9 @@ const expertise = [
     n: "02",
     t: "AI and systems",
     role: "AI & Systems",
-    c: "How a team gets things done: connecting company knowledge, building assistants that cite their sources and automating the copying, chasing and updating.",
-    chips: ["Company knowledge", "Retrieval and search", "AI assistants", "Automations", "Integrations", "Permissions", "Evaluation", "Documentation"],
+    c: "How a team gets things done: connected knowledge, sourced answers, less chasing.",
+    chips: ["Company knowledge", "Search", "Assistants", "Automations"],
+    illo: "connected" as IlloName,
     href: routes.companyBrain,
     cta: "Explore Company Brain",
   },
@@ -167,24 +169,22 @@ export default function AboutPage() {
                 What we’re good at. <em>Specifically.</em>
               </>
             }
-            lead="Two disciplines that rarely sit at the same table. AI is one of the things we do well. It isn’t the only thing we talk about."
           />
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-14 lg:grid-cols-2">
             {expertise.map((e) => (
-              <article key={e.n} className="panel surface flex flex-col gap-8" data-reveal="fade">
-                <span className="tiny relative">{e.role}</span>
-                <div className="relative grid gap-4">
-                  <h3 className="h3">{e.t}</h3>
-                  <p className="body max-w-[30rem]">{e.c}</p>
-                </div>
-                <div className="chips relative">
+              <article key={e.n} className="icard" data-reveal="fade">
+                <Illo name={e.illo} />
+                <span className="tiny">{e.role}</span>
+                <h3 className="!-mt-2 !text-[clamp(1.8rem,3vw,2.4rem)]">{e.t}</h3>
+                <p>{e.c}</p>
+                <div className="chips">
                   {e.chips.map((c) => (
                     <span key={c} className="chip">
                       {c}
                     </span>
                   ))}
                 </div>
-                <Link href={e.href} className="line-link relative after:absolute after:inset-x-0 after:-inset-y-3 mt-auto w-fit">
+                <Link href={e.href} className="line-link relative w-fit after:absolute after:inset-x-0 after:-inset-y-3">
                   {e.cta}
                   <Arrow />
                 </Link>

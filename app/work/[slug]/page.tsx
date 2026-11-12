@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Arrow } from "@/components/flow/bits";
 import { PageHero } from "@/components/flow/page-hero";
 import { LabMedia } from "@/components/home/lab-media";
+import { Pipeline } from "@/components/illustrations/illo";
 import { labKind } from "@/components/work/lab-kind";
 import { routes } from "@/lib/routes";
 import { getWork, nextWork, work, workKinds, type WorkItem } from "@/lib/work";
@@ -196,6 +197,7 @@ export default async function WorkDetailPage({ params }: Props) {
                 {g.sections.map((s) => (
                   <div key={s.title} className="grid gap-4" data-reveal="fade">
                     <h3 className="tiny !text-copy/60">{s.title}</h3>
+                    {s.title === "The work" && item.slug === "company-knowledge-assistant" && <Pipeline />}
                     <SectionBody section={s} />
                   </div>
                 ))}

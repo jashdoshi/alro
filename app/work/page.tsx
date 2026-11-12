@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Arrow, SectionHead } from "@/components/flow/bits";
 import { PageHero } from "@/components/flow/page-hero";
+import { Illo, type IlloName } from "@/components/illustrations/illo";
 import { labKind } from "@/components/work/lab-kind";
 import { WorkIndex } from "@/components/work/work-index";
 import { routes } from "@/lib/routes";
@@ -14,17 +15,17 @@ export const metadata: Metadata = {
 };
 
 /* Two kinds of proof, never mixed up. Kinds and their labels come from lib/work. */
-const evidence: { n: string; title: string; body: string; kinds: WorkKind[] }[] = [
+const evidence: { illo: IlloName; title: string; body: string; kinds: WorkKind[] }[] = [
   {
-    n: "01",
+    illo: "craft",
     title: "Craft evidence",
-    body: "Websites, interfaces and technical projects, with each founder’s contribution and the reasoning behind it. Judge the thinking and the finish.",
+    body: "Sites, interfaces and technical work, with who did what. Judge the thinking and the finish.",
     kinds: ["product", "portfolio", "experiment"],
   },
   {
-    n: "02",
+    illo: "lab",
     title: "Capability evidence",
-    body: "Working demonstrations built with permitted sample data. They show what we can build, not results a client has achieved.",
+    body: "Working prototypes on sample data. What we can build, not results a client has had.",
     kinds: ["demonstration"],
   },
 ];
@@ -51,7 +52,7 @@ export default function WorkPage() {
             <em>More things</em> we’ve actually made.
           </>
         }
-        lead="We’re a new studio, so we won’t borrow proof. Everything here carries a label saying what it is (a founder’s earlier work, an independent experiment or a working prototype) and what it does and doesn’t show."
+        lead="We’re a new studio, so we won’t borrow proof. Every piece says exactly what it is."
         actions={
           <Link href="#labels" className="line-link">
             How we label things
@@ -77,35 +78,21 @@ export default function WorkPage() {
                 Two kinds of proof. <em>Never</em> mixed up.
               </>
             }
-            lead="No logo wall and no borrowed results. Every piece says who made it, in what context, and which kind of evidence it is."
           />
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-12 md:grid-cols-2" data-reveal-group>
             {evidence.map((e) => (
-              <article key={e.n} className="panel surface flex flex-col gap-8" data-reveal="fade">
-                <div className="relative grid gap-4">
-                  <span className="tiny">Evidence — {e.n}</span>
-                  <h3 className="h3">{e.title}</h3>
-                  <p className="body max-w-[32rem]">{e.body}</p>
-                </div>
-                <dl className="relative m-0 grid gap-6 border-t border-ink/12 pt-6">
+              <div key={e.title} className="icard">
+                <Illo name={e.illo} />
+                <h3>{e.title}</h3>
+                <p>{e.body}</p>
+                <div className="chips">
                   {e.kinds.map((k) => (
-                    <div key={k} className="grid gap-3">
-                      <dt className="font-serif text-[1.35rem] leading-snug">{workKinds[k].title}</dt>
-                      <dd className="m-0 grid gap-3">
-                        <p className="body">{workKinds[k].body}</p>
-                        <span className="sr-only">Labels in use:</span>
-                        <div className="chips">
-                          {[...new Set(work.filter((w) => w.kind === k).map((w) => w.label))].map((label) => (
-                            <span key={label} className="chip max-w-full truncate">
-                              {label}
-                            </span>
-                          ))}
-                        </div>
-                      </dd>
-                    </div>
+                    <span key={k} className="chip">
+                      {workKinds[k].title}
+                    </span>
                   ))}
-                </dl>
-              </article>
+                </div>
+              </div>
             ))}
           </div>
           <div className="flex flex-col gap-4 md:flex-row md:items-baseline md:justify-between" data-reveal="fade">

@@ -1,13 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BookCall } from "@/components/book-call";
 import { Arrow, SectionHead, Swap } from "@/components/flow/bits";
 import { BrainDemo } from "@/components/home/brain-demo";
 import { BrainFlow } from "@/components/home/brain-flow";
 import { Faq } from "@/components/home/faq";
 import { HeroDemo } from "@/components/home/hero-demo";
 import { LabMedia } from "@/components/home/lab-media";
+import { TeardownForm } from "@/components/home/teardown-form";
 import { Illo, type IlloName } from "@/components/illustrations/illo";
-import { routes } from "@/lib/routes";
+import { foundingPlaces, routes } from "@/lib/routes";
 import { work } from "@/lib/work";
 
 /* Copy: alro website skeleton (sections 02–09). Footer/CTA (10) lives in the layout. */
@@ -50,6 +52,18 @@ const philosophy: { t: string; c: string; illo: IlloName }[] = [
   { t: "Keep it useful.", c: "Complexity isn’t the same thing as value.", illo: "simple" },
 ];
 
+const promises = [
+  { t: "Fixed scope and price", c: "Agreed in writing before anything starts." },
+  { t: "You own everything", c: "Code, files, accounts and decisions, handed over." },
+  { t: "The founders do the work", c: "No account managers. You talk to the people building it." },
+  { t: "Stop when you like", c: "Each stage is scoped on its own. No lock-in." },
+];
+
+const founders = [
+  { name: "Sumedh", role: "Design and build", src: "/images/sumedh-kudav.jpg" },
+  { name: "Jash", role: "AI and systems", src: "/images/jash-doshi.jpg" },
+];
+
 const labKinds = {
   "company-knowledge-assistant": "assistant",
   "promptly-app": "promptly-site",
@@ -81,21 +95,29 @@ export default function Home() {
           <div className="mt-[clamp(2.5rem,6vh,4.5rem)] grid items-center gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
             <div className="grid max-w-[30rem] gap-7">
               <p className="text-[1.125rem] font-light leading-[1.625] text-copy/70" data-hero="text">
-                We design websites that make a business look as good as it is, and build AI systems that help its team find what it already knows.
+                Your website brings the work in. Your Company Brain helps the team handle it. We build both, for D2C brands, studios, consultancies, agencies and startups.
               </p>
               <div className="flex flex-col items-start gap-6 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link href={routes.services} className="btn liquid" data-hero="cta">
-                  <Swap>Explore what we do</Swap>
+                <BookCall from="hero" className="btn liquid" data-hero="cta">
+                  <Swap>Book a 20-min call</Swap>
                   <Arrow />
-                </Link>
-                <Link href="#work" className="line-link" data-hero="cta">
-                  See our work
+                </BookCall>
+                <Link href="#teardown" className="line-link" data-hero="cta">
+                  Get a free site teardown
                   <Arrow />
                 </Link>
               </div>
-              <div className="hidden items-center gap-4 pt-6 lg:flex" data-hero="hint">
-                <span className="scroll-line" />
-                <span className="tiny">Scroll</span>
+              <div className="flex items-center gap-4 pt-2" data-hero="hint">
+                <span className="flex -space-x-2.5">
+                  {founders.map((f) => (
+                    <Image key={f.name} src={f.src} alt="" width={40} height={40} className="h-10 w-10 rounded-full border-2 border-paper object-cover" />
+                  ))}
+                </span>
+                <span className="text-[14px] leading-snug text-copy/70">
+                  You work directly with the founders,
+                  <br />
+                  Sumedh and Jash.
+                </span>
               </div>
             </div>
             <div data-hero="aside">
@@ -119,10 +141,10 @@ export default function Home() {
               eyebrow="What we do"
               title={
                 <>
-                  Two very different problems. <em>One place</em> to solve them.
+                  How you show up. <em>How you work.</em> One team for both.
                 </>
               }
-              lead="Some businesses need a better way to show up. Others need a better way to get things done. We happen to be good at both."
+              lead="A great site brings in enquiries your team then has to chase across inboxes, docs and tools. We fix both ends, together or one at a time."
             />
             <div className="mt-[clamp(2.5rem,5vw,4rem)] grid gap-6 lg:grid-cols-2">
               {services.map((s, k) => (
@@ -172,11 +194,26 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <div className="flex justify-start">
-            <Link href={routes.companyBrain} className="line-link">
-              Explore Company Brain
-              <Arrow />
-            </Link>
+          <div className="panel surface grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end" data-reveal="fade">
+            <div className="grid gap-4">
+              <span className="chip w-fit">{foundingPlaces} places open</span>
+              <h3 className="h3">
+                Become a <em>founding pilot partner.</em>
+              </h3>
+              <p className="body max-w-[34rem]">
+                Company Brain is a working prototype. We’re piloting it with a few teams at a founding rate, in return for honest feedback and, if it works, a case study.
+              </p>
+            </div>
+            <div className="flex flex-col items-start gap-5 lg:items-end">
+              <Link href={`${routes.contact}?topic=company-brain`} className="btn liquid">
+                <Swap>Apply for a place</Swap>
+                <Arrow />
+              </Link>
+              <Link href={routes.companyBrain} className="line-link">
+                Explore Company Brain
+                <Arrow />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -230,6 +267,42 @@ export default function Home() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* ═════════ CLIENT + PROMISES ═════════ */}
+      <section className="section bg-mist/55">
+        <div className="wrap grid gap-[clamp(3rem,6vw,5rem)]">
+          <figure className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end" data-reveal="fade">
+            {/* TODO: replace with Promptly's real quote, name and role. Never ship the bracketed text. */}
+            <blockquote className="font-serif text-[clamp(1.6rem,3.4vw,2.8rem)] leading-[1.12] tracking-[-0.01em]">
+              “[Testimonial from Promptly: one or two sentences on what changed after working with alro.]”
+            </blockquote>
+            <figcaption className="flex items-center justify-between gap-6 border-t border-ink/12 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <span className="grid gap-1">
+                <span className="text-[15px] font-medium">[Name]</span>
+                <span className="tiny">[Role], Promptly</span>
+              </span>
+              <a href="https://www.trypromptlyapp.com" target="_blank" rel="noopener noreferrer" className="line-link">
+                See the site
+                <Arrow />
+              </a>
+            </figcaption>
+          </figure>
+          <ul className="grid gap-x-6 gap-y-8 border-t border-ink/12 pt-[clamp(2rem,4vw,3rem)] sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
+            {promises.map((p) => (
+              <li key={p.t} className="grid gap-2">
+                <span className="flex items-center gap-2.5 text-[16px] font-medium">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 flex-none" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <path d="M8 12.5l2.6 2.6L16 9.5" />
+                  </svg>
+                  {p.t}
+                </span>
+                <span className="body !text-[15px]">{p.c}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -287,6 +360,27 @@ export default function Home() {
                 <p>{p.c}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═════════ FREE SITE TEARDOWN ═════════ */}
+      <section id="teardown" className="section scroll-mt-24">
+        <div className="wrap">
+          <div className="panel surface grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center" data-reveal="fade">
+            <div className="grid gap-5">
+              <span className="eyebrow">Free site teardown</span>
+              <h2 className="h2 max-w-[18ch]">
+                Is your site costing you <em>enquiries?</em>
+              </h2>
+              <p className="lead max-w-[32rem]">
+                Send us the address. Within two working days you get a five-minute video from a founder: what’s working, what’s getting in the way, and what we’d fix first. Yours to keep, whoever you hire.
+              </p>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-[1fr_9rem] lg:items-center">
+              <TeardownForm />
+              <Illo name="letter" className="hidden lg:block" />
+            </div>
           </div>
         </div>
       </section>

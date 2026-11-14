@@ -36,3 +36,26 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
   console.info("[contact] new enquiry", { ...entries, route });
   return { ok: true };
 }
+
+export type TeardownState = { ok: boolean; error?: string } | null;
+
+/**
+ * Free site teardown request: a URL and an email. Delivery is not wired up
+ * yet, same as sendContact above.
+ */
+export async function requestTeardown(_prev: TeardownState, form: FormData): Promise<TeardownState> {
+  if (String(form.get("website_url") ?? "").trim()) return { ok: true };
+
+  let site = String(form.get("site") ?? "").trim();
+  const email = String(form.get("email") ?? "").trim();
+  if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`;
+  try {
+    if (!site || !new URL(site).hostname.includes(".")) throw new Error();
+  } catch {
+    return { ok: false, error: "Add the address of the site you’d like us to look at." };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "That email address doesn’t look quite right." };
+
+  console.info("[teardown] new request", { site: site.slice(0, 300), email: email.slice(0, 300) });
+  return { ok: true };
+}

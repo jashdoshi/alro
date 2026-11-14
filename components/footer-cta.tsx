@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { routes } from "@/lib/routes";
+import { BookCall } from "./book-call";
 import { Arrow, Swap } from "./flow/bits";
 
 /** The final CTA (skeleton §10). Hidden on /contact, where the page itself is the CTA. */
@@ -34,11 +35,14 @@ export function FooterCta() {
                 </Link>
               ))}
             </div>
-            <div>
-              <Link href={routes.contact} className="btn mist-btn">
-                <Swap>Start a conversation</Swap>
-                <Arrow />
+            <div className="flex flex-wrap items-center gap-6 md:justify-end">
+              <Link href={routes.contact} className="text-[15px] text-paper/70 underline-offset-4 hover:text-paper hover:underline">
+                Or write to us
               </Link>
+              <BookCall from="footer" className="btn mist-btn">
+                <Swap>Book a 20-min call</Swap>
+                <Arrow />
+              </BookCall>
             </div>
           </div>
         </div>

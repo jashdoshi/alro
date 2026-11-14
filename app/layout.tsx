@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { FlowEngine } from "@/components/flow/engine";
 import { Logo } from "@/components/flow/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { StickyCta } from "@/components/sticky-cta";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["300", "400", "500", "700"] });
@@ -56,6 +58,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="t-panel front" />
         </div>
         <FlowEngine />
+        <StickyCta />
+        <Analytics />
       </body>
     </html>
   );

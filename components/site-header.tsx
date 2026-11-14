@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { email, routes } from "@/lib/routes";
+import { BookCall } from "./book-call";
 import { Arrow, Swap } from "./flow/bits";
 import { Logo } from "./flow/logo";
 import { ThemeToggle } from "./flow/theme-toggle";
@@ -42,10 +43,10 @@ export function SiteHeader() {
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href={routes.contact} className="btn liquid sm hidden md:inline-flex">
-              <Swap>Let’s talk</Swap>
+            <BookCall from="header" className="btn liquid sm hidden md:inline-flex">
+              <Swap>Book a call</Swap>
               <Arrow />
-            </Link>
+            </BookCall>
             <button
               type="button"
               className="grid h-10 w-10 flex-none place-items-center rounded-full border border-ink/15 text-copy transition-colors duration-300 hover:border-ink/40 md:hidden"

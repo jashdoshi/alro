@@ -4,8 +4,12 @@ import { useState } from "react";
 
 const items = [
   {
+    q: "Who do you usually work with?",
+    a: "Growing teams, often 50 to 100 people: D2C brands, studios, consultancies, agencies and startups. Teams that care how they come across and are tired of hunting for what they already know.",
+  },
+  {
     q: "Do we need both services?",
-    a: "Not at all. Websites and Company Brain are independent offerings. If there’s a useful reason to connect them, we’ll explore it together.",
+    a: "No. Many teams start with one. The site brings enquiries in and Company Brain helps the team handle them, so they work well together, but each stands on its own.",
   },
   {
     q: "Is Company Brain another chatbot?",

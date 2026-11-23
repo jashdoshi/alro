@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>alro. — Mock B · Paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/*
+  Mock B — "Paper". The Meteoric system pushed toward print:
+  light-led, one ink room, no accent colour at all (ink is the accent),
+  masthead + contents page, drop caps, dotted leaders, an index table for work,
+  a colophon footer. Same type pairing, same restraint in motion.
+*/
+:root {
+  --ink: #0c0c0b;
+  --paper: #ece8de;
+  --paper-2: #e3dfd3;
+  --sheet: #f3f0e8;
+  --fg: #0c0c0b;
+  --muted: rgb(12 12 11 / .64);
+  --rule: rgb(12 12 11 / .2);
+  --gutter: clamp(18px, 3.4vw, 64px);
+  --serif: "Newsreader", ui-serif, Georgia, serif;
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+.ink { --fg: #ece8de; --muted: rgb(236 232 222 / .62); --rule: rgb(236 232 222 / .16); background: var(--ink); color: var(--fg); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background: var(--paper); }
+body { font-family: var(--sans); background: var(--paper); color: var(--fg); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+::selection { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 1.5px solid currentColor; outline-offset: 4px; }
+
+.gutter { padding-inline: var(--gutter); }
+.serif { font-family: var(--serif); font-optical-sizing: auto; font-weight: 400; letter-spacing: -.022em; line-height: 1; }
+.cap { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; line-height: 1.5; }
+.muted { color: var(--muted); }
+.rule { border-top: 1px solid var(--rule); }
+.rule-2 { border-top: 2px solid var(--fg); }
+.body { font-size: 17px; line-height: 1.65; color: var(--muted); }
+.lead { font-size: clamp(19px, 1.5vw, 23px); line-height: 1.55; }
+.mark { background: var(--ink); color: var(--paper); padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.dropcap::first-letter { float: left; font-family: var(--serif); font-weight: 500; font-size: 4.6em; line-height: .85; padding: .06em .12em 0 0; color: var(--fg); }
+
+.rv { opacity: 0; transform: translateY(20px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+/* ── masthead ── */
+.top { position: sticky; top: 0; z-index: 50; background: rgb(236 232 222 / .92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+.top .row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; gap: 20px; }
+.top .logo svg { height: 20px; width: auto; display: block; }
+.top nav { display: none; gap: 32px; justify-self: center; }
+.top nav a { opacity: .7; transition: opacity .3s; }
+.top nav a:hover { opacity: 1; }
+.top .go { justify-self: end; font-size: 15px; border-bottom: 1px solid var(--fg); padding-bottom: 2px; }
+@media (min-width: 960px) { .top nav { display: flex; } }
+
+.issue { display: flex; justify-content: space-between; gap: 16px; padding-block: 18px; flex-wrap: wrap; }
+
+/* ── hero ── */
+.hero { padding-block: clamp(40px, 6vw, 80px) clamp(64px, 8vw, 110px); }
+.hero h1 { font-size: clamp(56px, 10.4vw, 188px); line-height: .9; letter-spacing: -.035em; }
+.hero h1 em { font-style: italic; }
+.hero-grid { display: grid; gap: 48px; margin-top: clamp(40px, 5vw, 72px); }
+@media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.15fr .85fr; gap: 96px; } }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; margin-top: 36px; }
+.btn { display: inline-flex; align-items: center; gap: 16px; background: var(--ink); color: var(--paper); padding: 18px 26px; font-size: 16px; font-weight: 500; transition: gap .4s var(--ease); }
+.btn:hover { gap: 24px; }
+.ink .btn { background: var(--paper); color: var(--ink); }
+.tlink { border-bottom: 1px solid var(--rule); padding-bottom: 3px; transition: border-color .3s; }
+.tlink:hover { border-color: currentColor; }
+
+/* contents */
+.toc .hd { display: flex; justify-content: space-between; padding-bottom: 14px; border-bottom: 2px solid var(--fg); }
+.toc ol { list-style: none; }
+.toc li a { display: flex; align-items: baseline; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.toc .t { font-family: var(--serif); font-size: clamp(20px, 1.7vw, 25px); }
+.toc .t em { font-style: italic; color: var(--muted); }
+.toc .leader { flex: 1; min-width: 2rem; border-bottom: 1px dotted var(--rule); transform: translateY(-.3em); }
+.toc .p { font-size: 13px; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.toc li a:hover .t { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* ── sections ── */
+section.s { padding-block: clamp(80px, 9vw, 140px); }
+.shead { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-top: 14px; border-top: 2px solid var(--fg); }
+.h2 { font-size: clamp(44px, 6vw, 104px); letter-spacing: -.03em; }
+.h2 em { font-style: italic; }
+
+/* essay */
+.essay { display: grid; gap: 40px; margin-top: 56px; }
+@media (min-width: 1024px) { .essay { grid-template-columns: 1fr 1fr 1fr; gap: 56px; } }
+.essay .col { font-size: 18px; line-height: 1.7; color: var(--muted); }
+.essay .col p + p { margin-top: 1em; }
+.pull { font-family: var(--serif); font-style: italic; font-size: clamp(30px, 3vw, 44px); line-height: 1.15; letter-spacing: -.02em; border-top: 2px solid var(--fg); border-bottom: 1px solid var(--rule); padding: 24px 0 28px; }
+.pull small { display: block; margin-top: 16px; font-family: var(--sans); font-style: normal; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* spread: two practices side by side */
+.spread { display: grid; margin-top: 56px; }
+@media (min-width: 1024px) { .spread { grid-template-columns: 1fr 1fr; } .spread > article + article { border-left: 1px solid var(--rule); padding-left: 56px; } .spread > article:first-child { padding-right: 56px; } }
+.spread article { padding-block: 32px 8px; }
+.spread article + article { border-top: 1px solid var(--rule); }
+@media (min-width: 1024px) { .spread article + article { border-top: 0; } }
+.spread h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 3.8vw, 62px); line-height: 1; letter-spacing: -.025em; margin: 16px 0 20px; }
+.spread h3 em { font-style: italic; }
+.spread figure { margin-top: 32px; }
+.spread figure img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; border: 1px solid var(--rule); }
+.spread figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); font-style: italic; font-family: var(--serif); }
+.list { list-style: none; margin-top: 32px; border-top: 1px solid var(--rule); }
+.list li { display: flex; align-items: baseline; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--rule); font-size: 17px; }
+.list .i { width: 28px; font-size: 12px; letter-spacing: .1em; color: var(--muted); }
+.list .leader { flex: 1; min-width: 1.5rem; border-bottom: 1px dotted var(--rule); transform: translateY(-.3em); }
+.list .v { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); }
+
+/* ink room: the demo */
+.demo { display: grid; gap: 48px; margin-top: 56px; align-items: start; }
+@media (min-width: 1024px) { .demo { grid-template-columns: 1.1fr .9fr; gap: 80px; } }
+.convo { border-top: 2px solid var(--fg); }
+.turn { display: grid; grid-template-columns: 80px 1fr; gap: 16px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
+.turn .who { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 6px; }
+.turn .q { font-size: 19px; line-height: 1.45; }
+.turn .a { font-family: var(--serif); font-size: clamp(24px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -.01em; }
+.srcs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.src { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--rule); padding: 5px 9px; color: var(--muted); }
+.needs { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; font-size: 15px; color: var(--muted); }
+.needs b { font-weight: 500; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; background: var(--fg); color: var(--ink); padding: 5px 9px; }
+.states { list-style: none; border-top: 2px solid var(--fg); }
+.states li { padding: 22px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 120px 1fr; gap: 16px; }
+.states h4 { font-family: var(--serif); font-weight: 400; font-size: 24px; margin-bottom: 6px; }
+.states .no h4 { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--muted); }
+
+/* work index table */
+.index { margin-top: 56px; border-top: 2px solid var(--fg); }
+.index .hd, .index a { display: grid; grid-template-columns: 52px 1fr 40px; gap: 16px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.index .c3, .index .c4 { display: none; }
+@media (min-width: 900px) { .index .hd, .index a { grid-template-columns: 60px 1.4fr 1fr .8fr 40px; } .index .c3, .index .c4 { display: block; } }
+.index a { position: relative; transition: padding .5s var(--ease); }
+.index a .t { font-family: var(--serif); font-size: clamp(24px, 2.6vw, 40px); line-height: 1.1; letter-spacing: -.02em; }
+.index a .t small { display: block; font-family: var(--sans); font-size: 14px; color: var(--muted); letter-spacing: 0; margin-top: 6px; }
+.index a:hover { padding-left: 14px; }
+.index .arr { justify-self: end; font-size: 20px; }
+.thumb { position: fixed; z-index: 30; width: 300px; aspect-ratio: 4/3; object-fit: cover; pointer-events: none; opacity: 0; transition: opacity .3s; border: 1px solid var(--rule); }
+@media (hover: none) { .thumb { display: none; } }
+
+/* method */
+.steps { list-style: none; margin-top: 56px; counter-reset: s; }
+.steps li { display: grid; gap: 12px 40px; padding: 32px 0; border-top: 1px solid var(--rule); }
+@media (min-width: 900px) { .steps li { grid-template-columns: 160px 1fr 1.2fr; align-items: baseline; } }
+.steps .n { font-family: var(--serif); font-style: italic; font-size: clamp(54px, 5vw, 84px); line-height: .8; color: rgb(12 12 11 / .22); }
+.steps h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.6vw, 40px); letter-spacing: -.02em; }
+.steps li.you { background: var(--sheet); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+.steps li.you .n { color: var(--fg); }
+
+/* contributors */
+.people { display: grid; gap: 48px; margin-top: 56px; }
+@media (min-width: 900px) { .people { grid-template-columns: 1fr 1fr; gap: 56px; } }
+.person { display: grid; grid-template-columns: 140px 1fr; gap: 24px; padding-top: 24px; border-top: 2px solid var(--fg); }
+@media (min-width: 1200px) { .person { grid-template-columns: 200px 1fr; } }
+.person img { width: 100%; aspect-ratio: 3/4; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+.person h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.6vw, 38px); letter-spacing: -.02em; margin: 8px 0 12px; }
+
+/* fit */
+.fit { display: grid; gap: 40px; margin-top: 56px; }
+@media (min-width: 900px) { .fit { grid-template-columns: 1fr 1fr; gap: 56px; } }
+.fit ul { list-style: none; border-top: 2px solid var(--fg); }
+.fit li { padding: 18px 0; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: clamp(20px, 1.7vw, 25px); line-height: 1.3; display: flex; gap: 14px; }
+.fit li::before { content: "✓"; font-family: var(--sans); font-size: 15px; padding-top: 4px; }
+.fit .not li { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.fit .not li::before { content: "—"; }
+.fit .not { --fg: rgb(12 12 11 / .45); }
+
+/* interview faq */
+.qa { margin-top: 56px; display: grid; gap: 0; max-width: 64rem; }
+.qa > div { display: grid; grid-template-columns: 44px 1fr; gap: 10px 16px; padding: 28px 0; border-top: 1px solid var(--rule); }
+.qa .k { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--muted); }
+.qa .qq { font-family: var(--serif); font-size: clamp(22px, 2vw, 28px); line-height: 1.25; }
+.qa .aa { font-size: 17px; line-height: 1.65; color: var(--muted); }
+
+/* colophon */
+.write { padding-block: clamp(100px, 12vw, 180px) 0; }
+.write h2 { font-size: clamp(56px, 10vw, 180px); letter-spacing: -.035em; line-height: .92; }
+.write .mail { display: inline-block; margin-top: 36px; font-family: var(--serif); font-style: italic; font-size: clamp(32px, 4.6vw, 76px); letter-spacing: -.02em; border-bottom: 2px solid currentColor; line-height: 1.1; }
+.topics { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
+.topics a { border: 1px solid var(--rule); padding: 11px 16px; font-size: 15px; transition: background .3s, color .3s; }
+.topics a:hover { background: var(--fg); color: var(--ink); }
+.colophon { display: grid; gap: 24px; margin-top: clamp(80px, 9vw, 140px); padding-block: 32px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+@media (min-width: 900px) { .colophon { grid-template-columns: 1fr 1fr 1fr; } }
+.colophon svg { height: 20px; width: auto; color: var(--fg); }
+
+.mock-badge { position: fixed; right: 14px; bottom: 14px; z-index: 60; background: var(--ink); color: var(--paper); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wordmark" viewBox="62 75.6 1357 383.3"><path fill="currentColor" fill-rule="evenodd" d="M 867.3 76.5 C 866.2 77.3, 866.0 107.5, 866.2 261 L 866.5 444.5 898.5 444.5 L 930.5 444.5 930.7 260.2 C 930.8 158.9, 930.6 75.9, 930.2 75.9 C 929.8 75.9, 915.8 75.8, 899.0 75.7 C 879.9 75.5, 868.1 75.8, 867.3 76.5 M 312.5 130.0 C 309.7 130.4, 305.9 131.2, 304 131.8 C 302.0 132.4, 299.3 133.1, 298 133.5 C 292.1 135.3, 277.5 143.6, 270.3 149.4 C 253.7 162.7, 238.4 181.0, 206.9 225 C 201.2 232.9, 191.3 246.7, 184.9 255.5 C 166.6 280.7, 160.9 288.7, 135.6 325 C 127.4 336.8, 117.5 350.8, 113.8 356.2 C 110.0 361.6, 103.7 370.6, 99.8 376.2 C 95.8 381.8, 90.2 389.8, 87.2 394 C 74.3 412.1, 62 431.1, 62 432.8 C 62 435.6, 65.5 437.5, 73.0 438.8 C 81.0 440.2, 103.4 440.3, 109.3 439.0 C 111.6 438.5, 116.4 437.5, 120 436.9 C 152.3 430.7, 186.3 408.9, 210.9 378.4 C 223.2 363.2, 250.4 319.1, 268.7 285 C 271.5 279.7, 275.6 272.1, 277.9 268 C 298.6 230.7, 326.2 168.1, 333.5 142.2 C 336.9 129.9, 331.9 127.0, 312.5 130.0 M 1261 181.1 C 1246.2 183.5, 1239.0 185.3, 1230.4 188.5 C 1195.5 201.6, 1170.2 224.7, 1154.0 258.5 C 1143.5 280.1, 1140.4 293.2, 1140.5 316 C 1140.7 367.1, 1168.1 411.4, 1213.3 433.7 C 1237.8 445.8, 1256.6 449.8, 1284.5 448.6 C 1309.6 447.6, 1329.9 442.2, 1350 431.2 C 1382.1 413.6, 1407.9 378.2, 1414.8 342 C 1418.9 320.6, 1418.7 309.6, 1414.0 286.7 C 1409.4 264.4, 1395.6 240.4, 1376.6 221.4 C 1354.0 198.9, 1329.8 186.8, 1296.2 181.4 C 1286.2 179.8, 1269.7 179.7, 1261 181.1 M 670.2 183.5 C 627.0 190.2, 590.0 218.1, 570.2 259 C 552.1 296.1, 552.7 337.5, 571.9 374.5 C 600.8 430.4, 667.5 458.8, 726.0 440.0 C 737.5 436.3, 747.8 431.1, 754.5 425.6 C 757.2 423.3, 759.6 421.1, 759.8 420.7 C 760.0 420.3, 760.7 420, 761.5 420 C 762.6 420, 762.9 422.6, 763.2 432.2 L 763.5 444.5 793.9 444.7 C 810.6 444.9, 824.7 444.6, 825.1 444.2 C 826.1 443.2, 826.6 188.8, 825.6 187.2 C 824.5 185.4, 765.9 185.4, 764.2 187.2 C 763.4 187.9, 763 192.1, 763 199.2 C 763 205.1, 762.6 210, 762.1 210 C 761.7 210, 760.2 208.8, 758.9 207.4 C 750.7 198.6, 730.5 188.5, 714.5 185.1 C 698.5 181.7, 684.6 181.2, 670.2 183.5 M 1083.5 185.9 C 1032.0 192.2, 989.3 230.0, 976.1 281 C 972.1 296.6, 971.8 302.2, 971.6 374.5 L 971.5 444.5 1004 444.5 L 1036.5 444.5 1037.0 372.5 L 1037.5 300.5 1040.1 293.3 C 1047.4 273.2, 1060.0 259.2, 1078.1 251.1 C 1088.9 246.2, 1097.0 244.6, 1112 244.5 L 1125.5 244.5 1125.5 215 L 1125.5 185.5 1107.5 185.3 C 1097.6 185.3, 1086.8 185.5, 1083.5 185.9 M 321.4 205.7 C 321.0 206.7, 320.5 218.3, 320.2 231.5 C 319.5 265.1, 321.5 279.5, 331.0 308.5 C 348.7 362.7, 389.1 407.3, 441.4 430.6 C 456.3 437.2, 473.5 441.9, 483.8 442.2 C 488.4 442.3, 489.5 442.0, 491.2 439.9 C 493.1 437.6, 493.2 436.4, 492.6 421 C 491.9 402.9, 490.7 395.3, 486.0 381 C 474.5 346.0, 455.0 314.7, 428.5 288.4 C 414.2 274.3, 407.7 269.0, 380.5 249.6 C 359.8 234.8, 349.5 226.8, 335.5 214.5 C 328.9 208.7, 323.2 204.0, 322.8 204.0 C 322.5 204.0, 321.8 204.7, 321.4 205.7 M 676.0 240.4 C 672.4 241.3, 664.7 244.2, 659.0 247.1 C 640.9 256.0, 626.2 272.9, 620.2 292 C 616.3 304.2, 616.3 325.8, 620.1 336.6 C 629.1 361.7, 646.7 378.5, 671.8 385.9 C 723.3 401.2, 774.6 353.0, 763.4 299.9 C 758.3 275.6, 744.0 257.1, 721.5 245.7 C 709.5 239.7, 689.5 237.4, 676.0 240.4 M 1258.5 241.0 C 1233.5 248.3, 1213.6 267.4, 1205.3 291.8 C 1201.9 301.9, 1201.0 319.8, 1203.4 331 C 1208.5 355.4, 1229.2 378.4, 1253.7 387.1 C 1293.1 401.1, 1339.5 377.6, 1351.7 337.5 C 1356.3 322.3, 1356.8 316.3, 1354.5 304 C 1349.2 274.5, 1330.1 252.1, 1301.8 242.2 C 1291.3 238.6, 1268.9 238.0, 1258.5 241.0"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="row gutter">
+    <a href="#top" class="logo" aria-label="alro home"><svg viewBox="62 75.6 1357 383.3"><use href="#wordmark"/></svg></a>
+    <nav class="cap" aria-label="Primary">
+      <a href="#practices">Practices</a>
+      <a href="#work">Work</a>
+      <a href="#method">Method</a>
+      <a href="#people">Studio</a>
+    </nav>
+    <a href="#write" class="go">Write to us</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="issue gutter cap muted">
+    <span>Studio notes · No. 01</span>
+    <span>Websites &amp; company intelligence</span>
+    <span>November 2026</span>
+  </div>
+
+  <!-- ═════ HERO ═════ -->
+  <section class="hero gutter rule">
+    <h1 class="serif rv">How you show up.<br /><em>How you work.</em></h1>
+    <div class="hero-grid">
+      <div class="rv">
+        <p class="lead dropcap">alro is a two-founder studio that works on both. We design and build websites that make a business look as good as it is, and AI systems that help a team find and use what it already knows. You work with us directly, and nothing starts without a written proposal.</p>
+        <div class="ctas">
+          <a class="btn" href="#write">Start a conversation <span aria-hidden="true">→</span></a>
+          <a class="tlink" href="#work">Read the work</a>
+        </div>
+      </div>
+      <nav class="toc rv" aria-label="Contents">
+        <div class="hd cap"><span>Contents</span><span class="muted">In this issue</span></div>
+        <ol>
+          <li><a href="#idea"><span class="t">The idea</span><span class="leader"></span><span class="p">01</span></a></li>
+          <li><a href="#practices"><span class="t">Websites <em>&amp;</em> Company Brain</span><span class="leader"></span><span class="p">02</span></a></li>
+          <li><a href="#brain"><span class="t">A question, answered</span><span class="leader"></span><span class="p">03</span></a></li>
+          <li><a href="#work"><span class="t">Index of work</span><span class="leader"></span><span class="p">04</span></a></li>
+          <li><a href="#method"><span class="t">Method</span><span class="leader"></span><span class="p">05</span></a></li>
+          <li><a href="#people"><span class="t">Contributors</span><span class="leader"></span><span class="p">06</span></a></li>
+          <li><a href="#write"><span class="t">Write to us</span><span class="leader"></span><span class="p">07</span></a></li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ═════ 01 IDEA ═════ -->
+  <section id="idea" class="s gutter">
+    <div class="shead cap"><span>01 · The idea</span><span class="muted">Two sides of one business</span></div>
+    <h2 class="serif h2 rv" style="margin-top:40px;max-width:16ch">Good businesses get <em>underestimated</em> twice.</h2>
+    <div class="essay">
+      <div class="col rv">
+        <p class="dropcap">Once from the outside. Your first meeting with a customer often happens without you in the room, on a website that says the right things in a way nobody remembers.</p>
+      </div>
+      <div class="col rv">
+        <p>Once from the inside. The decision is in last Tuesday’s call notes. The latest version is the one called ‘final-v3’. Your team knows a great deal, and spends hours finding it.</p>
+        <p>We work on both. They’re separate projects, and you don’t need one to buy the other.</p>
+      </div>
+      <div class="rv">
+        <p class="pull">“All brains. <span class="mark">Good looks too.</span>”<small>The short version</small></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 02 PRACTICES ═════ -->
+  <section id="practices" class="s gutter" style="background:var(--sheet)">
+    <div class="shead cap"><span>02 · The practices</span><span class="muted">Independent, and better together</span></div>
+    <div class="spread">
+      <article class="rv">
+        <p class="cap muted">Outside · Websites</p>
+        <h3>An introduction <em>worth making.</em></h3>
+        <p class="body">Strategy, design and build for businesses whose work is better than their website suggests. Words and type first, motion only where it helps, and code you can change without calling us.</p>
+        <ul class="list">
+          <li><span class="i">i.</span>Discovery &amp; positioning<span class="leader"></span><span class="v">page plan</span></li>
+          <li><span class="i">ii.</span>Messaging &amp; art direction<span class="leader"></span><span class="v">one system</span></li>
+          <li><span class="i">iii.</span>Responsive design<span class="leader"></span><span class="v">phone first</span></li>
+          <li><span class="i">iv.</span>Production build<span class="leader"></span><span class="v">yours to keep</span></li>
+          <li><span class="i">v.</span>Launch &amp; handover<span class="leader"></span><span class="v">documented</span></li>
+        </ul>
+        <figure>
+          <img src="../public/images/promptly-hero.png" alt="Promptly product website" />
+          <figcaption>Promptly, a live product website.</figcaption>
+        </figure>
+      </article>
+      <article class="rv">
+        <p class="cap muted">Inside · Company Brain</p>
+        <h3>The answer is probably <em>in there somewhere.</em></h3>
+        <p class="body">In a document, a spreadsheet, a conversation from last Tuesday. We connect what your company already knows, so questions get answered with their sources and work stops falling between tools.</p>
+        <ul class="list">
+          <li><span class="i">i.</span>Find what the company knows<span class="leader"></span><span class="v">with sources</span></li>
+          <li><span class="i">ii.</span>Surface what needs attention<span class="leader"></span><span class="v">owners &amp; dates</span></li>
+          <li><span class="i">iii.</span>Move work forward<span class="leader"></span><span class="v">a person approves</span></li>
+          <li><span class="i">iv.</span>Your tools, your permissions<span class="leader"></span><span class="v">agreed first</span></li>
+          <li><span class="i">v.</span>One workflow to start<span class="leader"></span><span class="v">a scoped pilot</span></li>
+        </ul>
+        <figure>
+          <img src="../public/images/alro-story.png" alt="" style="filter:grayscale(1) contrast(1.05)" />
+          <figcaption>Illustration. See a sample conversation below.</figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═════ 03 BRAIN (ink room) ═════ -->
+  <section id="brain" class="s gutter ink">
+    <div class="shead cap"><span>03 · A question, answered</span><span class="muted">Sample data · illustrative</span></div>
+    <div class="demo">
+      <div class="convo rv">
+        <div class="turn"><span class="who">You</span><p class="q">What did we agree with the supplier about the autumn reorder?</p></div>
+        <div class="turn"><span class="who">Brain</span><div><p class="a">Early September, at last season’s prices. Final quantities still need to be sent.</p><div class="srcs"><span class="src">Email thread · 14 Oct</span><span class="src">Call notes · Tue</span></div></div></div>
+        <div class="needs"><span>Sending final quantities has no owner yet.</span><b>Needs a person</b></div>
+      </div>
+      <div class="rv">
+        <h2 class="serif" style="font-size:clamp(36px,3.6vw,56px);letter-spacing:-.025em;line-height:1.05">What exists <em>today,</em> and what doesn’t yet.</h2>
+        <ul class="states" style="margin-top:32px">
+          <li><span class="cap muted">Working</span><div><h4>A working prototype</h4><p class="body">Connectors, extraction of decisions and owners, chat over what it’s connected to.</p></div></li>
+          <li><span class="cap muted">Offered</span><div><h4>A scoped pilot</h4><p class="body">One workflow on your own sources, judged against criteria agreed up front.</p></div></li>
+          <li class="no"><span class="cap muted">Not yet</span><div><h4>Department agents</h4><p class="body">Where we intend to go. Not part of any offer today.</p></div></li>
+        </ul>
+        <p style="margin-top:32px"><a class="btn" href="#write">Explore a pilot <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 04 WORK ═════ -->
+  <section id="work" class="s gutter">
+    <div class="shead cap"><span>04 · Index of work</span><span class="muted">Each piece says what it is</span></div>
+    <h2 class="serif h2 rv" style="margin-top:40px">Less talk. <em>More things</em> we’ve made.</h2>
+    <div class="index rv">
+      <div class="hd cap muted"><span>No.</span><span>Title</span><span class="c3">Type</span><span class="c4">Practice</span><span></span></div>
+      <a href="#" data-img="../public/images/promptly-benefits.png"><span class="cap muted">01</span><span class="t">Promptly<small>A dark, motion-led site for an AI prompt app.</small></span><span class="c3 body">Live product website</span><span class="c4 body">Websites</span><span class="arr">↗</span></a>
+      <a href="#" data-img="../public/images/alro-design.png"><span class="cap muted">02</span><span class="t">Company Knowledge Assistant<small>Answers from sample documents, with sources.</small></span><span class="c3 body">Prototype · sample data</span><span class="c4 body">Company Brain</span><span class="arr">→</span></a>
+      <a href="#" data-img="../public/images/sumedh-desktop.jpg"><span class="cap muted">03</span><span class="t">Sumedh Kudav<small>Design and frontend work, before alro.</small></span><span class="c3 body">Founder portfolio</span><span class="c4 body">Websites</span><span class="arr">↗</span></a>
+      <a href="#" data-img="../public/images/jashdoshi-hero.jpg"><span class="cap muted">04</span><span class="t">Jash Doshi<small>Systems and automation work, before alro.</small></span><span class="c3 body">Founder portfolio</span><span class="c4 body">Company Brain</span><span class="arr">↗</span></a>
+      <a href="#" class="muted"><span class="cap muted">05</span><span class="t" style="color:var(--muted)">[First client case study]<small>Need, problem, decisions, outcome.</small></span><span class="c3 body">Client project</span><span class="c4 body">—</span><span class="arr">·</span></a>
+    </div>
+    <img class="thumb" alt="" aria-hidden="true" />
+  </section>
+
+  <!-- ═════ 05 METHOD ═════ -->
+  <section id="method" class="s gutter" style="padding-top:0">
+    <div class="shead cap"><span>05 · Method</span><span class="muted">Same shape for either practice</span></div>
+    <ol class="steps">
+      <li class="rv"><span class="n">i.</span><h3>Understand</h3><p class="body">Your business, audience, tools and constraints. The right problem, not the most interesting one.</p></li>
+      <li class="rv you"><span class="n">ii.</span><h3>Agree, in writing <span class="cap" style="font-size:11px;vertical-align:middle;margin-left:10px;border:1px solid;padding:4px 8px">Your part</span></h3><p class="body">One proposal: what we build, why, what it costs and what success looks like. Nothing starts until you sign it.</p></li>
+      <li class="rv"><span class="n">iii.</span><h3>Build &amp; test</h3><p class="body">Tangible early, reviewed often, tested on real devices and real data.</p></li>
+      <li class="rv"><span class="n">iv.</span><h3>Hand over</h3><p class="body">Code, files and decisions documented so it stays yours. Ongoing care only if you want it.</p></li>
+    </ol>
+  </section>
+
+  <!-- ═════ 06 PEOPLE ═════ -->
+  <section id="people" class="s gutter" style="background:var(--sheet)">
+    <div class="shead cap"><span>06 · Contributors</span><span class="muted">The people you’ll talk to</span></div>
+    <h2 class="serif h2 rv" style="margin-top:40px;max-width:14ch">Two people. <em>No one</em> in between.</h2>
+    <div class="people">
+      <article class="person rv">
+        <img src="../public/images/sumedh-kudav.jpg" alt="Sumedh Kudav" />
+        <div><p class="cap muted">Design &amp; development</p><h3>Sumedh Kudav</h3><p class="body">Designs and builds the websites himself, with a focus on speed, taste and making brands look like what they charge.</p><p style="margin-top:16px"><a class="tlink" href="https://sumedhs-portfolio.vercel.app/">Portfolio ↗</a></p></div>
+      </article>
+      <article class="person rv">
+        <img src="../public/images/jash-doshi.jpg" alt="Jash Doshi" style="object-position:center 65%" />
+        <div><p class="cap muted">AI &amp; systems</p><h3>Jash Doshi</h3><p class="body">Builds agentic systems, knowledge graphs and digital products, and cares as much about how they look as how they work.</p><p style="margin-top:16px"><a class="tlink" href="https://jashdoshi.in">jashdoshi.in ↗</a></p></div>
+      </article>
+    </div>
+    <div class="fit">
+      <div class="rv"><p class="cap" style="margin-bottom:14px">A good fit</p><ul>
+        <li>Your business is better than its website suggests.</li>
+        <li>One process takes far too many tabs.</li>
+        <li>You’d rather start small and prove it.</li>
+        <li>You want to talk to whoever does the work.</li>
+      </ul></div>
+      <div class="rv not"><p class="cap muted" style="margin-bottom:14px">Probably not</p><ul>
+        <li>A templated site, live this week.</li>
+        <li>“AI everything”, without a problem to solve.</li>
+        <li>Guaranteed savings before anything is scoped.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <!-- ═════ FAQ ═════ -->
+  <section class="s gutter">
+    <div class="shead cap"><span>In conversation</span><span class="muted">What people ask first</span></div>
+    <div class="qa">
+      <div class="rv"><span class="k">Q.</span><p class="qq">Do we need both services?</p><span class="k">A.</span><p class="aa">No. They’re independent. If connecting them is useful we’ll suggest it; if it isn’t, we won’t.</p></div>
+      <div class="rv"><span class="k">Q.</span><p class="qq">Is Company Brain another chatbot?</p><span class="k">A.</span><p class="aa">It can include one, but the value is in connecting the right knowledge and workflows. Scope follows what your team needs.</p></div>
+      <div class="rv"><span class="k">Q.</span><p class="qq">How much does it cost?</p><span class="k">A.</span><p class="aa">It depends on scope. After a first conversation you get a written proposal with deliverables, timeline and price. AI work starts with a smaller pilot.</p></div>
+      <div class="rv"><span class="k">Q.</span><p class="qq">Who owns the work?</p><span class="k">A.</span><p class="aa">You do. Design files, source code and documentation are handed over at the end.</p></div>
+    </div>
+  </section>
+
+  <!-- ═════ 07 WRITE ═════ -->
+  <section id="write" class="ink write gutter">
+    <div class="shead cap"><span>07 · Write to us</span><span class="muted">A founder replies within two working days</span></div>
+    <h2 class="serif rv" style="margin-top:48px">Something you want<br />to make <em>better?</em></h2>
+    <a class="mail rv" href="mailto:hello@alro.one">hello@alro.one</a>
+    <div class="topics rv"><a href="#">A website</a><a href="#">Company Brain</a><a href="#">Not sure yet</a></div>
+    <footer class="colophon">
+      <div><svg viewBox="62 75.6 1357 383.3" aria-label="alro"><use href="#wordmark"/></svg></div>
+      <p>Set in Newsreader and Schibsted Grotesk. Designed and built by the two people named above.</p>
+      <p>© 2026 alro. · Privacy</p>
+    </footer>
+  </section>
+</main>
+
+<span class="mock-badge">Mock B · Paper</span>
+
+<script>
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+
+  // index: a thumbnail follows the cursor on hover
+  const thumb = document.querySelector(".thumb");
+  document.querySelectorAll(".index a[data-img]").forEach((a) => {
+    a.addEventListener("mouseenter", () => { thumb.src = a.dataset.img; thumb.style.opacity = 1; });
+    a.addEventListener("mouseleave", () => (thumb.style.opacity = 0));
+    a.addEventListener("mousemove", (e) => { thumb.style.left = e.clientX + 24 + "px"; thumb.style.top = e.clientY - 110 + "px"; });
+  });
+</script>
+</body>
+</html>

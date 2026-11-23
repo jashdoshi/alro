@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>alro. — Mock C · Outside / Inside</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/*
+  Mock C — "Outside / Inside". The Meteoric two-room system used as the
+  positioning itself: the light room is the outside of a business (websites),
+  the ink room is the inside (Company Brain). Pages split down a seam where
+  the two meet. Accent: cream on ink, sage marks the inside.
+*/
+:root {
+  --ink: #0c0c0b;
+  --ink-2: #161614;
+  --paper: #efebe2;
+  --light: #e8e4da;
+  --spot: #c7bead;
+  --sage: #9fb3a6;
+  --gutter: clamp(18px, 3.4vw, 64px);
+  --serif: "Newsreader", ui-serif, Georgia, serif;
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+.out { --bg: var(--light); --fg: #0b0b0a; --muted: rgb(11 11 10 / .64); --rule: rgb(11 11 10 / .18); --hi: #0b0b0a; background: var(--bg); color: var(--fg); }
+.in-room { --bg: var(--ink); --fg: var(--paper); --muted: rgb(239 235 226 / .62); --rule: rgb(239 235 226 / .15); --hi: var(--sage); background: var(--bg); color: var(--fg); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background: var(--ink); }
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; background: var(--ink); color: var(--paper); }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 1.5px solid currentColor; outline-offset: 4px; }
+::selection { background: var(--spot); color: var(--ink); }
+
+.gutter { padding-inline: var(--gutter); }
+.serif { font-family: var(--serif); font-optical-sizing: auto; font-weight: 400; letter-spacing: -.024em; line-height: 1; }
+.serif em { font-style: italic; }
+.cap { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; line-height: 1.5; }
+.muted { color: var(--muted); }
+.hi { color: var(--hi); }
+.body { font-size: 17px; line-height: 1.6; color: var(--muted); }
+.lead { font-size: clamp(19px, 1.5vw, 23px); line-height: 1.5; }
+
+.rv { opacity: 0; transform: translateY(22px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+/* ── nav: centred logo over the seam ── */
+.nav { position: fixed; inset: 0 0 auto; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 76px; mix-blend-mode: difference; color: #fff; }
+.nav .l, .nav .r { display: flex; gap: 32px; }
+.nav .r { justify-content: flex-end; }
+.nav .l a:not(:first-child), .nav .r a:not(:last-child) { display: none; }
+@media (min-width: 960px) { .nav .l a, .nav .r a { display: inline !important; } }
+.nav a { opacity: .8; transition: opacity .3s; }
+.nav a:hover { opacity: 1; }
+.nav svg { height: 22px; width: auto; display: block; }
+
+/* ── hero: two rooms, one seam ── */
+.hero { display: grid; min-height: 100svh; position: relative; }
+@media (min-width: 900px) { .hero { grid-template-columns: 1fr 1fr; } }
+.half { display: flex; flex-direction: column; justify-content: flex-end; padding: 140px var(--gutter) 56px; gap: 28px; min-height: 78svh; }
+@media (min-width: 900px) { .half { min-height: 100svh; } }
+.half .tag { display: flex; align-items: center; gap: 12px; }
+.half .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--hi); }
+.half h1, .half h2 { font-size: clamp(48px, 5.6vw, 96px); }
+.half .body { max-width: 30rem; min-height: calc(1.6em * 3); }
+.half ul { list-style: none; border-top: 1px solid var(--rule); max-width: 30rem; }
+.half ul li { display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.half ul li span:last-child { color: var(--muted); }
+.door { display: inline-flex; justify-content: space-between; align-items: center; gap: 22px; padding: 20px 26px; font-size: 17px; font-weight: 500; align-self: flex-start; transition: gap .4s var(--ease); }
+.door:hover { gap: 32px; }
+.out .door { background: var(--ink); color: var(--paper); }
+.in-room .door { background: var(--spot); color: var(--ink); }
+.seam { display: none; }
+@media (min-width: 900px) {
+  .seam { display: grid; place-items: center; position: absolute; left: 50%; top: 0; bottom: 0; width: 0; z-index: 5; }
+  .seam .pill { transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--ink); color: var(--paper); border: 1px solid rgb(239 235 226 / .2); padding: 18px 14px; writing-mode: vertical-rl; }
+}
+.statement { padding-block: clamp(90px, 11vw, 170px); text-align: center; }
+.statement p.serif { font-size: clamp(36px, 4.6vw, 76px); line-height: 1.08; max-width: 20ch; margin-inline: auto; }
+.statement .o { color: #0b0b0a; background: var(--light); padding: 0 .14em; }
+.statement .i { color: var(--sage); font-style: italic; }
+
+/* ── chapter head ── */
+.chead { display: flex; align-items: center; gap: 18px; }
+.chead .line { flex: 1; height: 1px; background: var(--rule); }
+section.ch { padding-block: clamp(80px, 10vw, 140px); }
+.big { font-size: clamp(46px, 6.4vw, 108px); }
+
+/* outside: offers grid */
+.offers { display: grid; margin-top: 64px; border-top: 1px solid var(--rule); }
+@media (min-width: 700px) { .offers { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .offers { grid-template-columns: repeat(3, 1fr); } }
+.offer { padding: 28px 28px 32px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 12px; align-content: start; min-height: 220px; }
+@media (min-width: 700px) { .offer:not(:nth-child(2n+1)) { border-left: 1px solid var(--rule); padding-left: 28px; } }
+@media (min-width: 1100px) { .offer { border-left: 0 !important; padding-left: 0 !important; } .offer:not(:nth-child(3n+1)) { border-left: 1px solid var(--rule) !important; padding-left: 28px !important; } }
+.offer h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.2vw, 34px); line-height: 1.08; margin-top: 18px; }
+.showcase { display: grid; gap: 40px; margin-top: 72px; align-items: center; }
+@media (min-width: 1024px) { .showcase { grid-template-columns: 1.3fr 1fr; gap: 72px; } }
+.browser { background: #f7f4ee; border: 1px solid var(--rule); }
+.browser .bar { display: flex; gap: 6px; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--rule); }
+.browser .bar i { width: 8px; height: 8px; border-radius: 50%; background: rgb(11 11 10 / .18); }
+.browser .bar span { margin-left: 10px; font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+.browser img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
+
+/* inside: brain */
+.brain-grid { display: grid; gap: 48px; margin-top: 64px; align-items: start; }
+@media (min-width: 1024px) { .brain-grid { grid-template-columns: 1fr 1fr; gap: 72px; } }
+.term { background: var(--ink-2); border: 1px solid var(--rule); }
+.term .bar { display: flex; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
+.term .msgs { padding: 22px; display: grid; gap: 18px; }
+.term .q { justify-self: end; background: rgb(239 235 226 / .07); padding: 11px 15px; font-size: 15px; max-width: 86%; }
+.term .a { font-family: var(--serif); font-size: clamp(21px, 1.8vw, 26px); line-height: 1.3; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--rule); padding: 5px 9px; color: var(--muted); }
+.flag { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--rule); padding-top: 14px; font-size: 14px; color: var(--muted); }
+.flag b { font-weight: 500; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; background: var(--sage); color: var(--ink); padding: 5px 8px; }
+.jobs { list-style: none; border-top: 1px solid var(--rule); }
+.jobs li { display: grid; grid-template-columns: 70px 1fr; gap: 14px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+.jobs h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2vw, 30px); line-height: 1.1; margin-bottom: 8px; }
+.ladder { display: grid; margin-top: 72px; }
+@media (min-width: 900px) { .ladder { grid-template-columns: repeat(3, 1fr); } }
+.rung { padding: 28px; border: 1px solid var(--rule); margin: -1px 0 0 -1px; display: grid; gap: 10px; align-content: start; }
+.rung h4 { font-family: var(--serif); font-weight: 400; font-size: 26px; }
+.rung.on { border-top: 2px solid var(--sage); }
+.rung.off { opacity: .55; }
+
+/* where they meet */
+.meet { display: grid; }
+@media (min-width: 900px) { .meet { grid-template-columns: 1fr 1fr; } }
+.meet > div { padding: clamp(56px, 7vw, 100px) var(--gutter); }
+.flow { list-style: none; margin-top: 40px; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.flow li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--rule); font-size: 17px; line-height: 1.45; }
+
+/* work */
+.wgrid { display: grid; gap: 14px; margin-top: 64px; }
+@media (min-width: 800px) { .wgrid { grid-template-columns: 1fr 1fr; } }
+.wcard { display: grid; gap: 18px; padding: 18px; border: 1px solid var(--rule); transition: border-color .3s; }
+.wcard:hover { border-color: var(--fg); }
+.wcard .im { aspect-ratio: 16/10; overflow: hidden; background: var(--ink-2); }
+.wcard img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 1s var(--ease); }
+.wcard:hover img { transform: scale(1.03); }
+.wcard .meta { display: flex; justify-content: space-between; gap: 14px; }
+.wcard h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 36px); }
+.side { display: inline-flex; gap: 8px; align-items: center; }
+.side i { width: 7px; height: 7px; border-radius: 50%; }
+.side.o i { background: var(--paper); }
+.side.n i { background: var(--sage); }
+
+/* method strip */
+.strip { display: grid; margin-top: 64px; border-top: 1px solid var(--rule); }
+@media (min-width: 900px) { .strip { grid-template-columns: repeat(4, 1fr); } }
+.strip > div { padding: 28px 28px 32px 0; border-bottom: 1px solid var(--rule); }
+@media (min-width: 900px) { .strip > div + div { border-left: 1px solid var(--rule); padding-left: 28px; } }
+.strip h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.4vw, 36px); margin: 22px 0 10px; }
+.strip .you { background: var(--ink); color: var(--paper); --muted: rgb(239 235 226 / .65); padding-left: 28px; }
+
+/* founders split */
+.fsplit { display: grid; }
+@media (min-width: 900px) { .fsplit { grid-template-columns: 1fr 1fr; } }
+.fsplit article { padding: clamp(56px, 7vw, 100px) var(--gutter); display: grid; gap: 20px; align-content: start; }
+.fsplit img { width: 100%; aspect-ratio: 5/4; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+.fsplit h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 3.4vw, 54px); }
+
+/* finale: two doors */
+.final { display: grid; }
+@media (min-width: 900px) { .final { grid-template-columns: 1fr 1fr; } }
+.final a { display: flex; flex-direction: column; justify-content: space-between; gap: 64px; min-height: 60svh; padding: clamp(56px, 7vw, 100px) var(--gutter); transition: background .5s var(--ease); }
+.final a.out:hover { background: #f2efe7; }
+.final a.in-room:hover { background: #121210; }
+.final .serif { font-size: clamp(48px, 6vw, 104px); }
+.final .go { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); padding-top: 22px; font-size: 18px; }
+.final .go span:last-child { font-size: 28px; transition: transform .5s var(--ease); }
+.final a:hover .go span:last-child { transform: translateX(10px); }
+.unsure { text-align: center; padding: 40px var(--gutter); border-top: 1px solid rgb(239 235 226 / .14); }
+.unsure a { border-bottom: 1px solid currentColor; }
+footer.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-block: 30px; color: rgb(239 235 226 / .55); border-top: 1px solid rgb(239 235 226 / .14); }
+footer.foot svg { height: 18px; width: auto; color: var(--paper); }
+
+.mock-badge { position: fixed; right: 14px; bottom: 14px; z-index: 60; background: var(--sage); color: var(--ink); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wordmark" viewBox="62 75.6 1357 383.3"><path fill="currentColor" fill-rule="evenodd" d="M 867.3 76.5 C 866.2 77.3, 866.0 107.5, 866.2 261 L 866.5 444.5 898.5 444.5 L 930.5 444.5 930.7 260.2 C 930.8 158.9, 930.6 75.9, 930.2 75.9 C 929.8 75.9, 915.8 75.8, 899.0 75.7 C 879.9 75.5, 868.1 75.8, 867.3 76.5 M 312.5 130.0 C 309.7 130.4, 305.9 131.2, 304 131.8 C 302.0 132.4, 299.3 133.1, 298 133.5 C 292.1 135.3, 277.5 143.6, 270.3 149.4 C 253.7 162.7, 238.4 181.0, 206.9 225 C 201.2 232.9, 191.3 246.7, 184.9 255.5 C 166.6 280.7, 160.9 288.7, 135.6 325 C 127.4 336.8, 117.5 350.8, 113.8 356.2 C 110.0 361.6, 103.7 370.6, 99.8 376.2 C 95.8 381.8, 90.2 389.8, 87.2 394 C 74.3 412.1, 62 431.1, 62 432.8 C 62 435.6, 65.5 437.5, 73.0 438.8 C 81.0 440.2, 103.4 440.3, 109.3 439.0 C 111.6 438.5, 116.4 437.5, 120 436.9 C 152.3 430.7, 186.3 408.9, 210.9 378.4 C 223.2 363.2, 250.4 319.1, 268.7 285 C 271.5 279.7, 275.6 272.1, 277.9 268 C 298.6 230.7, 326.2 168.1, 333.5 142.2 C 336.9 129.9, 331.9 127.0, 312.5 130.0 M 1261 181.1 C 1246.2 183.5, 1239.0 185.3, 1230.4 188.5 C 1195.5 201.6, 1170.2 224.7, 1154.0 258.5 C 1143.5 280.1, 1140.4 293.2, 1140.5 316 C 1140.7 367.1, 1168.1 411.4, 1213.3 433.7 C 1237.8 445.8, 1256.6 449.8, 1284.5 448.6 C 1309.6 447.6, 1329.9 442.2, 1350 431.2 C 1382.1 413.6, 1407.9 378.2, 1414.8 342 C 1418.9 320.6, 1418.7 309.6, 1414.0 286.7 C 1409.4 264.4, 1395.6 240.4, 1376.6 221.4 C 1354.0 198.9, 1329.8 186.8, 1296.2 181.4 C 1286.2 179.8, 1269.7 179.7, 1261 181.1 M 670.2 183.5 C 627.0 190.2, 590.0 218.1, 570.2 259 C 552.1 296.1, 552.7 337.5, 571.9 374.5 C 600.8 430.4, 667.5 458.8, 726.0 440.0 C 737.5 436.3, 747.8 431.1, 754.5 425.6 C 757.2 423.3, 759.6 421.1, 759.8 420.7 C 760.0 420.3, 760.7 420, 761.5 420 C 762.6 420, 762.9 422.6, 763.2 432.2 L 763.5 444.5 793.9 444.7 C 810.6 444.9, 824.7 444.6, 825.1 444.2 C 826.1 443.2, 826.6 188.8, 825.6 187.2 C 824.5 185.4, 765.9 185.4, 764.2 187.2 C 763.4 187.9, 763 192.1, 763 199.2 C 763 205.1, 762.6 210, 762.1 210 C 761.7 210, 760.2 208.8, 758.9 207.4 C 750.7 198.6, 730.5 188.5, 714.5 185.1 C 698.5 181.7, 684.6 181.2, 670.2 183.5 M 1083.5 185.9 C 1032.0 192.2, 989.3 230.0, 976.1 281 C 972.1 296.6, 971.8 302.2, 971.6 374.5 L 971.5 444.5 1004 444.5 L 1036.5 444.5 1037.0 372.5 L 1037.5 300.5 1040.1 293.3 C 1047.4 273.2, 1060.0 259.2, 1078.1 251.1 C 1088.9 246.2, 1097.0 244.6, 1112 244.5 L 1125.5 244.5 1125.5 215 L 1125.5 185.5 1107.5 185.3 C 1097.6 185.3, 1086.8 185.5, 1083.5 185.9 M 321.4 205.7 C 321.0 206.7, 320.5 218.3, 320.2 231.5 C 319.5 265.1, 321.5 279.5, 331.0 308.5 C 348.7 362.7, 389.1 407.3, 441.4 430.6 C 456.3 437.2, 473.5 441.9, 483.8 442.2 C 488.4 442.3, 489.5 442.0, 491.2 439.9 C 493.1 437.6, 493.2 436.4, 492.6 421 C 491.9 402.9, 490.7 395.3, 486.0 381 C 474.5 346.0, 455.0 314.7, 428.5 288.4 C 414.2 274.3, 407.7 269.0, 380.5 249.6 C 359.8 234.8, 349.5 226.8, 335.5 214.5 C 328.9 208.7, 323.2 204.0, 322.8 204.0 C 322.5 204.0, 321.8 204.7, 321.4 205.7 M 676.0 240.4 C 672.4 241.3, 664.7 244.2, 659.0 247.1 C 640.9 256.0, 626.2 272.9, 620.2 292 C 616.3 304.2, 616.3 325.8, 620.1 336.6 C 629.1 361.7, 646.7 378.5, 671.8 385.9 C 723.3 401.2, 774.6 353.0, 763.4 299.9 C 758.3 275.6, 744.0 257.1, 721.5 245.7 C 709.5 239.7, 689.5 237.4, 676.0 240.4 M 1258.5 241.0 C 1233.5 248.3, 1213.6 267.4, 1205.3 291.8 C 1201.9 301.9, 1201.0 319.8, 1203.4 331 C 1208.5 355.4, 1229.2 378.4, 1253.7 387.1 C 1293.1 401.1, 1339.5 377.6, 1351.7 337.5 C 1356.3 322.3, 1356.8 316.3, 1354.5 304 C 1349.2 274.5, 1330.1 252.1, 1301.8 242.2 C 1291.3 238.6, 1268.9 238.0, 1258.5 241.0"/></symbol>
+</svg>
+
+<header class="nav gutter cap">
+  <div class="l"><a href="#outside">Outside</a><a href="#work">Work</a></div>
+  <a href="#top" aria-label="alro home"><svg viewBox="62 75.6 1357 383.3"><use href="#wordmark"/></svg></a>
+  <div class="r"><a href="#founders">Studio</a><a href="#inside">Inside</a></div>
+</header>
+
+<main id="top">
+  <!-- ═════ HERO ═════ -->
+  <section class="hero">
+    <div class="half out">
+      <p class="cap tag"><i></i>Outside · Websites</p>
+      <h1 class="serif rv">How the world <em>sees</em> you.</h1>
+      <p class="body rv">Websites that make a business look as good as it is. Strategy, design and build, handed over so it stays yours.</p>
+      <ul class="rv"><li><span>Company &amp; studio sites</span><span>01</span></li><li><span>Product &amp; SaaS sites</span><span>02</span></li><li><span>Landing pages</span><span>03</span></li></ul>
+      <a class="door rv" href="#outside">Fix the outside <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="seam" aria-hidden="true"><span class="pill cap">alro · both sides</span></div>
+    <div class="half in-room">
+      <p class="cap tag"><i></i>Inside · Company Brain</p>
+      <h2 class="serif rv">How your team <em>knows</em> things.</h2>
+      <p class="body rv">AI systems that connect what your company already knows, so answers come with sources and work stops falling between tools.</p>
+      <ul class="rv"><li><span>Find what the company knows</span><span>01</span></li><li><span>Surface what needs attention</span><span>02</span></li><li><span>Move work forward</span><span>03</span></li></ul>
+      <a class="door rv" href="#inside">Fix the inside <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="statement in-room gutter">
+    <p class="cap muted rv">The idea</p>
+    <p class="serif rv" style="margin-top:28px">One business has two sides. Most studios work on <span class="o">one.</span> We work on <span class="i">both.</span></p>
+    <p class="body rv" style="max-width:34rem;margin:32px auto 0">Two founders, two specialisms, one conversation. They’re separate projects, and you don’t need one to buy the other.</p>
+  </section>
+
+  <!-- ═════ OUTSIDE ═════ -->
+  <section id="outside" class="ch out gutter">
+    <div class="chead cap"><span>Outside</span><span class="line"></span><span class="muted">Websites</span></div>
+    <h2 class="serif big rv" style="margin-top:56px;max-width:14ch">An introduction <em>worth making.</em></h2>
+    <div class="offers">
+      <div class="offer rv"><span class="cap muted">01</span><h3>Company &amp; studio sites</h3><p class="body">For businesses whose work is better than their website suggests.</p></div>
+      <div class="offer rv"><span class="cap muted">02</span><h3>Founder sites</h3><p class="body">For people whose name is the business. Never a CV with a gradient.</p></div>
+      <div class="offer rv"><span class="cap muted">03</span><h3>Product &amp; SaaS sites</h3><p class="body">Explain the product clearly, show it honestly, make the next step obvious.</p></div>
+      <div class="offer rv"><span class="cap muted">04</span><h3>Landing pages</h3><p class="body">One page, one job. A launch or an offer that deserves its own room.</p></div>
+      <div class="offer rv"><span class="cap muted">05</span><h3>Interface design</h3><p class="body">Product screens that look like they belong to the same company as the site.</p></div>
+      <div class="offer rv"><span class="cap muted">06</span><h3>Frontend build</h3><p class="body">Already designed? Built properly: responsive, accessible, quick to load.</p></div>
+    </div>
+    <div class="showcase">
+      <div class="browser rv"><div class="bar"><i></i><i></i><i></i><span>trypromptlyapp.com</span></div><img src="../public/images/promptly-hero.png" alt="Promptly product website" /></div>
+      <div class="rv">
+        <p class="cap muted">Selected · Live product website</p>
+        <h3 class="serif" style="font-size:clamp(40px,4vw,64px);margin:14px 0 18px">Promptly</h3>
+        <p class="body">A dark, motion-led narrative for an AI prompt app: a focused hero, a step-by-step process, concrete benefits and direct pricing.</p>
+        <p style="margin-top:28px"><a class="door" href="#">Start a website project <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ INSIDE ═════ -->
+  <section id="inside" class="ch in-room gutter">
+    <div class="chead cap"><span class="hi">Inside</span><span class="line"></span><span class="muted">Company Brain</span></div>
+    <h2 class="serif big rv" style="margin-top:56px;max-width:15ch">The answer is probably <em class="hi">in there somewhere.</em></h2>
+    <div class="brain-grid">
+      <div class="term rv">
+        <div class="bar cap muted"><span>Company Brain</span><span>Sample data</span></div>
+        <div class="msgs">
+          <p class="q">What did we agree with the supplier about the autumn reorder?</p>
+          <p class="a">Early September, at last season’s prices. Final quantities still need to be sent.</p>
+          <div class="chips"><span class="chip">Email thread</span><span class="chip">Call notes · Tue</span></div>
+          <div class="flag"><span>Sending final quantities has no owner</span><b>Needs a person</b></div>
+        </div>
+      </div>
+      <ol class="jobs rv">
+        <li><span class="cap hi">Find</span><div><h3>What the company already knows.</h3><p class="body">Decisions and documents, each with a pointer to where it came from.</p></div></li>
+        <li><span class="cap hi">Surface</span><div><h3>What needs attention.</h3><p class="body">Actions, owners and deadlines. Anything unowned is flagged for a person.</p></div></li>
+        <li><span class="cap hi">Move</span><div><h3>Work, forward.</h3><p class="body">Drafts and follow-ups from approved context. A person approves before anything leaves.</p></div></li>
+      </ol>
+    </div>
+    <div class="ladder rv">
+      <div class="rung on"><span class="cap hi">● Today</span><h4>Working prototype</h4><p class="body">Connectors, extraction and chat over connected sources.</p></div>
+      <div class="rung on"><span class="cap hi">● Where we start</span><h4>Scoped pilot</h4><p class="body">One workflow on your sources, judged on criteria agreed first.</p></div>
+      <div class="rung off"><span class="cap muted">○ Not yet</span><h4>Department agents</h4><p class="body">Where we intend to go. Not part of any offer today.</p></div>
+    </div>
+    <p style="margin-top:48px" class="rv"><a class="door" href="#">Explore a pilot <span aria-hidden="true">→</span></a></p>
+  </section>
+
+  <!-- ═════ WHERE THEY MEET ═════ -->
+  <section class="meet">
+    <div class="out">
+      <p class="cap muted">Where they meet</p>
+      <h2 class="serif rv" style="font-size:clamp(40px,4.4vw,72px);margin-top:20px">A website is the first thing a customer <em>tells</em> you.</h2>
+      <p class="body rv" style="margin-top:24px;max-width:30rem">Most enquiries land in an inbox and wait. When a business has both sides, what’s said on the outside can reach the people on the inside, with context attached.</p>
+    </div>
+    <div class="in-room">
+      <p class="cap muted">One way it can look · Illustrative</p>
+      <ol class="flow rv">
+        <li><span class="cap hi">01</span>An enquiry arrives through the website form.</li>
+        <li><span class="cap hi">02</span>Brain finds past conversations and work with that company.</li>
+        <li><span class="cap hi">03</span>It drafts a reply and names who should own it.</li>
+        <li><span class="cap hi">04</span>A person checks it, edits it and sends it.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═════ WORK ═════ -->
+  <section id="work" class="ch in-room gutter" style="border-top:1px solid var(--rule)">
+    <div class="chead cap"><span>The work</span><span class="line"></span><span class="muted">Labelled by side</span></div>
+    <h2 class="serif big rv" style="margin-top:56px">Less talk. <em>More things</em> we’ve made.</h2>
+    <div class="wgrid">
+      <a class="wcard rv" href="#"><div class="im"><img src="../public/images/promptly-benefits.png" alt="" /></div><div class="meta cap muted"><span class="side o"><i></i>Outside</span><span>Live product</span></div><h3>Promptly</h3></a>
+      <a class="wcard rv" href="#"><div class="im"><img src="../public/images/alro-design.png" alt="" /></div><div class="meta cap muted"><span class="side n"><i></i>Inside</span><span>Prototype · sample data</span></div><h3>Company Knowledge Assistant</h3></a>
+      <a class="wcard rv" href="#"><div class="im"><img src="../public/images/sumedh-desktop.jpg" alt="" /></div><div class="meta cap muted"><span class="side o"><i></i>Outside</span><span>Before alro</span></div><h3>Sumedh Kudav, selected work</h3></a>
+      <a class="wcard rv" href="#"><div class="im"><img src="../public/images/jashdoshi-hero.jpg" alt="" /></div><div class="meta cap muted"><span class="side n"><i></i>Inside</span><span>Before alro</span></div><h3>Jash Doshi, selected work</h3></a>
+    </div>
+  </section>
+
+  <!-- ═════ METHOD ═════ -->
+  <section class="ch out gutter">
+    <div class="chead cap"><span>Either side</span><span class="line"></span><span class="muted">How it runs</span></div>
+    <h2 class="serif big rv" style="margin-top:56px">Same four stages. <em>One</em> is yours.</h2>
+    <div class="strip rv">
+      <div><span class="cap muted">01</span><h3>Understand</h3><p class="body">Your business, audience, tools and constraints.</p></div>
+      <div class="you"><span class="cap" style="color:var(--spot)">02 · Your part</span><h3>Agree</h3><p class="body">One written proposal: scope, price, what success looks like. Nothing starts until you sign it.</p></div>
+      <div><span class="cap muted">03</span><h3>Build &amp; test</h3><p class="body">Tangible early, tested on real devices and real data.</p></div>
+      <div><span class="cap muted">04</span><h3>Hand over</h3><p class="body">Code, files and decisions documented. It stays yours.</p></div>
+    </div>
+  </section>
+
+  <!-- ═════ FOUNDERS ═════ -->
+  <section id="founders" class="fsplit">
+    <article class="out">
+      <p class="cap muted">Outside · Design &amp; development</p>
+      <img class="rv" src="../public/images/sumedh-kudav.jpg" alt="Sumedh Kudav" />
+      <h3 class="rv">Sumedh Kudav</h3>
+      <p class="body rv">Obsesses over how it looks. Designs and builds the websites himself, with a focus on speed, taste and making brands look like what they charge.</p>
+    </article>
+    <article class="in-room">
+      <p class="cap muted">Inside · AI &amp; systems</p>
+      <img class="rv" src="../public/images/jash-doshi.jpg" alt="Jash Doshi" style="object-position:center 65%" />
+      <h3 class="rv">Jash Doshi</h3>
+      <p class="body rv">Obsesses over how it works. Builds agentic systems, knowledge graphs and products, and cares as much about how they look.</p>
+    </article>
+  </section>
+
+  <!-- ═════ FINALE ═════ -->
+  <section class="final" id="talk">
+    <a class="out" href="#">
+      <p class="cap muted">Start with the outside</p>
+      <p class="serif">A website that <em>undersells</em> you?</p>
+      <span class="go"><span>Start a website project</span><span>→</span></span>
+    </a>
+    <a class="in-room" href="#">
+      <p class="cap muted">Start with the inside</p>
+      <p class="serif">A process with too many <em class="hi">tabs?</em></p>
+      <span class="go"><span>Explore a Company Brain pilot</span><span>→</span></span>
+    </a>
+  </section>
+  <div class="unsure in-room"><p class="body">Not sure which side? <a href="mailto:hello@alro.one">hello@alro.one</a>. A founder replies within two working days.</p></div>
+  <footer class="foot gutter cap in-room">
+    <svg viewBox="62 75.6 1357 383.3" aria-label="alro"><use href="#wordmark"/></svg>
+    <span>Outside · Inside</span>
+    <span>© 2026 alro.</span>
+  </footer>
+</main>
+
+<span class="mock-badge">Mock C · Outside / Inside</span>
+
+<script>
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>alro. — Mock A · Chapters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/*
+  Mock A — "Chapters". Closest to the Meteoric system:
+  ink-led, two rooms (ink / light), numbered chapters with a left rail,
+  one spot colour (alro's own favicon cream), hairline rules, square corners,
+  motion limited to a single fade-up.
+*/
+:root {
+  --ink: #0c0c0b;
+  --ink-2: #151513;
+  --paper: #efebe2;
+  --light: #e8e4da;
+  --spot: #c7bead;
+  --gutter: clamp(18px, 3.4vw, 56px);
+  --serif: "Newsreader", ui-serif, Georgia, serif;
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+@media (min-width: 1024px) { :root { --gutter: clamp(84px, 6.4vw, 104px); } }
+
+:root, .ink { --bg: var(--ink); --fg: var(--paper); --muted: rgb(239 235 226 / .62); --rule: rgb(239 235 226 / .16); }
+.light { --bg: var(--light); --fg: #0b0b0a; --muted: rgb(11 11 10 / .66); --rule: rgb(11 11 10 / .18); }
+.ink, .light { background: var(--bg); color: var(--fg); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ink); scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; overflow-x: clip; letter-spacing: -.005em; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+::selection { background: var(--spot); color: var(--ink); }
+:focus-visible { outline: 1.5px solid currentColor; outline-offset: 4px; }
+
+.gutter { padding-inline: var(--gutter); }
+.serif { font-family: var(--serif); font-optical-sizing: auto; font-weight: 400; letter-spacing: -.022em; line-height: 1; }
+.serif em, em.serif { font-style: italic; }
+.cap { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; line-height: 1.5; }
+.muted { color: var(--muted); }
+.spot { color: var(--spot); }
+.light .spot { color: #6f6553; }
+.rule-t { border-top: 1px solid var(--rule); }
+.rule-b { border-bottom: 1px solid var(--rule); }
+.body { font-size: 17px; line-height: 1.6; color: var(--muted); }
+.lead { font-size: clamp(19px, 1.6vw, 24px); line-height: 1.5; }
+
+/* motion: one quiet fade-up */
+.rv { opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+/* ── nav ── */
+.nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; height: 76px; mix-blend-mode: difference; color: #fff; }
+.nav .logo svg { height: 22px; width: auto; display: block; }
+.nav ul { display: none; gap: 44px; list-style: none; }
+.nav ul a { opacity: .75; transition: opacity .3s; }
+.nav ul a:hover { opacity: 1; }
+.nav .go { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; }
+@media (min-width: 900px) { .nav ul { display: flex; } }
+.nav .short { display: none; } @media (max-width: 600px) { .nav .long { display: none; } .nav .short { display: inline; } }
+
+/* ── chapter rail ── */
+.rail { position: fixed; left: 26px; top: 50%; transform: translateY(-50%); z-index: 40; display: none; mix-blend-mode: difference; color: #fff; }
+.rail ol { list-style: none; border-left: 1px solid rgb(255 255 255 / .2); }
+.rail li a { display: block; padding: 9px 0 9px 18px; font-size: 12px; letter-spacing: .08em; opacity: .45; position: relative; transition: opacity .3s; }
+.rail li a.on { opacity: 1; }
+.rail li a.on::before { content: ""; position: absolute; left: -1px; top: 6px; bottom: 6px; width: 1.5px; background: #fff; }
+@media (min-width: 1024px) { .rail { display: block; } }
+
+/* ── chapter head ── */
+.chead { display: flex; align-items: center; gap: 18px; }
+.chead .n { color: var(--fg); }
+.chead .line { flex: 1; height: 1px; background: var(--rule); }
+.chead .cstage { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--muted); }
+
+/* ── buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 18px; background: var(--spot); color: var(--ink); padding: 20px 28px; font-size: 17px; font-weight: 500; transition: gap .4s var(--ease); }
+.btn:hover { gap: 26px; }
+.light .btn { background: var(--ink); color: var(--paper); }
+.tlink { display: inline-flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; transition: border-color .3s; }
+.tlink:hover { border-color: currentColor; }
+
+/* ── hero ── */
+.hero { min-height: 100svh; display: grid; }
+@media (min-width: 1024px) { .hero { grid-template-columns: 1.05fr .95fr; } }
+.hero-l { display: flex; flex-direction: column; justify-content: center; padding-top: 120px; padding-bottom: 56px; }
+.hero h1 { font-size: clamp(52px, 6.2vw, 104px); margin-top: 28px; }
+@media (min-width: 1024px) { .hero h1 .l1, .hero h1 .two { white-space: nowrap; } }
+.hero h1 .two { color: var(--muted); }
+.hero .lead { max-width: 33rem; margin-top: 36px; color: var(--muted); }
+.hero .lead b { color: var(--fg); font-weight: 400; }
+.hero .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px; margin-top: 44px; }
+.hero .note { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.hero .meta { margin-top: 56px; padding-top: 24px; display: flex; gap: 40px; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
+.hero .meta b { color: var(--fg); font-weight: 400; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--spot); display: inline-block; }
+.hero-r { position: relative; background: var(--light); color: #0b0b0a; display: grid; place-items: center; padding: 120px var(--gutter) 64px; overflow: hidden; }
+.hero-r .hcap { position: absolute; left: var(--gutter); bottom: 26px; color: rgb(11 11 10 / .55); }
+.hero-r .hcap.r { left: auto; right: var(--gutter); }
+
+/* stacked "two sides" panel in the hero */
+.stack { width: 100%; max-width: 520px; display: grid; gap: 14px; }
+.card { background: #f6f3ec; border: 1px solid rgb(11 11 10 / .12); }
+.card .bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgb(11 11 10 / .1); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgb(11 11 10 / .55); }
+.site { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; padding: 22px; align-items: end; }
+.site p.serif { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.02; }
+.site img { aspect-ratio: 4/5; object-fit: cover; width: 100%; }
+.card.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.card.dark .bar { color: rgb(239 235 226 / .55); border-color: rgb(239 235 226 / .12); }
+.chat { padding: 20px 22px 22px; display: grid; gap: 16px; }
+.chat .q { justify-self: end; background: rgb(239 235 226 / .08); padding: 10px 14px; font-size: 14px; max-width: 85%; }
+.chat .a { font-family: var(--serif); font-size: 20px; line-height: 1.3; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--rule); padding: 5px 9px; color: var(--muted); }
+.card.dark .chip { border-color: rgb(239 235 226 / .2); color: rgb(239 235 226 / .65); }
+.flag { display: flex; justify-content: space-between; gap: 10px; align-items: center; border-top: 1px solid rgb(239 235 226 / .12); padding-top: 14px; font-size: 13px; color: rgb(239 235 226 / .75); }
+.flag span:last-child { background: var(--spot); color: var(--ink); padding: 4px 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+
+/* ── sections ── */
+section.ch { position: relative; padding-block: clamp(80px, 10vw, 140px); }
+.big { font-size: clamp(46px, 6.6vw, 112px); }
+.big .dim { color: var(--muted); }
+.kicker { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; color: var(--muted); max-width: 30ch; }
+
+/* 01 problem */
+.problem .grid { display: grid; gap: 56px; margin-top: 72px; }
+@media (min-width: 1024px) { .problem .grid { grid-template-columns: 1fr 1fr; gap: 80px; } }
+.problem ol { list-style: none; }
+.problem li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
+.problem li:first-child { border-top: 1px solid var(--rule); }
+.problem li h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2vw, 28px); line-height: 1.2; }
+.problem li p { margin-top: 8px; }
+
+/* 02 / 03 practice: contents list with leaders */
+.practice .top { display: grid; gap: 40px; margin-top: 64px; align-items: end; }
+@media (min-width: 1024px) { .practice .top { grid-template-columns: 1.3fr 1fr; gap: 80px; } }
+.practice .body-grid { display: grid; gap: 56px; margin-top: 72px; }
+@media (min-width: 1024px) { .practice .body-grid { grid-template-columns: 1fr 1.1fr; gap: 80px; } }
+.contents .hd { display: flex; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.contents li { list-style: none; display: flex; align-items: baseline; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.contents .i { font-size: 12px; letter-spacing: .1em; color: var(--muted); width: 26px; }
+.contents .t { font-size: clamp(18px, 1.6vw, 22px); }
+.contents .leader { flex: 1; min-width: 2rem; border-bottom: 1px dotted var(--rule); transform: translateY(-.3em); }
+.contents .v { font-family: var(--serif); font-size: clamp(22px, 2vw, 30px); }
+.contents .v small { font-family: var(--sans); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-left: 8px; }
+.figure { border: 1px solid var(--rule); }
+.figure img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.figure figcaption { padding: 14px 0 0; }
+
+/* three jobs (brain) */
+.jobs { display: grid; gap: 14px; margin-top: 72px; }
+@media (min-width: 900px) { .jobs { grid-template-columns: repeat(3, 1fr); } }
+.job { border-top: 2px solid var(--spot); background: var(--ink-2); padding: 32px; min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.job h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.2vw, 32px); line-height: 1.1; }
+.job p { margin-top: 14px; }
+.job q { font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--paper); quotes: "“" "”"; }
+
+.status { display: grid; gap: 0; margin-top: 72px; border-top: 1px solid var(--rule); }
+@media (min-width: 900px) { .status { grid-template-columns: repeat(3, 1fr); } }
+.status > div { padding: 30px 30px 30px 0; border-bottom: 1px solid var(--rule); }
+@media (min-width: 900px) { .status > div + div { border-left: 1px solid var(--rule); padding-left: 30px; } }
+.status h4 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 14px 0 10px; }
+.status .on { color: var(--spot); }
+
+/* 04 work: index left, detail right */
+.work .grid { display: grid; gap: 48px; margin-top: 72px; }
+@media (min-width: 1024px) { .work .grid { grid-template-columns: .8fr 1.1fr 1fr; gap: 56px; } }
+.work-list button { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; width: 100%; padding: 22px 0; border-bottom: 1px solid var(--rule); font-size: 18px; color: var(--muted); transition: color .3s; }
+.work-list li:first-child button { border-top: 1px solid var(--rule); }
+.work-list button[aria-selected="true"] { color: var(--fg); }
+.work-list button .cap { opacity: 0; transition: opacity .3s; }
+.work-list button[aria-selected="true"] .cap { opacity: 1; }
+.work-list ul { list-style: none; }
+.work-media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: var(--ink-2); }
+.work-media .ph { aspect-ratio: 4/5; background: var(--ink-2); display: grid; place-items: center; padding: 32px; }
+.work-detail h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 4vw, 64px); line-height: 1; margin: 14px 0 18px; }
+.work-detail dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 18px; padding: 20px 0; border-top: 1px solid var(--rule); }
+.work-detail dd { font-size: 16px; line-height: 1.55; }
+[hidden] { display: none !important; }
+
+/* 05 method: stage columns */
+.stages { display: grid; margin-top: 72px; }
+@media (min-width: 900px) { .stages { grid-template-columns: repeat(4, 1fr); } }
+.stage { padding: 30px 32px 34px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 16px; min-height: 340px; }
+@media (min-width: 900px) { .stage { border-top: 0; border-left: 1px solid var(--rule); } }
+.stage h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 2.6vw, 40px); line-height: 1.05; margin-top: 30px; }
+.stage .bars { margin-top: auto; display: flex; gap: 4px; }
+.stage .bars i { height: 5px; flex: 1; background: var(--rule); }
+.stage .bars i.f { background: var(--fg); }
+.stage.you { background: var(--ink); color: var(--paper); --rule: rgb(239 235 226 / .16); --muted: rgb(239 235 226 / .65); --fg: var(--paper); }
+.stage.you .bars i.f { background: var(--spot); }
+.tag { align-self: flex-start; background: var(--spot); color: var(--ink); padding: 5px 9px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.stage-top { display: flex; justify-content: space-between; align-items: center; }
+
+/* 06 founders */
+.founders { display: grid; gap: 56px; margin-top: 72px; }
+@media (min-width: 900px) { .founders { grid-template-columns: 1fr 1fr; gap: 40px; } .founders > :nth-child(2) { margin-top: 96px; } }
+.founder img { width: 100%; aspect-ratio: 4/3; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+.founder h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3vw, 44px); margin: 12px 0 14px; }
+.note { margin-top: 96px; display: grid; gap: 28px; }
+.note p.serif { font-size: clamp(28px, 3.4vw, 48px); line-height: 1.2; font-style: italic; max-width: 30ch; }
+
+/* 07 fit */
+.fit .grid { display: grid; gap: 24px; margin-top: 64px; }
+@media (min-width: 1024px) { .fit .grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.fit-for { border-top: 2px solid var(--fg); background: #efebe2; padding: clamp(24px, 3vw, 40px); }
+.fit-for ul, .fit-not ul { list-style: none; margin-top: 22px; border-top: 1px solid var(--rule); }
+.fit-for li button { all: unset; cursor: pointer; display: flex; gap: 16px; align-items: center; width: 100%; padding: 18px 0; border-bottom: 1px solid var(--rule); font-size: 17px; line-height: 1.4; }
+.box { width: 20px; height: 20px; border: 1px solid rgb(11 11 10 / .4); flex: none; display: grid; place-items: center; transition: background .2s; }
+.box svg { opacity: 0; }
+button[aria-checked="true"] .box { background: var(--fg); border-color: var(--fg); color: var(--light); }
+button[aria-checked="true"] .box svg { opacity: 1; }
+.tally { display: flex; align-items: baseline; gap: 16px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--fg); }
+.tally .serif { font-size: 44px; font-variant-numeric: tabular-nums; }
+.fit-not { background: #dfdbd0; padding: clamp(24px, 3vw, 40px); }
+.fit-not li { padding: 18px 0; border-bottom: 1px solid var(--rule); font-size: 17px; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* faq */
+.faq .grid { display: grid; gap: 48px; }
+@media (min-width: 1024px) { .faq .grid { grid-template-columns: .8fr 1.4fr; gap: 80px; } }
+details { border-bottom: 1px solid var(--rule); }
+details:first-of-type { border-top: 1px solid var(--rule); }
+summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; padding: 26px 0; font-family: var(--serif); font-size: clamp(21px, 1.8vw, 26px); line-height: 1.25; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--sans); font-weight: 300; font-size: 24px; color: var(--muted); transition: transform .4s var(--ease); }
+details[open] summary::after { transform: rotate(45deg); }
+details p { padding: 0 0 28px; max-width: 44rem; }
+
+/* finale */
+.finale { padding-block: clamp(110px, 14vw, 200px) 0; }
+.finale h2 { font-size: clamp(56px, 9vw, 160px); }
+.finale .doors { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 48px; }
+.door { border: 1px solid var(--rule); padding: 12px 18px; font-size: 15px; transition: background .3s, color .3s; }
+.door:hover { background: var(--paper); color: var(--ink); }
+footer.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; padding-block: 34px; margin-top: clamp(90px, 10vw, 140px); color: var(--muted); }
+footer.foot svg { height: 18px; width: auto; }
+
+.mock-badge { position: fixed; right: 14px; bottom: 14px; z-index: 60; background: var(--spot); color: var(--ink); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wordmark" viewBox="62.0 75.6 1357.0 383.3"><path fill="currentColor" fill-rule="evenodd" d="M 867.3 76.5 C 866.2 77.3, 866.0 107.5, 866.2 261 L 866.5 444.5 898.5 444.5 L 930.5 444.5 930.7 260.2 C 930.8 158.9, 930.6 75.9, 930.2 75.9 C 929.8 75.9, 915.8 75.8, 899.0 75.7 C 879.9 75.5, 868.1 75.8, 867.3 76.5 M 312.5 130.0 C 309.7 130.4, 305.9 131.2, 304 131.8 C 302.0 132.4, 299.3 133.1, 298 133.5 C 292.1 135.3, 277.5 143.6, 270.3 149.4 C 253.7 162.7, 238.4 181.0, 206.9 225 C 201.2 232.9, 191.3 246.7, 184.9 255.5 C 166.6 280.7, 160.9 288.7, 135.6 325 C 127.4 336.8, 117.5 350.8, 113.8 356.2 C 110.0 361.6, 103.7 370.6, 99.8 376.2 C 95.8 381.8, 90.2 389.8, 87.2 394 C 74.3 412.1, 62 431.1, 62 432.8 C 62 435.6, 65.5 437.5, 73.0 438.8 C 81.0 440.2, 103.4 440.3, 109.3 439.0 C 111.6 438.5, 116.4 437.5, 120 436.9 C 152.3 430.7, 186.3 408.9, 210.9 378.4 C 223.2 363.2, 250.4 319.1, 268.7 285 C 271.5 279.7, 275.6 272.1, 277.9 268 C 298.6 230.7, 326.2 168.1, 333.5 142.2 C 336.9 129.9, 331.9 127.0, 312.5 130.0 M 1261 181.1 C 1246.2 183.5, 1239.0 185.3, 1230.4 188.5 C 1195.5 201.6, 1170.2 224.7, 1154.0 258.5 C 1143.5 280.1, 1140.4 293.2, 1140.5 316 C 1140.7 367.1, 1168.1 411.4, 1213.3 433.7 C 1237.8 445.8, 1256.6 449.8, 1284.5 448.6 C 1309.6 447.6, 1329.9 442.2, 1350 431.2 C 1382.1 413.6, 1407.9 378.2, 1414.8 342 C 1418.9 320.6, 1418.7 309.6, 1414.0 286.7 C 1409.4 264.4, 1395.6 240.4, 1376.6 221.4 C 1354.0 198.9, 1329.8 186.8, 1296.2 181.4 C 1286.2 179.8, 1269.7 179.7, 1261 181.1 M 670.2 183.5 C 627.0 190.2, 590.0 218.1, 570.2 259 C 552.1 296.1, 552.7 337.5, 571.9 374.5 C 600.8 430.4, 667.5 458.8, 726.0 440.0 C 737.5 436.3, 747.8 431.1, 754.5 425.6 C 757.2 423.3, 759.6 421.1, 759.8 420.7 C 760.0 420.3, 760.7 420, 761.5 420 C 762.6 420, 762.9 422.6, 763.2 432.2 L 763.5 444.5 793.9 444.7 C 810.6 444.9, 824.7 444.6, 825.1 444.2 C 826.1 443.2, 826.6 188.8, 825.6 187.2 C 824.5 185.4, 765.9 185.4, 764.2 187.2 C 763.4 187.9, 763 192.1, 763 199.2 C 763 205.1, 762.6 210, 762.1 210 C 761.7 210, 760.2 208.8, 758.9 207.4 C 750.7 198.6, 730.5 188.5, 714.5 185.1 C 698.5 181.7, 684.6 181.2, 670.2 183.5 M 1083.5 185.9 C 1032.0 192.2, 989.3 230.0, 976.1 281 C 972.1 296.6, 971.8 302.2, 971.6 374.5 L 971.5 444.5 1004 444.5 L 1036.5 444.5 1037.0 372.5 L 1037.5 300.5 1040.1 293.3 C 1047.4 273.2, 1060.0 259.2, 1078.1 251.1 C 1088.9 246.2, 1097.0 244.6, 1112 244.5 L 1125.5 244.5 1125.5 215 L 1125.5 185.5 1107.5 185.3 C 1097.6 185.3, 1086.8 185.5, 1083.5 185.9 M 321.4 205.7 C 321.0 206.7, 320.5 218.3, 320.2 231.5 C 319.5 265.1, 321.5 279.5, 331.0 308.5 C 348.7 362.7, 389.1 407.3, 441.4 430.6 C 456.3 437.2, 473.5 441.9, 483.8 442.2 C 488.4 442.3, 489.5 442.0, 491.2 439.9 C 493.1 437.6, 493.2 436.4, 492.6 421 C 491.9 402.9, 490.7 395.3, 486.0 381 C 474.5 346.0, 455.0 314.7, 428.5 288.4 C 414.2 274.3, 407.7 269.0, 380.5 249.6 C 359.8 234.8, 349.5 226.8, 335.5 214.5 C 328.9 208.7, 323.2 204.0, 322.8 204.0 C 322.5 204.0, 321.8 204.7, 321.4 205.7 M 676.0 240.4 C 672.4 241.3, 664.7 244.2, 659.0 247.1 C 640.9 256.0, 626.2 272.9, 620.2 292 C 616.3 304.2, 616.3 325.8, 620.1 336.6 C 629.1 361.7, 646.7 378.5, 671.8 385.9 C 723.3 401.2, 774.6 353.0, 763.4 299.9 C 758.3 275.6, 744.0 257.1, 721.5 245.7 C 709.5 239.7, 689.5 237.4, 676.0 240.4 M 1258.5 241.0 C 1233.5 248.3, 1213.6 267.4, 1205.3 291.8 C 1201.9 301.9, 1201.0 319.8, 1203.4 331 C 1208.5 355.4, 1229.2 378.4, 1253.7 387.1 C 1293.1 401.1, 1339.5 377.6, 1351.7 337.5 C 1356.3 322.3, 1356.8 316.3, 1354.5 304 C 1349.2 274.5, 1330.1 252.1, 1301.8 242.2 C 1291.3 238.6, 1268.9 238.0, 1258.5 241.0"/></symbol>
+</svg>
+
+<header class="nav gutter">
+  <a href="#top" class="logo" aria-label="alro home"><svg viewBox="62 75.6 1357 383.3"><use href="#wordmark"/></svg></a>
+  <ul class="cap">
+    <li><a href="#websites">Websites</a></li>
+    <li><a href="#brain">Company Brain</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#founders">Studio</a></li>
+  </ul>
+  <a href="#talk" class="go"><span class="long">Start a conversation</span><span class="short">Let’s talk</span> <span aria-hidden="true">↗</span></a>
+</header>
+
+<nav class="rail" aria-label="Chapters">
+  <ol>
+    <li><a href="#case">01</a></li>
+    <li><a href="#websites">02</a></li>
+    <li><a href="#brain">03</a></li>
+    <li><a href="#work">04</a></li>
+    <li><a href="#method">05</a></li>
+    <li><a href="#founders">06</a></li>
+    <li><a href="#fit">07</a></li>
+    <li><a href="#top">↑</a></li>
+  </ol>
+</nav>
+
+<main id="top">
+  <!-- ═════ HERO ═════ -->
+  <section class="hero ink">
+    <div class="hero-l gutter">
+      <p class="cap muted"><span class="dot"></span>&nbsp;&nbsp;Websites &amp; company intelligence · A two-founder studio</p>
+      <h1 class="serif rv"><span class="l1">Show up <em class="spot">better.</em></span><br /><span class="two">Work <em>smarter.</em></span></h1>
+      <p class="lead rv">We design and build websites that make a business look as good as it is, and AI systems that help a team find and use what it already knows. <b>One works on how you’re seen. The other on how you work.</b></p>
+      <div class="ctas rv">
+        <a class="btn" href="#talk">Start a conversation <span aria-hidden="true">→</span></a>
+        <a class="tlink" href="#work">See the work <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="note">A reply from a founder within two working days · Nothing starts without a written proposal</p>
+      <div class="meta rule-t">
+        <span><b>Websites</b> — strategy, design, build</span>
+        <span><b>Company Brain</b> — knowledge, answers, workflows</span>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="stack">
+        <div class="card rv">
+          <div class="bar"><span>Outside · your-company.com</span><span>01</span></div>
+          <div class="site">
+            <div>
+              <p class="cap" style="font-size:10px;color:rgb(11 11 10 / .5)">Introducing</p>
+              <p class="serif" style="margin-top:10px">Good work, <em>introduced properly.</em></p>
+            </div>
+            <img src="../public/images/alro-web-craft.png" alt="" />
+          </div>
+        </div>
+        <div class="card dark rv">
+          <div class="bar"><span>Inside · Company Brain</span><span>Sample data</span></div>
+          <div class="chat">
+            <p class="q">What did we agree with the supplier about the autumn reorder?</p>
+            <p class="a">Early September, at last season’s prices. Final quantities still need to be sent.</p>
+            <div class="chips"><span class="chip">Email thread</span><span class="chip">Call notes · Tue</span></div>
+            <div class="flag"><span>Sending final quantities has no owner</span><span>Needs a person</span></div>
+          </div>
+        </div>
+      </div>
+      <span class="cap hcap">Illustrative</span>
+      <span class="cap hcap r">alro.one</span>
+    </div>
+  </section>
+
+  <!-- ═════ 01 THE CASE ═════ -->
+  <section id="case" class="ch ink problem gutter">
+    <div class="chead cap"><span class="n">01</span><span class="muted">The case</span><span class="line"></span><span class="cstage">Two problems</span></div>
+    <p class="kicker rv" style="margin-top:72px">All brains. <span class="spot">Good looks too.</span></p>
+    <h2 class="serif big rv" style="margin-top:28px">Good businesses get <em>underestimated</em> twice.</h2>
+    <div class="grid">
+      <div class="rv">
+        <p class="cap muted">Outside</p>
+        <ol style="margin-top:20px">
+          <li><span class="cap muted">01</span><div><h3>The website undersells the work.</h3><p class="body">Your first meeting with a customer happens without you in the room. Most sites waste it.</p></div></li>
+          <li><span class="cap muted">02</span><div><h3>It says the right things. Nobody remembers them.</h3><p class="body">A template can get you online. It can’t make anyone remember you.</p></div></li>
+        </ol>
+      </div>
+      <div class="rv">
+        <p class="cap muted">Inside</p>
+        <ol style="margin-top:20px">
+          <li><span class="cap muted">03</span><div><h3>The decision is in last Tuesday’s call notes.</h3><p class="body">Somebody wrote it down. Nobody remembers where, so the conversation happens again.</p></div></li>
+          <li><span class="cap muted">04</span><div><h3>The latest version is called ‘final-v3’.</h3><p class="body">Probably. Unless someone saved over it, or sent a newer one by email.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 02 WEBSITES ═════ -->
+  <section id="websites" class="ch light practice gutter">
+    <div class="chead cap"><span class="n">02</span><span class="muted">Websites</span><span class="line"></span><span class="cstage">How you’re seen</span></div>
+    <div class="top">
+      <h2 class="serif big rv">An introduction <em>worth making.</em></h2>
+      <p class="lead muted rv">Strategy, design and build for businesses whose work is better than their website suggests. Type first, motion with purpose, and code you can change without calling us.</p>
+    </div>
+    <div class="body-grid">
+      <figure class="figure rv">
+        <img src="../public/images/promptly-hero.png" alt="Promptly product website, hero section" />
+        <figcaption class="cap muted">Promptly · live product website</figcaption>
+      </figure>
+      <div class="contents rv">
+        <div class="hd cap"><span>What a project includes</span><span class="muted">Scoped in writing</span></div>
+        <ul>
+          <li><span class="i">01</span><span class="t">Discovery &amp; positioning</span><span class="leader"></span><span class="v">1<small>page plan</small></span></li>
+          <li><span class="i">02</span><span class="t">Messaging</span><span class="leader"></span><span class="v">Every<small>page, in order</small></span></li>
+          <li><span class="i">03</span><span class="t">Art direction</span><span class="leader"></span><span class="v">1<small>visual system</small></span></li>
+          <li><span class="i">04</span><span class="t">Responsive design</span><span class="leader"></span><span class="v">Phone<small>first</small></span></li>
+          <li><span class="i">05</span><span class="t">Production build</span><span class="leader"></span><span class="v">Yours<small>code &amp; files</small></span></li>
+          <li><span class="i">06</span><span class="t">Launch &amp; handover</span><span class="leader"></span><span class="v">Documented</span></li>
+        </ul>
+        <p style="margin-top:32px"><a class="btn" href="#talk">Start a website project <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 03 COMPANY BRAIN ═════ -->
+  <section id="brain" class="ch ink practice gutter">
+    <div class="chead cap"><span class="n">03</span><span class="muted">Company Brain</span><span class="line"></span><span class="cstage">How you work</span></div>
+    <div class="top">
+      <h2 class="serif big rv">The answer is probably <em class="spot">in there somewhere.</em></h2>
+      <p class="lead muted rv">In a document. A spreadsheet. A conversation from last Tuesday. We connect what your company already knows, so your team spends less time looking and more time doing.</p>
+    </div>
+    <div class="jobs">
+      <article class="job rv"><span class="cap muted">03.1 — Find</span><div><h3>Find what the company already knows.</h3><p class="body">Decisions, documents and agreements, with a pointer to where each answer came from.</p></div><q>What did we agree with the supplier?</q></article>
+      <article class="job rv"><span class="cap muted">03.2 — Surface</span><div><h3>Surface what needs attention.</h3><p class="body">Actions, owners and deadlines pulled from your tools. Anything unowned gets flagged for a person.</p></div><q>Three actions from Tuesday have no owner.</q></article>
+      <article class="job rv"><span class="cap muted">03.3 — Move</span><div><h3>Move work forward.</h3><p class="body">Drafts, tasks and follow-ups, prepared from approved context. A person approves before anything leaves.</p></div><q>Draft the follow-up for me to check.</q></article>
+    </div>
+    <div class="status rv">
+      <div><span class="cap on">● Working today</span><h4>A working prototype</h4><p class="body">Connectors, extraction of decisions and owners, and chat over what it’s connected to.</p></div>
+      <div><span class="cap on">● Where we start</span><h4>A scoped pilot</h4><p class="body">One workflow, your own sources and permissions, judged against criteria agreed up front.</p></div>
+      <div><span class="cap muted">○ Not yet</span><h4>Department agents</h4><p class="body">Where we intend to go. Not part of any current offer, and we won’t pretend otherwise.</p></div>
+    </div>
+    <p style="margin-top:48px"><a class="btn" href="#talk">Explore a pilot <span aria-hidden="true">→</span></a></p>
+  </section>
+
+  <!-- ═════ 04 WORK ═════ -->
+  <section id="work" class="ch ink work gutter" style="border-top:1px solid var(--rule)">
+    <div class="chead cap"><span class="n">04</span><span class="muted">The work</span><span class="line"></span><span class="cstage">Things we’ve made</span></div>
+    <h2 class="serif big rv" style="margin-top:64px">Less talk. <em>More things</em> we’ve made.</h2>
+    <div class="grid">
+      <div class="work-list rv">
+        <ul role="tablist" aria-label="Work">
+          <li><button role="tab" aria-selected="true" data-w="0">Promptly <span class="cap">Website</span></button></li>
+          <li><button role="tab" aria-selected="false" data-w="1">Company Knowledge Assistant <span class="cap">Prototype</span></button></li>
+          <li><button role="tab" aria-selected="false" data-w="2">Sumedh Kudav <span class="cap">Portfolio</span></button></li>
+          <li><button role="tab" aria-selected="false" data-w="3">Jash Doshi <span class="cap">Portfolio</span></button></li>
+        </ul>
+      </div>
+      <div class="work-media rv">
+        <img data-m="0" src="../public/images/promptly-benefits.png" alt="Promptly website, benefits section" />
+        <div data-m="1" class="ph" hidden>
+          <div class="card dark" style="width:100%"><div class="bar"><span>Company Brain</span><span>Sample data</span></div><div class="chat"><p class="q">What needs attention this week?</p><p class="a">Two client follow-ups are overdue and Friday’s report has no owner.</p><div class="chips"><span class="chip">Tracker</span><span class="chip">CRM</span><span class="chip">Chat</span></div></div></div>
+        </div>
+        <img data-m="2" src="../public/images/sumedh-work.jpg" alt="Design work by Sumedh Kudav" hidden />
+        <img data-m="3" src="../public/images/jashdoshi-experience.jpg" alt="Systems work by Jash Doshi" hidden />
+      </div>
+      <div class="work-detail rv">
+        <div data-d="0">
+          <p class="cap muted">Live product · Website</p>
+          <h3>Promptly</h3>
+          <dl>
+            <div><dt class="cap muted">The brief</dt><dd>Explain a multi-step AI product clearly, while staying fast, focused and distinctive.</dd></div>
+            <div><dt class="cap muted">The work</dt><dd>A dark, motion-led narrative: focused hero, step-by-step process, concrete benefits, direct pricing.</dd></div>
+            <div><dt class="cap muted">Outcome</dt><dd>[Add one real outcome, or remove this row.]</dd></div>
+          </dl>
+        </div>
+        <div data-d="1" hidden>
+          <p class="cap muted">Prototype · Sample data</p>
+          <h3>Company Knowledge Assistant</h3>
+          <dl>
+            <div><dt class="cap muted">The brief</dt><dd>Answer only from approved sources, show where every answer came from, and say so when it doesn’t know.</dd></div>
+            <div><dt class="cap muted">The work</dt><dd>Retrieval with citations, a scheduled weekly briefing and an alert for unowned actions.</dd></div>
+            <div><dt class="cap muted">Status</dt><dd>Built on fictional documents. Not yet deployed for a client.</dd></div>
+          </dl>
+        </div>
+        <div data-d="2" hidden>
+          <p class="cap muted">Before alro · Design &amp; development</p>
+          <h3>Sumedh Kudav</h3>
+          <dl>
+            <div><dt class="cap muted">Context</dt><dd>Design and frontend work made before the studio, with role and context credited.</dd></div>
+            <div><dt class="cap muted">Link</dt><dd><a class="tlink" href="https://sumedhs-portfolio.vercel.app/">Visit the portfolio ↗</a></dd></div>
+          </dl>
+        </div>
+        <div data-d="3" hidden>
+          <p class="cap muted">Before alro · AI &amp; systems</p>
+          <h3>Jash Doshi</h3>
+          <dl>
+            <div><dt class="cap muted">Context</dt><dd>Agentic systems, knowledge graphs and automation work made before the studio.</dd></div>
+            <div><dt class="cap muted">Link</dt><dd><a class="tlink" href="https://jashdoshi.in">Visit jashdoshi.in ↗</a></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 05 METHOD ═════ -->
+  <section id="method" class="ch light gutter">
+    <div class="chead cap"><span class="n">05</span><span class="muted">The method</span><span class="line"></span><span class="cstage">Either practice</span></div>
+    <div class="practice"><div class="top">
+      <h2 class="serif big rv">Four stages. <em>One of them</em> is yours.</h2>
+      <p class="lead muted rv">The same shape for a website or a system. Each stage is agreed before it starts, and you always know which one we’re in.</p>
+    </div></div>
+    <div class="stages rv">
+      <div class="stage"><div class="stage-top"><span class="cap muted">01</span></div><h3>Understand</h3><p class="body">Your business, audience, tools and constraints. The right problem, not the most interesting one.</p><div class="bars"><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="stage you"><div class="stage-top"><span class="cap spot">02</span><span class="tag">Your part</span></div><h3>Agree</h3><p class="body">One proposal, in writing: what we build, why, the price and what success looks like. Nothing starts until you sign it.</p><div class="bars"><i></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="stage"><div class="stage-top"><span class="cap muted">03</span></div><h3>Build &amp; test</h3><p class="body">Tangible early, reviewed often, tested on real devices and real data.</p><div class="bars"><i></i><i></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div></div>
+      <div class="stage"><div class="stage-top"><span class="cap muted">04</span></div><h3>Hand over</h3><p class="body">Code, files and decisions documented, so it stays yours. Ongoing care only if you want it.</p><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i class="f"></i><i class="f"></i></div></div>
+    </div>
+  </section>
+
+  <!-- ═════ 06 FOUNDERS ═════ -->
+  <section id="founders" class="ch ink gutter">
+    <div class="chead cap"><span class="n">06</span><span class="muted">The studio</span><span class="line"></span><span class="cstage">Two founders</span></div>
+    <h2 class="serif big rv" style="margin-top:64px">Two people. <em>No one</em> in between.</h2>
+    <div class="founders">
+      <article class="founder rv">
+        <img src="../public/images/sumedh-kudav.jpg" alt="Sumedh Kudav" />
+        <p class="cap muted" style="margin-top:22px">Design &amp; development</p>
+        <h3>Sumedh Kudav</h3>
+        <p class="body">Designs and builds the websites himself, with a focus on speed, taste and making brands look like what they charge.</p>
+      </article>
+      <article class="founder rv">
+        <img src="../public/images/jash-doshi.jpg" alt="Jash Doshi" style="object-position:center 65%" />
+        <p class="cap muted" style="margin-top:22px">AI &amp; systems</p>
+        <h3>Jash Doshi</h3>
+        <p class="body">Builds agentic systems, knowledge graphs and digital products, and cares as much about how they look as how they work.</p>
+      </article>
+    </div>
+    <div class="note rule-t" style="padding-top:48px">
+      <p class="serif rv">“One of us obsesses over how it looks. The other obsesses over how it works. You get both in the same room.”</p>
+      <p class="cap muted">Sumedh &amp; Jash</p>
+    </div>
+  </section>
+
+  <!-- ═════ 07 FIT ═════ -->
+  <section id="fit" class="ch light fit gutter">
+    <div class="chead cap"><span class="n">07</span><span class="muted">Who it’s for</span><span class="line"></span></div>
+    <h2 class="serif big rv" style="margin-top:64px">Who this is <em>for.</em></h2>
+    <div class="grid">
+      <div class="fit-for rv">
+        <div style="display:flex;justify-content:space-between" class="cap"><span>A good fit if you</span><span class="muted">Tick what applies</span></div>
+        <ul id="fitList">
+          <li><button role="checkbox" aria-checked="false"><span class="box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6.5l2.5 2.5L10 3" stroke="currentColor" stroke-width="1.8"/></svg></span>Run a business that’s better than its website suggests.</button></li>
+          <li><button role="checkbox" aria-checked="false"><span class="box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6.5l2.5 2.5L10 3" stroke="currentColor" stroke-width="1.8"/></svg></span>Have one process that takes far too many tabs.</button></li>
+          <li><button role="checkbox" aria-checked="false"><span class="box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6.5l2.5 2.5L10 3" stroke="currentColor" stroke-width="1.8"/></svg></span>Care how things look and whether they work.</button></li>
+          <li><button role="checkbox" aria-checked="false"><span class="box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6.5l2.5 2.5L10 3" stroke="currentColor" stroke-width="1.8"/></svg></span>Would rather start small, prove it, then build.</button></li>
+          <li><button role="checkbox" aria-checked="false"><span class="box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6.5l2.5 2.5L10 3" stroke="currentColor" stroke-width="1.8"/></svg></span>Want to talk to the people doing the work.</button></li>
+        </ul>
+        <div class="tally" aria-live="polite"><span class="serif"><span id="fitN">0</span> <span class="muted">/ 5</span></span><span class="cap muted" id="fitMsg">Start ticking</span></div>
+      </div>
+      <div class="fit-not rv">
+        <p class="cap muted">Probably not for</p>
+        <ul>
+          <li>A templated site, live this week.</li>
+          <li>“AI everything”, without a problem to solve.</li>
+          <li>Guaranteed savings before anything is scoped.</li>
+          <li>Procurement that needs a fifty-person vendor.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ FAQ ═════ -->
+  <section class="ch light faq gutter" style="padding-top:0">
+    <div class="grid">
+      <div><p class="cap muted">FAQ</p><h2 class="serif" style="font-size:clamp(40px,4.4vw,68px);margin-top:20px">Asked <em>first.</em></h2></div>
+      <div>
+        <details><summary>Do we need both services?</summary><p class="body">No. They’re independent. If connecting them is useful, we’ll suggest it; if it isn’t, we won’t.</p></details>
+        <details><summary>Is Company Brain another chatbot?</summary><p class="body">It can include one, but the value is in connecting the right knowledge and workflows. Scope follows what your team needs.</p></details>
+        <details><summary>How much does a project cost?</summary><p class="body">It depends on scope. After a first conversation you get a written proposal with deliverables, timeline and price. AI work starts with a smaller pilot.</p></details>
+        <details><summary>Who owns the work?</summary><p class="body">You do. Design files, source code and documentation are handed over at the end.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ FINALE ═════ -->
+  <section id="talk" class="ink finale gutter">
+    <p class="cap muted"><span class="dot"></span>&nbsp;&nbsp;Start a conversation</p>
+    <h2 class="serif rv" style="margin-top:28px">Something you want to make <em class="spot">better?</em></h2>
+    <p class="lead muted rv" style="max-width:36rem;margin-top:36px">A website that undersells you. A process that takes too many tabs. Tell us which, and a founder will reply within two working days.</p>
+    <div class="doors rv">
+      <a class="door" href="#">A website</a>
+      <a class="door" href="#">Company Brain</a>
+      <a class="door" href="#">Not sure yet</a>
+    </div>
+    <p style="margin-top:28px" class="rv"><a class="btn" href="mailto:hello@alro.one">hello@alro.one <span aria-hidden="true">→</span></a></p>
+    <footer class="foot rule-t cap">
+      <svg viewBox="62 75.6 1357 383.3" aria-label="alro"><use href="#wordmark"/></svg>
+      <span>Design · Engineering · Intelligence</span>
+      <span>© 2026 alro.</span>
+    </footer>
+  </section>
+</main>
+
+<span class="mock-badge">Mock A · Chapters</span>
+
+<script>
+  // fade-up on first view
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+
+  // chapter rail
+  const links = [...document.querySelectorAll(".rail a")];
+  const spy = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["case", "websites", "brain", "work", "method", "founders", "fit"].forEach((id) => spy.observe(document.getElementById(id)));
+
+  // work index
+  document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => {
+    const i = b.dataset.w;
+    document.querySelectorAll("[data-w]").forEach((x) => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll("[data-m]").forEach((x) => (x.hidden = x.dataset.m !== i));
+    document.querySelectorAll("[data-d]").forEach((x) => (x.hidden = x.dataset.d !== i));
+  }));
+
+  // fit tally
+  const msgs = ["Start ticking", "Worth a conversation", "Worth a conversation", "Sounds like a fit", "Sounds like a fit", "Let’s talk"];
+  document.querySelectorAll("#fitList button").forEach((b) => b.addEventListener("click", () => {
+    b.setAttribute("aria-checked", b.getAttribute("aria-checked") !== "true");
+    const n = document.querySelectorAll('#fitList [aria-checked="true"]').length;
+    document.getElementById("fitN").textContent = n;
+    document.getElementById("fitMsg").textContent = msgs[n];
+  }));
+</script>
+</body>
+</html>

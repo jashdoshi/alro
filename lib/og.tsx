@@ -11,9 +11,9 @@ export async function ogImage({ label, headline, inside = false }: { label: stri
     readFile(join(process.cwd(), "app/fonts/GeneralSans-Medium.ttf")),
     readFile(join(process.cwd(), "app/fonts/GeneralSans-Semibold.ttf")),
   ]);
-  const bg = inside ? "#5b0202" : "#200e01";
-  const fg = "#ede7c7";
-  const sub = inside ? "#d9cdaa" : "#aba287";
+  const bg = inside ? "#141414" : "#0a0a0a";
+  const fg = "#f5f5f5";
+  const sub = "#a0a0a0";
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: bg, color: fg, padding: 72, fontFamily: "General Sans" }}>

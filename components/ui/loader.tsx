@@ -13,9 +13,9 @@ function release() {
 }
 
 /**
- * Opening animation, once per session: a starfield rushes toward you through an
- * oxblood tunnel, jumps to light speed, and the alro wordmark draws itself in the
- * middle. Click or any key skips it. Reduced motion never sees it.
+ * Opening animation, once per session: a starfield rushes toward you, jumps to
+ * light speed, and the alro wordmark draws itself in the middle. Drawn in the
+ * site theme's ink on its ground. Click or any key skips it. Reduced motion never sees it.
  */
 export function Loader() {
   const root = useRef<HTMLDivElement>(null);
@@ -54,13 +54,18 @@ export function Loader() {
     resize();
     addEventListener("resize", resize);
 
+    // canvas needs raw channels: ink and ground for the current theme
+    const dark = document.documentElement.dataset.theme === "dark";
+    const bg = dark ? "10,10,10" : "255,255,255";
+    const ink = dark ? "245,245,245" : "10,10,10";
+
     const DEPTH = 1000;
     const count = w < 640 ? 300 : 640;
     const stars = Array.from({ length: count }, () => {
       const a = Math.random() * Math.PI * 2;
       // keep the centre clear so the wordmark reads
       const r = 0.08 + Math.pow(Math.random(), 0.7) * 1.2;
-      return { x: Math.cos(a) * r, y: Math.sin(a) * r, z: Math.random() * DEPTH, red: Math.random() < 0.3 };
+      return { x: Math.cos(a) * r, y: Math.sin(a) * r, z: Math.random() * DEPTH };
     });
 
     const t0 = performance.now();
@@ -76,14 +81,14 @@ export function Loader() {
         cy = h / 2,
         scale = Math.max(w, h) * 0.55;
 
-      // motion-blur trail on the brown ground
-      ctx.fillStyle = "rgba(245,241,225,0.34)";
+      // motion-blur trail on the ground
+      ctx.fillStyle = `rgba(${bg},0.34)`;
       ctx.fillRect(0, 0, w, h);
-      // the tunnel: an oxblood glow that opens up as the speed builds
+      // the tunnel: a faint glow that opens up as the speed builds
       const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * (0.25 + k * 0.45));
-      glow.addColorStop(0, `rgba(32,14,1,${0.06 * k * fade})`);
-      glow.addColorStop(0.55, `rgba(32,14,1,${0.03 * k * fade})`);
-      glow.addColorStop(1, "rgba(245,241,225,0)");
+      glow.addColorStop(0, `rgba(${ink},${0.06 * k * fade})`);
+      glow.addColorStop(0.55, `rgba(${ink},${0.03 * k * fade})`);
+      glow.addColorStop(1, `rgba(${bg},0)`);
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
 
@@ -101,8 +106,8 @@ export function Loader() {
           y2 = cy + (s.y / s.z) * scale * 40;
         const near = 1 - s.z / DEPTH;
         const a = (0.15 + near * 0.85) * fade;
-        ctx.strokeStyle = s.red ? `rgba(139,0,0,${a * 0.7})` : `rgba(32,14,1,${a * 0.6})`;
-        ctx.lineWidth = 0.6 + near * (s.red ? 2.2 : 1.6);
+        ctx.strokeStyle = `rgba(${ink},${a * 0.5})`;
+        ctx.lineWidth = 0.6 + near * 1.6;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
@@ -111,7 +116,7 @@ export function Loader() {
       if (t >= TOTAL) return done();
       raf = requestAnimationFrame(frame);
     };
-    ctx.fillStyle = "#f5f1e1";
+    ctx.fillStyle = `rgb(${bg})`;
     ctx.fillRect(0, 0, w, h);
     raf = requestAnimationFrame(frame);
 

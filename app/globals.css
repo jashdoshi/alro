@@ -1,55 +1,87 @@
 @import "tailwindcss";
 
-/* ───────────── alro design system: cream on oxblood brown ─────────────
-   Four colors: cream #ede7c7 (type), red #8b0000 (actions, citations),
-   oxblood #5b0202 (highlights, the closing band), brown #200e01 (ground).
-   Everything else is a mix of those. */
+/* ───────────── alro design system: black, white and one red ─────────────
+   The page is plain black and white in either theme. #8b0000 fills the loss
+   blocks and the citation chips; --signal-text is the readable red for loss
+   numbers. Site theme lives on <html data-theme>, set before first paint. */
 
-/* base: cream page, brown type. Red #8b0000 only means time and money lost. */
-:root {
-  --ink: #200e01;
-  --ground: #f5f1e1;
-  --grey-1: #5e4d36;
-  --grey-2: rgba(32, 14, 1, 0.12);
-  --grey-3: #ebe5c8;
+/* light */
+:root,
+[data-theme="light"] {
+  --ground: #ffffff;
+  --app: #f5f5f5;
+  --raised: #ebebeb;
+  --side: #fafafa;
+  --grey-3: #f2f2f2;
+  --ink: #0a0a0a;
+  --grey-1: #6f6f6f;
+  --fg3: #707070; /* #9a9a9a fails AA for the small meta text */
+  --line: rgba(10, 10, 10, 0.08);
+  --line2: rgba(10, 10, 10, 0.16);
+  --grey-2: var(--line2);
+  --edge: var(--line);
   --signal: #8b0000;
+  --signal-text: #8b0000;
   --oxblood: #5b0202;
-  --edge: rgba(32, 14, 1, 0.12);
-  --app: #ede7c7;
-  --side: #e8e1c2;
-  --raised: #ddd5b2;
-  --line: rgba(32, 14, 1, 0.1);
-  --line2: rgba(32, 14, 1, 0.2);
-  --fg3: #6f5f47;
-  --hl: rgba(139, 0, 0, 0.15);
   color-scheme: light;
 }
-/* slightly deeper cream panels */
-.light {
-  --ground: #ede7c7;
-  --app: #f5f1e1;
-  --grey-3: #e2dbb9;
-  background: var(--ground);
-  color: var(--ink);
+
+/* dark */
+[data-theme="dark"] {
+  --ground: #0a0a0a;
+  --app: #111111;
+  --raised: #1a1a1a;
+  --side: #0d0d0d;
+  --grey-3: #161616;
+  --ink: #f5f5f5;
+  --grey-1: #a0a0a0;
+  --fg3: #8a8a8a; /* #707070 fails AA on #0a0a0a and #141414 */
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.16);
+  --signal-text: #d2453a;
+  color-scheme: dark;
 }
-/* the product window stays dark, like a real app on the page */
-.cx,
-.dark {
-  --ink: #ede7c7;
-  --ground: #200e01;
-  --grey-1: #aba287;
-  --grey-2: rgba(237, 231, 199, 0.12);
-  --grey-3: #2b1607;
-  --edge: rgba(237, 231, 199, 0.1);
-  --app: #271204;
-  --side: #231002;
-  --raised: #351a0a;
-  --line: rgba(237, 231, 199, 0.09);
-  --line2: rgba(237, 231, 199, 0.16);
-  --fg3: #94876d;
-  --hl: rgba(139, 0, 0, 0.42);
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0a0a0a;
+    --app: #111111;
+    --raised: #1a1a1a;
+    --side: #0d0d0d;
+    --grey-3: #161616;
+    --ink: #f5f5f5;
+    --grey-1: #a0a0a0;
+    --fg3: #8a8a8a;
+    --line: rgba(255, 255, 255, 0.08);
+    --line2: rgba(255, 255, 255, 0.16);
+    --signal-text: #d2453a;
+    color-scheme: dark;
+  }
+}
+
+/* the contrast bands (privacy, closing): black on a white page, a step up from black on a dark one */
+.band,
+.cx {
+  --ground: #0a0a0a;
+  --app: #111111;
+  --raised: #1a1a1a;
+  --side: #0d0d0d;
+  --grey-3: #161616;
+  --ink: #f5f5f5;
+  --grey-1: #a0a0a0;
+  --fg3: #8a8a8a;
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.16);
+  --signal-text: #d2453a;
   color: var(--ink);
   color-scheme: dark;
+}
+.band {
+  background: var(--ground);
+}
+[data-theme="dark"] .band {
+  --ground: #141414;
+  --app: #1a1a1a;
+  border-block: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 @theme inline {
@@ -86,6 +118,11 @@
     --fs-h2: clamp(34px, 3.4vw, 48px);
     --fs-h3: 20px;
     --fs-body: 17px;
+  }
+}
+@media (min-width: 1200px) {
+  :root {
+    --gutter: 48px;
   }
 }
 
@@ -151,8 +188,8 @@
     height: auto;
   }
   ::selection {
-    background: var(--oxblood);
-    color: #ede7c7;
+    background: var(--ink);
+    color: var(--ground);
   }
   :focus-visible {
     outline: 2px solid var(--ink);
@@ -165,7 +202,7 @@
 /* ───────────── layout ───────────── */
 .wrap {
   width: 100%;
-  max-width: 1328px;
+  max-width: 1520px;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -305,12 +342,12 @@
   font-size: 15px;
   white-space: nowrap;
   border: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(32, 14, 1, 0.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
   transition: background 0.2s var(--ease), box-shadow 0.3s var(--ease), transform 0.15s var(--ease), translate 0.25s var(--ease);
 }
 .btn:hover {
-  background: color-mix(in srgb, var(--ink) 90%, var(--ground));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px -14px rgba(32, 14, 1, 0.45);
+  background: color-mix(in srgb, var(--ink) 86%, var(--ground));
+  box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.45);
 }
 .btn:active {
   transform: scale(0.98);
@@ -321,11 +358,7 @@
   box-shadow: inset 0 0 0 1px var(--line2);
 }
 .btn-sec:hover {
-  background: rgba(32, 14, 1, 0.06);
-  box-shadow: inset 0 0 0 1px var(--line2);
-}
-.light .btn-sec:hover {
-  background: rgba(32, 14, 1, 0.06);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   box-shadow: inset 0 0 0 1px var(--line2);
 }
 .progress {
@@ -337,7 +370,7 @@
 }
 .progress > div {
   height: 100%;
-  background: rgba(32, 14, 1, 0.35);
+  background: var(--ink);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -357,7 +390,7 @@
   font-weight: 500;
   font-size: 15px;
   white-space: nowrap;
-  box-shadow: 0 0 0 1px rgba(32, 14, 1, 0.12), 0 18px 40px -12px rgba(32, 14, 1, 0.45);
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -12px rgba(0, 0, 0, 0.45);
   transform: translate(-50%, 140%);
   opacity: 0;
   pointer-events: none;
@@ -471,9 +504,7 @@
   transition: transform 0.4s var(--ease), border-color 0.3s, background-color 0.3s;
 }
 .site-header.has-rule {
-  background: color-mix(in srgb, var(--ground) 84%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
+  background: var(--ground);
   border-bottom-color: var(--line);
 }
 .site-header.is-hidden {
@@ -488,7 +519,7 @@
 }
 .navlink:hover,
 .navlink[aria-current="page"] {
-  background: rgba(32, 14, 1, 0.06);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
 }
 
@@ -590,8 +621,8 @@
   z-index: 300;
   display: none;
   place-items: center;
-  background: #f5f1e1;
-  color: #200e01;
+  background: var(--ground);
+  color: var(--ink);
   transition: opacity 0.6s var(--ease);
 }
 html.motion:not(.pl-skip) .pl {
@@ -618,9 +649,9 @@ html.motion:not(.pl-skip) .pl {
   transition: transform 0.8s var(--ease), opacity 0.5s var(--ease), filter 0.6s var(--ease);
 }
 .pl svg path {
-  fill: #200e01;
+  fill: var(--ink);
   fill-opacity: 0;
-  stroke: #200e01;
+  stroke: var(--ink);
   stroke-width: 2.5;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -736,6 +767,9 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   min-height: calc(100svh - var(--nav-h));
   padding-block: clamp(24px, 5vh, 64px) 20px;
 }
+[data-theme="dark"] .cx {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
 .cx-hero > .wrap {
   display: flex;
   flex-direction: column;
@@ -791,7 +825,7 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   border: 1px solid var(--edge);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(32, 14, 1, 0.12), 0 40px 90px -40px rgba(32, 14, 1, 0.55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 40px 90px -40px rgba(0, 0, 0, 0.4);
   transition: grid-template-columns 0.6s var(--ease), opacity 0.9s var(--ease), transform 0.9s var(--ease), filter 0.9s var(--ease);
 }
 .cx[data-pane="closed"] {
@@ -881,7 +915,7 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
 .cx-src.on i {
   background: var(--ink);
   opacity: 1;
-  box-shadow: 0 0 0 3px rgba(237, 231, 199, 0.12);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
 }
 .cx-main {
   display: flex;
@@ -1019,17 +1053,21 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   filter: blur(4px);
 }
 .ct {
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  margin-left: 3px;
-  border-radius: 5px;
-  background: var(--oxblood);
-  color: var(--ink);
-  font: 500 11px/1 var(--font-mono);
-  vertical-align: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  margin: 0 1px 0 4px;
+  border-radius: 6px;
+  background: var(--signal);
+  color: #f5f5f5;
+  font: 600 11.5px/20px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.12em;
+  transform-origin: center;
   cursor: pointer;
   transition: background-color 0.12s var(--ease), color 0.12s var(--ease), transform 0.3s var(--ease), opacity 0.3s var(--ease);
 }
@@ -1115,9 +1153,8 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   margin-right: 6px;
 }
 .cx-ln.hit {
-  background: var(--oxblood);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--ink);
-  box-shadow: inset 2px 0 0 var(--ink);
 }
 .cx-open {
   justify-self: start;
@@ -1136,7 +1173,7 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   font-size: 13px;
   font-weight: 600;
 }
-/* problems get a red dot; the text stays cream */
+/* problems get a dot; red is kept for the citation chips */
 .cx-cols h4.r::before,
 .cx-task.hot .due::before,
 .cx-lg .r.no::before {
@@ -1146,7 +1183,7 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   height: 6px;
   margin-right: 6px;
   border-radius: 50%;
-  background: #b3120a;
+  background: var(--ink);
   vertical-align: 1px;
 }
 .cx-task.hot .due,
@@ -1325,7 +1362,7 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
 .h-week i {
   height: 40px;
   border-radius: 5px;
-  background: rgba(32, 14, 1, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .h-week i.f {
   background: var(--signal);
@@ -1358,7 +1395,7 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   padding: 0 8px;
   border-radius: 999px;
   background: var(--signal);
-  color: #ede7c7;
+  color: #f5f5f5;
   font: 500 13px var(--font-mono);
 }
 .h-tot {
@@ -1410,7 +1447,7 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   border-radius: 50%;
   background: var(--ink);
   border: 4px solid var(--ground);
-  box-shadow: 0 0 0 1px var(--ink), 0 1px 4px rgba(32, 14, 1, 0.25);
+  box-shadow: 0 0 0 1px var(--ink), 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 .h-sl input[type="range"]::-moz-range-thumb {
   width: 12px;
@@ -1424,14 +1461,14 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   gap: 4px;
   padding: 28px;
   border-radius: 14px;
-  background: var(--ground);
+  background: var(--app);
 }
 .h-big {
   font-size: clamp(48px, 6vw, 84px);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.045em;
-  color: var(--signal);
+  color: var(--signal-text);
   font-variant-numeric: tabular-nums;
 }
 .h-res .row {
@@ -1604,7 +1641,7 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
   }
 }
 
-/* a full-bleed cream band */
+/* a full-bleed contrast band */
 .h-band {
   margin-top: 128px;
   padding-block: 112px;
@@ -1615,45 +1652,90 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
     padding-block: 80px;
   }
 }
-.light .h-trust li {
-  background: var(--app);
-}
 .h-eyebrow {
   margin-bottom: 18px;
   font-size: 15px;
   color: var(--grey-1);
 }
+/* the tools strip: one quiet line of monochrome marks */
 .h-tools {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px 28px;
+  padding-top: 24px;
 }
 .h-tools p {
+  flex: none;
   font-size: 14px;
   color: var(--grey-1);
 }
 .h-tools ul {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  align-items: center;
+  gap: 28px;
 }
 .h-tools li {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid var(--line2);
-  border-radius: 999px;
-  background: var(--app);
-  font-size: 13px;
-  font-weight: 500;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  opacity: 0.55;
+  transition: opacity 0.15s var(--ease);
 }
-.h-tools li.more {
-  border-style: dashed;
-  background: none;
-  color: var(--grey-1);
+.h-tools li svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.h-tools .more {
+  flex: none;
+  font-size: 13px;
+  color: var(--fg3);
+}
+/* the name after a short hover, never a brand colour */
+.h-tools li::after {
+  content: attr(data-name);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s var(--ease), translate 0.12s var(--ease);
+}
+@media (hover: hover) {
+  .h-tools li:hover {
+    opacity: 1;
+  }
+  .h-tools li:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 0.15s;
+  }
+}
+@media (max-width: 900px) {
+  .h-tools {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+  .h-tools ul {
+    display: grid;
+    grid-template-columns: repeat(6, auto);
+    justify-content: center;
+    gap: 18px 28px;
+  }
+  .h-tools li svg {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 /* faq */
@@ -1685,24 +1767,27 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
 /* closing band */
 .h-close {
   display: grid;
-  justify-items: center;
-  gap: 20px;
-  padding: 104px 24px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 40px 64px;
+  align-items: end;
+  padding: 88px clamp(24px, 5vw, 72px);
   border-radius: 20px;
   border: 1px solid var(--line);
-  text-align: center;
+}
+.h-close-side {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
 }
 .h-close h2 {
-  max-width: 16ch;
+  max-width: 14ch;
   font-size: clamp(34px, 4.6vw, 64px);
   line-height: 1.02;
   letter-spacing: -0.04em;
 }
 .h-close ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 24px;
+  display: grid;
+  gap: 10px;
   font-size: 15px;
   color: var(--grey-1);
 }
@@ -1720,9 +1805,51 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
 .h-close ul {
   color: var(--grey-1);
 }
+@media (max-width: 860px) {
+  .h-close {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 640px) {
   .h-close {
-    padding: 72px 20px;
+    padding: 64px 20px;
+  }
+}
+
+/* section headings run across: the claim on the left, the explanation on the right */
+@media (min-width: 900px) {
+  .h-sec > .wrap > .h-hd,
+  .h-band > .wrap > .h-hd {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 24px 64px;
+    align-items: end;
+    max-width: none;
+  }
+  .h-sec > .wrap > .h-hd .t-h2,
+  .h-band > .wrap > .h-hd .t-h2 {
+    max-width: 18ch;
+  }
+}
+
+/* faq: the title holds its place on the left while the answers scroll by */
+.h-faq-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 24px 64px;
+  align-items: start;
+}
+.h-faq-wrap > div:first-child {
+  position: sticky;
+  top: calc(var(--nav-h) + 32px);
+  display: grid;
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .h-faq-wrap {
+    grid-template-columns: 1fr;
+  }
+  .h-faq-wrap > div:first-child {
+    position: static;
   }
 }
 
@@ -1734,4 +1861,59 @@ html.motion:not(.pl-ended):not(.pl-skip) .hero-in {
     animation: none !important;
   }
 }
+}
+
+/* theme toggle */
+.theme-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  background: transparent;
+  color: var(--ink);
+  transition: background-color 0.15s var(--ease);
+}
+.theme-toggle:hover {
+  background: var(--app);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.theme-toggle .sun,
+[data-theme="dark"] .theme-toggle .moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+[data-theme="dark"] .theme-toggle .sun {
+  opacity: 1;
+  transform: none;
+}
+/* colours cross-fade only while a toggle is in flight, never on load */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, fill 0.2s ease, stroke 0.2s ease, box-shadow 0.2s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle svg {
+    transition: none;
+  }
 }

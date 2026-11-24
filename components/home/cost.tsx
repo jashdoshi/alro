@@ -19,7 +19,7 @@ function Paths() {
         return (
           <figure key={n} aria-hidden="true">
             <svg viewBox="0 0 100 100">
-              <path d={d} stroke={n === 25 ? "#8b0000" : "#200e01"} strokeOpacity={n === 25 ? 0.55 : 0.35} strokeWidth={n === 25 ? ".3" : ".6"} fill="none" />
+              <path d={d} style={{ stroke: n === 25 ? "var(--signal-text)" : "currentColor" }} strokeOpacity={n === 25 ? 0.6 : 0.35} strokeWidth={n === 25 ? ".3" : ".6"} fill="none" />
             </svg>
             <b>{(n * (n - 1)) / 2}</b>
             <span className="meta">{n} people</span>
@@ -75,7 +75,7 @@ export function Cost() {
           </div>
         </div>
         <div>
-          <div className="h-res light" aria-live="polite">
+          <div className="h-res" aria-live="polite">
             <span className="meta">Burned every year</span>
             <span className="h-big">
               {usd(weekly * rate * 50)}

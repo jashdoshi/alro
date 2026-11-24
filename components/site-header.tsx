@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { cta, nav, site } from "@/content/site";
 import { Clock } from "./ui/clock";
 import { Logo } from "./ui/logo";
+import { ThemeToggle } from "./ui/theme-toggle";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -53,7 +54,8 @@ export function SiteHeader() {
               ))}
             </nav>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link href="/audit" className="btn btn-sm hidden md:inline-flex">
               {cta.nav}
             </Link>

@@ -66,7 +66,7 @@ const trustIcons: ReactNode[] = [
 export function Trust() {
   const rows = confirmed(site.trust);
   return (
-    <section className="h-band light" id="trust" aria-labelledby="h-trust">
+    <section className="h-band band" id="trust" aria-labelledby="h-trust">
       <div className="wrap">
         <div className="h-hd">
           <h2 id="h-trust" className="t-h2">

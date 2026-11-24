@@ -65,10 +65,12 @@ export default function Home() {
 
       <section className="h-sec" id="faq" aria-labelledby="h-faq">
         <div className="wrap">
-          <div className="max-w-[820px]">
-            <h2 id="h-faq" className="t-h2 mb-6">
-              Before you book
-            </h2>
+          <div className="h-faq-wrap">
+            <div>
+              <h2 id="h-faq" className="t-h2">
+                Before you book
+              </h2>
+            </div>
             <Faq items={faq} />
           </div>
         </div>

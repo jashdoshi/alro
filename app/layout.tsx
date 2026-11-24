@@ -29,12 +29,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f1e1",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+  colorScheme: "light dark",
 };
 
-/* Before first paint: motion layer and opening-animation skip. */
-const prePaint = `try{var d=document.documentElement;var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r)d.classList.add('motion');var s=false;try{s=!!sessionStorage.getItem('alro-pl')}catch(e){}if(s||r)d.classList.add('pl-skip')}catch(e){}`;
+/* Before first paint: site theme (saved choice, else the system's), motion layer and opening-animation skip. */
+const prePaint = `try{var d=document.documentElement;var t=null;try{t=localStorage.getItem('alro-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r)d.classList.add('motion');var s=false;try{s=!!sessionStorage.getItem('alro-pl')}catch(e){}if(s||r)d.classList.add('pl-skip')}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

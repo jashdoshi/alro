@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { sendAudit, type AuditState } from "@/app/audit/actions";
+import { sendAudit, type AuditState } from "@/app/(brain)/audit/actions";
 import { site } from "@/content/site";
 
 const sizes = ["1–9", "10–25", "26–50", "51–80", "80+"];

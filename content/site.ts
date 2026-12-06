@@ -39,6 +39,8 @@ export const site = {
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL ?? "https://cal.com/alro-studio",
   /** Where the /audit form posts. Empty falls back to a prefilled email. */
   auditFormEndpoint: process.env.AUDIT_FORM_ENDPOINT ?? "",
+  /** Where the /v5 teardown and project forms post (JSON). Empty falls back to email and Cal.com notes. */
+  leadFormEndpoint: process.env.LEAD_FORM_ENDPOINT ?? "",
 
   pricing: { published: false, pilot: "", ongoing: "" },
 

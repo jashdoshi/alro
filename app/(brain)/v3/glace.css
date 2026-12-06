@@ -1,0 +1,447 @@
+/* GLACÉ: a fake product launch that runs on its own, without the site chrome. */
+
+body:has(.glace) .site-header,
+body:has(.glace) > footer,
+body:has(.glace) .pl,
+body:has(.glace) .progress,
+body:has(.glace) .call-pill {
+  display: none !important;
+}
+body:has(.glace) {
+  background: #05090d;
+}
+
+.glace {
+  --g-ink: #eef7fc;
+  --g-dim: rgba(238, 247, 252, 0.62);
+  --g-ice: #8fd6ff;
+  --g-line: rgba(238, 247, 252, 0.18);
+  position: relative;
+  height: 1300vh;
+  color: var(--g-ink);
+  background: #05090d;
+  font-family: var(--font-general), system-ui, sans-serif;
+}
+
+.g-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.g-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.is-ready .g-canvas {
+  opacity: 1;
+}
+.g-fallback {
+  position: absolute;
+  inset: auto 24px 50% 24px;
+  text-align: center;
+  color: var(--g-dim);
+}
+
+/* top bar */
+.g-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px clamp(16px, 3.2vw, 48px);
+}
+.g-word {
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-size: 15px;
+}
+.g-bar nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+.g-bar button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--g-ink);
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.g-bar button:hover,
+.g-bar button:focus-visible {
+  opacity: 1;
+}
+.g-bar .g-buy {
+  opacity: 1;
+  padding: 8px 14px;
+  border: 1px solid var(--g-line);
+  border-radius: 999px;
+}
+.g-bar .g-buy:hover {
+  background: var(--g-ink);
+  color: #05090d;
+}
+.g-toast {
+  position: absolute;
+  top: 72px;
+  right: clamp(16px, 3.2vw, 48px);
+  margin: 0;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  color: var(--g-ice);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+.g-toast.on {
+  opacity: 1;
+  transform: none;
+}
+
+/* beats */
+.g-beat {
+  position: absolute;
+  z-index: 3;
+  visibility: hidden;
+  opacity: 0;
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+.g-beat h1,
+.g-beat h2,
+.g-beat p {
+  margin: 0;
+}
+.g-kicker {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--g-ice);
+  margin-bottom: 14px !important;
+}
+.g-mega {
+  font-size: clamp(72px, 15vw, 230px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 0.9;
+}
+.g-big {
+  font-size: clamp(34px, 4.6vw, 72px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.g-title {
+  font-size: clamp(28px, 3.4vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.g-sub {
+  margin-top: 16px !important;
+  font-size: clamp(18px, 1.7vw, 24px);
+  color: var(--g-dim);
+}
+.g-small {
+  margin-top: 16px !important;
+  font-size: 16px;
+  color: var(--g-dim);
+  max-width: 30ch;
+}
+.g-para {
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.35;
+  font-weight: 500;
+  max-width: 22ch;
+}
+.g-para sup {
+  color: var(--g-ice);
+}
+.g-foot {
+  display: block;
+  margin-top: 18px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--g-dim);
+}
+.g-late {
+  opacity: 0;
+}
+
+/* positions */
+.g-hero {
+  inset: 14vh 0 auto 0;
+  text-align: center;
+}
+.g-center-top {
+  inset: 13vh 16px auto 16px;
+  text-align: center;
+}
+.g-center-top .g-big,
+.g-center .g-big {
+  max-width: 16ch;
+  margin-inline: auto;
+}
+.g-center {
+  inset: 50% 16px auto 16px;
+  translate: 0 -50%;
+  text-align: center;
+}
+.g-left {
+  left: clamp(16px, 6vw, 110px);
+  top: 50%;
+  translate: 0 -50%;
+  max-width: 34vw;
+}
+.g-right {
+  right: clamp(16px, 6vw, 110px);
+  top: 50%;
+  translate: 0 -50%;
+  max-width: 34vw;
+  text-align: right;
+}
+.g-right .g-small {
+  margin-left: auto;
+}
+.g-split {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(16px, 7vw, 130px);
+}
+
+/* specs: four readouts around the cube */
+.g-specs {
+  inset: 0;
+}
+.g-specs .g-title {
+  position: absolute;
+  inset: 13vh 16px auto 16px;
+}
+.g-spec-list {
+  margin: 0;
+}
+.g-spec {
+  position: absolute;
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--g-line);
+  min-width: 150px;
+}
+.g-spec dt {
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: 600;
+}
+.g-spec dd {
+  margin: 0;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--g-ice);
+}
+.g-spec.s1 {
+  left: 14vw;
+  top: 38vh;
+}
+.g-spec.s2 {
+  right: 14vw;
+  top: 38vh;
+  text-align: right;
+}
+.g-spec.s3 {
+  left: 18vw;
+  bottom: 18vh;
+}
+.g-spec.s4 {
+  right: 18vw;
+  bottom: 18vh;
+  text-align: right;
+}
+
+/* hud */
+.g-hud {
+  position: absolute;
+  z-index: 4;
+  inset: auto clamp(16px, 3.2vw, 48px) 24px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--g-dim);
+  font-variant-numeric: tabular-nums;
+}
+.g-hud span span {
+  color: var(--g-ink);
+}
+.g-scroll {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 64px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--g-dim);
+  visibility: visible;
+}
+
+/* reveal: the page stops being Glacé and becomes alro */
+.g-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  align-items: center;
+  padding: 0 clamp(16px, 7vw, 130px);
+  background: linear-gradient(to top, rgba(5, 9, 13, 0.96) 30%, rgba(5, 9, 13, 0.55));
+  visibility: hidden;
+  opacity: 0;
+}
+.g-reveal-in {
+  max-width: 980px;
+}
+.g-reveal-kicker {
+  margin: 0 0 22px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--g-ice);
+}
+.g-reveal-head {
+  margin: 0;
+  font-size: clamp(36px, 5.4vw, 84px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.g-reveal-sub {
+  margin: 26px 0 0;
+  max-width: 46ch;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.45;
+  color: var(--g-dim);
+}
+.g-reveal-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--g-ink);
+  color: #05090d;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: transform 0.2s, background 0.2s;
+}
+.g-btn:hover {
+  transform: translateY(-1px);
+}
+.g-btn-ghost {
+  background: transparent;
+  color: var(--g-ink);
+  border: 1px solid var(--g-line);
+}
+.g-sign {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 48px 0 0;
+  font-size: 14px;
+  color: var(--g-dim);
+}
+.g-logo {
+  height: 15px;
+  width: auto;
+  color: var(--g-ink);
+}
+
+@media (max-width: 760px) {
+  .g-bar nav button:not(.g-buy) {
+    display: none;
+  }
+  .g-left,
+  .g-right {
+    inset: auto 16px 14vh 16px;
+    translate: none;
+    max-width: none;
+    text-align: left;
+  }
+  .g-right .g-small {
+    margin-left: 0;
+  }
+  .g-split {
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12vh 16px 14vh;
+  }
+  .g-big {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+  .g-spec {
+    min-width: 0;
+  }
+  /* all four readouts in a block under the cube */
+  .g-spec.s1 {
+    left: 16px;
+    top: auto;
+    bottom: calc(11vh + 78px);
+  }
+  .g-spec.s2 {
+    right: 16px;
+    top: auto;
+    bottom: calc(11vh + 78px);
+  }
+  .g-spec.s3 {
+    left: 16px;
+    bottom: 11vh;
+  }
+  .g-spec.s4 {
+    right: 16px;
+    bottom: 11vh;
+  }
+  .g-hud {
+    font-size: 10px;
+  }
+  .g-reveal {
+    align-items: end;
+    padding-bottom: 10vh;
+  }
+}

@@ -10,7 +10,7 @@ import { confirmed, site } from "@/content/site";
 export const metadata: Metadata = {
   title: { absolute: "Alro Brain: Private AI Knowledge Base for Teams, Installed on Your Servers" },
   description: "Teams of 10–50 lose about a fifth of their week hunting for information. Alro Brain gives it back: instant answers, a source for every one, installed on your servers.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/brain" },
 };
 
 /** FAQ answers that depend on config are filled in here, never hard-coded. */

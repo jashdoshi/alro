@@ -6,10 +6,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ScrollChrome } from "@/components/ui/scroll-chrome";
 import { Loader } from "@/components/ui/loader";
-import "./globals.css";
+import "../globals.css";
 
 const generalSans = localFont({
-  src: "./fonts/GeneralSans-Variable.woff2",
+  src: "../fonts/GeneralSans-Variable.woff2",
   variable: "--font-general",
   preload: true,
   weight: "200 700",
@@ -26,6 +26,8 @@ export const metadata: Metadata = {
   description,
   openGraph: { siteName: "alro", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
+  // Alro Brain is parked while alro.one sells websites; these pages stay reachable but out of search
+  robots: { index: false },
 };
 
 export const viewport: Viewport = {

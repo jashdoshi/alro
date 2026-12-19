@@ -1,0 +1,32 @@
+[
+ {
+  "shape": "scroll story in one dark room",
+  "theme": "custom",
+  "axes": "dark/display-condensed/neutral",
+  "hero": "split headline at the edges over a WebGL leaf mosaic",
+  "nav": "no bar, blended",
+  "footer": "email at display size",
+  "imagery": "product: three shipped sites, founders portraits",
+  "photos": [],
+  "entry": "webgl mark to cloud to ring",
+  "fingerprint": "alro-v7-dark-room",
+  "sections": [
+   "hero",
+   "room (cloud, ring)",
+   "cases",
+   "touch (cloth)",
+   "studio",
+   "brief",
+   "footer"
+  ],
+  "signature": "the leaf mark comes apart into the sites it made",
+  "waived": [
+   "47c",
+   "59",
+   "79"
+  ],
+  "prompt": "premotio + lusion + slsh mix for alro, dark room, cream light",
+  "date": "2026-12-18",
+  "mode": "build"
+ }
+]

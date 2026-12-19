@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# hallmark render shots
+/.hallmark/shots
+
+# taste engine research
+/research

@@ -1073,3 +1073,21 @@ body:has(.hz) { background: #050506; }
 }
 /* the intro's bar in the same plain sans as everything else: no capitals, no mono */
 .enav-links { font-family: var(--f-sans), sans-serif; font-size: 0.875rem; font-weight: 500; text-transform: none; letter-spacing: 0; }
+
+/* ───────── clear the cloud (prototype) ───────── */
+.lab { background: #fff; }
+.lab-cloud { position: relative; height: 230svh; }
+.lab-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.ctc { position: absolute; inset: 0; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.ctc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ctc-words { position: absolute; left: max(20px, 4.4vw); top: max(5rem, 14vh); max-width: 30rem; color: #0a0a0a; pointer-events: none; transition: opacity 0.9s, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); }
+.ctc-h { font-family: var(--f-serif), sans-serif; font-weight: 400; font-size: clamp(2.6rem, 6.4vw, 6.4rem); line-height: 0.98; letter-spacing: -0.035em; }
+.ctc-p { margin-top: 1.2rem; font-size: 1.1rem; font-weight: 400; line-height: 1.5; color: rgb(10 10 10 / 0.7); max-width: 24rem; }
+.ctc-btn { margin-top: 1.6rem; pointer-events: auto; height: 2.8rem; padding: 0 1.2rem; border-radius: 99px; border: 0; background: rgb(10 10 10 / 0.08); color: #0a0a0a; font: 500 0.95rem var(--f), sans-serif; cursor: pointer; }
+.ctc-btn:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 3px; }
+.ctc.is-open .ctc-words { opacity: 0; transform: translate3d(0, -1rem, 0); }
+.ctc-cap { position: absolute; left: max(20px, 4.4vw); bottom: max(2rem, 6vh); color: #fff; opacity: 0; transform: translate3d(0, 1rem, 0); transition: opacity 0.9s 0.9s, transform 1.1s 0.9s cubic-bezier(0.16, 1, 0.3, 1); text-shadow: 0 1px 20px rgb(0 0 0 / 0.35); pointer-events: none; }
+.ctc.is-open .ctc-cap { opacity: 1; transform: none; }
+.ctc-cap h3 { font-family: var(--f-serif), sans-serif; font-weight: 400; font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -0.03em; }
+.ctc-cap p { margin-top: 0.4rem; font-size: 1rem; max-width: 26rem; }
+.lab-after { min-height: 60svh; display: grid; place-content: center; padding: 0 max(20px, 4.4vw); color: rgb(10 10 10 / 0.6); font-size: 1rem; text-align: center; }

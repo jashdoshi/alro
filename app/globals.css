@@ -428,7 +428,14 @@ html:not(.ready) .sc { opacity: 0 !important; }
 .sc-1 .sc-p, .sc-3 .sc-p { position: absolute; left: 4rem; bottom: 6rem; text-align: left; }
 .sc-2, .sc-4 { align-content: end; justify-items: start; padding-bottom: 6rem; gap: 1.4rem; }
 .sc-2 .sc-p, .sc-4 .sc-p { position: absolute; right: 4rem; top: 20svh; }
-.intro .pin::before { background: linear-gradient(180deg, rgb(0 0 0 / 0.45), transparent 25%, transparent 55%, rgb(0 0 0 / 0.6)); opacity: calc(1 - var(--l)); }
+.intro .pin::before { content: none; }
+/* a white day, from the mountains up through the cloud: ink words, a light bar */
+.intro .pin { --day: #0d1b3d; }
+.intro .pin :is(.sc-h, .sc-p, .sc-badge, .sc-mono) { color: var(--day); text-shadow: 0 0 2rem rgb(255 255 255 / 0.6); }
+.intro .pin .sc-badge { border-bottom-color: rgb(13 27 61 / 0.5); }
+.intro .pin .sc-p { color: rgb(13 27 61 / 0.82); }
+.intro .pin .enav { color: var(--day); }
+.intro .pin .enav-talk { background: rgb(255 255 255 / 0.35); box-shadow: inset 0 0 0 1px rgb(13 27 61 / 0.35); }
 .intro .pin::after { content: none; }
 .enav { opacity: calc(1 - var(--gone)); }
 .sc-h, .sc-p, .sc-mono { opacity: calc(1 - var(--gone)); }
@@ -552,3 +559,428 @@ html:not(.ready) .sc { opacity: 0 !important; }
   .sc-1, .sc-3 { justify-items: start; text-align: left; }
   .sc-0 .sc-scroll { display: none; }
 }
+
+/* ───────── the night: what we do on the horizon, the work, how we think, talk ───────── */
+body:has(.hz) { background: #0a0a0a; }
+.n-wrap { --gx: max(20px, env(safe-area-inset-left, 0px), 4.4vw); padding-left: var(--gx); padding-right: max(20px, env(safe-area-inset-right, 0px), 4.4vw); }
+.n-link { display: inline-flex; gap: 0.4em; font-size: 0.95rem; font-weight: 500; color: #f2f2f4; text-decoration: none; padding-bottom: 4px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.45s cubic-bezier(0.6, 0, 0.2, 1); }
+.n-link:hover { background-size: 0 1px; background-position: 100% 100%; }
+.n-link-dim { color: #8a8a90; }
+
+/* the bar */
+.nnav { position: fixed; z-index: 45; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 1.4rem) max(20px, 4.4vw) 1.4rem; color: #f2f2f4; opacity: 0; transform: translate3d(0, -12px, 0); pointer-events: none; transition: opacity 0.6s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.nnav.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.nnav::before { content: ""; position: absolute; inset: 0 0 -2.5rem; background: linear-gradient(#0a0a0a 30%, rgb(10 10 10 / 0)); z-index: -1; pointer-events: none; }
+.nnav-mark svg { height: 1.35rem; width: auto; display: block; }
+.nnav-links { display: flex; gap: 2.2rem; font-size: 0.875rem; }
+.nnav-links a { position: relative; text-decoration: none; }
+.nnav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.4s cubic-bezier(0.6, 0, 0.2, 1); }
+.nnav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+.nnav-end { justify-self: end; display: flex; align-items: center; gap: 1.4rem; }
+.nnav-talk { font-size: 0.875rem; font-weight: 500; padding: 0.6rem 1.1rem; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(242 242 244 / 0.45); text-decoration: none; transition: background 0.3s, color 0.3s; }
+.nnav-talk:hover { background: #f2f2f4; color: #0a0a0a; }
+
+/* what we do: it rises under the room's last screens, clear, so the mark can lie down into its horizon */
+.hz { position: relative; height: 725svh; margin-top: -185svh; color: #f2f2f4; background: linear-gradient(transparent 185svh, #0a0a0a 185svh); }
+.hz-pin { background: rgb(10 10 10 / var(--land, 0)); }
+.hz-line { position: absolute; left: 0; right: 0; top: 64%; height: 1px; background: rgb(242 242 244 / 0.3); transform: scaleX(var(--line, 0)); }
+.hz-in { position: absolute; inset: 0; }
+.hz-h { opacity: var(--head, 0); }
+.hz-top { position: absolute; left: max(20px, 4.4vw); right: max(20px, 4.4vw); top: calc(env(safe-area-inset-top, 0px) + 7.5rem); display: flex; justify-content: space-between; gap: 2.5rem; flex-wrap: wrap; }
+.hz-h { font-family: var(--f-serif), sans-serif; font-weight: 300; font-size: clamp(1.75rem, 2.6vw, 2.6rem); line-height: 1.12; letter-spacing: -0.01em; }
+.hz-p { max-width: 25rem; font-size: 0.95rem; font-weight: 400; line-height: 1.6; color: rgb(242 242 244 / 0.66); }
+.hz-track { position: absolute; left: 0; right: 0; top: 0; height: 64%; margin: 0; padding: 0; list-style: none; }
+.hz-svc { position: absolute; left: 0; bottom: 0; white-space: nowrap; font-family: var(--f-notch), sans-serif; font-weight: 500; font-size: var(--big, 100px); line-height: 0.8; letter-spacing: -0.03em; color: #f2f2f4; transform-origin: 0 100%; will-change: transform; }
+.hz-svc button { all: unset; cursor: pointer; }
+.hz-svc:hover { color: #f2f2f4 !important; }
+/* the word in the water: its own text, turned over below the line, darker and softer the deeper it goes,
+   pressed a little flat the way a reflection is seen from above it */
+.hz-svc::after { content: attr(data-t); position: absolute; left: 0; top: 100%; margin-top: 0.06em; color: inherit; opacity: var(--wet, 0); transform: scaleY(-0.82) translateY(-100%); transform-origin: 50% 0; filter: blur(0.6px); -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.35) 35%, transparent 78%); mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.35) 35%, transparent 78%); pointer-events: none; }
+.hz-fade { position: absolute; top: 30%; height: 50%; width: 9vw; pointer-events: none; }
+.hz-fade-l { left: 0; background: linear-gradient(90deg, #0a0a0a 25%, rgb(10 10 10 / 0)); }
+.hz-fade-r { right: 0; background: linear-gradient(270deg, #0a0a0a 25%, rgb(10 10 10 / 0)); }
+.hz-count { position: absolute; left: 50%; bottom: 9vh; translate: -50% 0; font-size: 0.8rem; color: #8a8a90; font-variant-numeric: tabular-nums; }
+.hz-end { position: absolute; left: max(20px, 4.4vw); right: max(20px, 4.4vw); bottom: 9vh; display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; flex-wrap: wrap; font-size: 1rem; font-weight: 400; }
+/* arriving: the words above and below come in after the line has drawn */
+.hz :is(.hz-p, .hz-end, .hz-count, .hz-track) { transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); }
+.hz:not(.is-landed) :is(.hz-p, .hz-end, .hz-count, .hz-track) { opacity: 0; transform: translate3d(0, 1rem, 0); }
+
+/* the work */
+.n-work { background: #0a0a0a; color: #f2f2f4; padding-block: 24vh 10vh; }
+.n-work-h { font-family: var(--f-serif), sans-serif; font-weight: 200; font-size: clamp(2.75rem, 7vw, 7.25rem); line-height: 0.98; letter-spacing: -0.035em; max-width: 9.5em; }
+.n-work-sub { display: grid; grid-template-columns: repeat(2, minmax(0, 22.5rem)); gap: 3rem; margin-top: 3rem; font-size: 1rem; font-weight: 400; line-height: 1.55; color: rgb(242 242 244 / 0.72); }
+.n-work-sub p + p { color: #8a8a90; }
+.n-projects { margin-top: 18vh; display: grid; gap: 22vh; }
+.n-proj { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; align-items: end; }
+.n-shot { grid-column: 1 / span 8; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 4px; background: #151517; display: block; }
+.n-shot img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.n-proj:hover .n-shot img { transform: scale(1.02); }
+.n-proj-t { grid-column: 9 / span 4; display: grid; gap: 0.9rem; padding-bottom: 0.4rem; }
+.n-proj.is-flip .n-shot { grid-column: 5 / span 8; grid-row: 1; }
+.n-proj.is-flip .n-proj-t { grid-column: 1 / span 4; grid-row: 1; }
+.n-proj-name { font-family: var(--f-notch), sans-serif; font-weight: 500; font-size: clamp(1.9rem, 3.4vw, 3.4rem); line-height: 1; letter-spacing: -0.025em; }
+.n-proj-kind { font-size: 0.875rem; font-weight: 400; color: #8a8a90; }
+.n-proj-sum { font-size: 0.95rem; font-weight: 400; line-height: 1.55; color: rgb(242 242 244 / 0.72); max-width: 21rem; }
+.n-proj-links { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.4rem; }
+
+/* how we think */
+.n-ap { background: #0a0a0a; color: #f2f2f4; padding-block: 20vh; }
+.n-ap-h { font-family: var(--f-serif), sans-serif; font-weight: 200; font-size: clamp(2.5rem, 5.4vw, 5.5rem); line-height: 1; letter-spacing: -0.03em; }
+.n-ap-lead { margin-top: 1.75rem; max-width: 32rem; font-size: 1.125rem; font-weight: 400; line-height: 1.55; color: rgb(242 242 244 / 0.8); }
+.n-steps { position: relative; margin: 14vh 0 0; padding: 2.75rem 0 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+.n-steps::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgb(242 242 244 / 0.28); transform-origin: left; transform: scaleX(var(--drawn, 1)); }
+.n-step { position: relative; display: grid; gap: 0.9rem; align-content: start; }
+.n-step::before { content: ""; position: absolute; left: 0; top: -3.05rem; width: 9px; height: 9px; border-radius: 50%; background: #f2f2f4; }
+.n-step-n { font-size: 0.8rem; color: #8a8a90; font-variant-numeric: tabular-nums; }
+.n-step h3 { font-family: var(--f-notch), sans-serif; font-weight: 500; font-size: clamp(1.6rem, 2.4vw, 2.4rem); line-height: 1; letter-spacing: -0.02em; }
+.n-step p { font-size: 0.95rem; font-weight: 400; line-height: 1.55; color: rgb(242 242 244 / 0.7); max-width: 19rem; }
+
+/* talk */
+.n-ct { background: #0a0a0a; color: #f2f2f4; padding-block: 22vh 16vh; }
+.n-ct-h, .n-ct-h2 { font-family: var(--f-serif), sans-serif; font-weight: 200; font-size: clamp(3rem, 9vw, 9.4rem); line-height: 0.95; letter-spacing: -0.04em; }
+.n-ct-h2 { color: #8a8a90; }
+.n-ct-row { margin-top: 4rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem 1.75rem; }
+.n-mail { font-family: var(--f-notch), sans-serif; font-weight: 500; font-size: clamp(1.5rem, 2.6vw, 2.5rem); letter-spacing: -0.02em; text-decoration: none; }
+.n-copy { font: 500 0.875rem var(--f), sans-serif; color: #f2f2f4; background: none; border: 0; padding: 0.6rem 1.1rem; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(242 242 244 / 0.45); cursor: pointer; transition: background 0.3s; }
+.n-copy:hover { background: rgb(242 242 244 / 0.1); }
+.n-ct-note { margin-top: 1.1rem; font-size: 0.875rem; font-weight: 400; color: #8a8a90; }
+
+/* footer */
+.n-foot { background: #0a0a0a; color: #f2f2f4; padding-block: 8vh calc(env(safe-area-inset-bottom, 0px) + 1.75rem); overflow: hidden; }
+.n-foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; font-size: 0.875rem; font-weight: 400; color: #8a8a90; }
+.n-foot-row nav { display: flex; gap: 1.75rem; }
+.n-foot-row a { text-decoration: none; transition: color 0.3s; }
+.n-foot-row a:hover { color: #f2f2f4; }
+.n-foot-mark { margin-top: 8vh; width: 100%; height: auto; display: block; color: #f2f2f4; }
+
+@media (max-width: 760px) {
+  .nnav { grid-template-columns: 1fr auto; }
+  .nnav-links { display: none; }
+  .n-work-sub { grid-template-columns: 1fr; gap: 1rem; }
+  .n-proj, .n-proj.is-flip { grid-template-columns: 1fr; row-gap: 1.4rem; }
+  .n-proj .n-shot, .n-proj .n-proj-t, .n-proj.is-flip .n-shot, .n-proj.is-flip .n-proj-t { grid-column: 1; grid-row: auto; }
+  .n-projects { gap: 12vh; }
+  .n-steps { grid-template-columns: 1fr 1fr; row-gap: 4.5rem; }
+  .hz-count { display: none; }
+}
+@media (max-width: 460px) { .n-steps { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .n-shot img { transition: none; } }
+
+/* ══ Particles ═════════════════════════════════════════════
+   lab/Particles.tsx. The dots are drawn on a canvas in the
+   element's own `color`, so the ink is set here and the theme
+   carries it. */
+/* Bencho's --fill-on and --ink: this project's --ink does the same job, and the
+   rule below already falls back to it, so neither is defined anew. */
+.ptc {
+  position: relative;
+  display: grid;
+  place-items: center;}
+
+.ptc-canvas {
+  display: block;
+  color: var(--fill-on, var(--ink));
+  cursor: pointer;
+  touch-action: none;}
+
+/* ══ Slide to confirm ══════════════════════════════════════
+   A handle crossing a track, and on commit the handle IS the
+   confirmation — it unfurls leftward and fills what it crossed.
+   See SlideConfirm.tsx for why the right edge stays put. */
+.sld {
+  /* Bencho's tokens, mapped to this project's own: its sans for --font-ui, its
+     hairline for --pane-edge. It has no separate card or slab surface, only the
+     ground, so those two are set here on the component's own root and go no
+     further. --ink and --fill-on come through as the project's --ink. */
+  --font-ui: var(--f-sans);
+  --pane-edge: var(--line);
+  --card: var(--bg);
+  --fill-slab: var(--bg);
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+  color: var(--fill-on, var(--ink));}
+
+.sld-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  /* ── the track is the SLAB, the handle is the INK ─────────
+     It was the other way round — a translucent wash for the
+     track on the reasoning that a groove is darker than what
+     it is cut into. True, and it has nothing to be cut into:
+     this track IS the whole block, so there is no surrounding
+     surface and a 7% wash had no opaque ground under it. On a
+     dark fill that left a near-invisible track with a dark
+     circle sitting on it. Measured: track
+     rgba(244,243,241,0.07) over a light stage.
+
+     Slab and ink is the pair the liquid toggle uses and it
+     inverts from one rule: white track with a near-black
+     handle in light, near-black track with a light handle in
+     dark. And on commit the handle fills the track, so the
+     confirmed state is a solid ink pill in both. */
+  background: var(--fill-slab, var(--card));
+  /* the drag is the component; the browser may not take the
+     gesture for panning */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;}
+
+[data-stroke="on"] .sld-track {
+  box-shadow: inset 0 0 0 1px var(--pane-edge);}
+
+/* ── the ground already covered ─────────────────────────────
+   THE SAME INK AS THE HANDLE, which turns this from a trail
+   into the handle's own body. It was an 8% tint, and a tint is
+   read as a progress bar: a track filling up behind a knob that
+   slides along it. Two objects.
+
+   The geometry was already right for one. This runs from the
+   left pad to `x + GRIP` — the handle's RIGHT edge, not its
+   left — with the handle's own corner radius, so the pair
+   describes a single capsule with a rounded cap at each end and
+   the handle's cap doing the work at the leading edge. Only the
+   colour said otherwise. Matched, there is no seam to find: the
+   dot stretches out of the corner it started in and the far end
+   is still the dot.
+
+   It cannot be the ink at 100% and also sit UNDER the words. */
+.sld-wash {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+  background: var(--fill-on, var(--ink));
+  /* ── above the label, so it WIPES it ─────────────────────
+     Beneath it, the label's remaining ink sat on a surface its
+     own colour and went muddy rather than away — the fade
+     reaches zero at 55% of the travel and the capsule's edge
+     arrives at the first letter around 30%, so there is a
+     stretch where the two overlap. Painted over, the words are
+     covered by the advancing cap instead: they leave under a
+     rounded edge that is the handle's own shape, which reads as
+     the thing eating them rather than as a wipe.
+     The handle is `auto` and later in the DOM, and `auto` loses
+     to any z-index at all, so it needs one of its own. */
+  z-index: 1;
+  pointer-events: none;}
+
+.sld-say {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* ── CENTRED IN THE PILL, not in the room beside it ──────
+     It was inset by the handle's width, on the reasoning that
+     the words should be centred in the space actually left to
+     them. That is the right rule for a label sharing a row with
+     a control, and the wrong one here: the track IS the object,
+     and a label pushed 24px right of its middle reads as
+     off-centre rather than as considerate — there is nothing
+     for it to be centred against except the pill.
+
+     It costs nothing at rest — the words start well clear of
+     the handle — and the overlap it was avoiding is now the
+     point, since the capsule wipes them as it comes. */
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--fill-on, #17181a) 52%, var(--fill-slab, #ffffff));
+  pointer-events: none;
+  white-space: nowrap;}
+
+.sld-grip {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: var(--fill-on, var(--ink));
+  color: var(--fill-slab, var(--card));
+  cursor: grab;
+  /* ── it takes the pointer now, and the track still wins ───
+     It was `none`, so the track owned the gesture outright.
+     The handle has to know when a cursor is ON it to swell,
+     and a press still reaches the track by BUBBLING — the
+     handle is inside it — so nothing about the drag changed.
+     Once the track captures the pointer every later event is
+     retargeted there anyway, which is why a drag that wanders
+     off the handle keeps reporting. */
+  pointer-events: auto;
+  /* the wall it lands against, so the squash compresses
+     toward the end of the track rather than about its middle */
+  transform-origin: 0% 50%;
+  /* it is placed by a motion value, so nothing here may
+     transition `transform` or the two fight every frame */
+  transition: none;
+  /* over the wash, which had to claim a layer to cover the
+     label — see .sld-wash */
+  z-index: 2;}
+
+.sld-track[data-held] .sld-grip { cursor: grabbing; }
+
+/* ── two contents, both ABSOLUTE ────────────────────────────
+   Stacked so neither has to make room for the other and the
+   handle's width is free to be whatever the morph says it is.
+
+   They were one grid cell, and that put the arrow 21.3px right
+   of the handle's centre. "Confirmed" is 59px wide and the
+   resting handle is 42, so the shared track was wider than the
+   box holding it — and an overflowing grid item resolves
+   `center` to `start`, which shoved both to one side. The same
+   rule caught the carousel inside the Pro sheet.
+
+   Absolute with `inset: 0` has no such rule: each fills the
+   handle and centres its own content, at every width the morph
+   passes through, and neither can size the handle. */
+.sld-arrow,
+.sld-done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;}
+
+@media (prefers-reduced-motion: reduce) {
+  .sld-done { transition-duration: 160ms; }
+}
+
+/* ───────── what we've built so far: a white room, and the night sweeping in after the slide ───────── */
+.built { position: relative; height: 100svh; background: #fff; color: var(--ink); }
+.built-in { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 3rem; padding: 0 max(20px, 4.4vw); text-align: center; }
+.built-h { font-family: var(--f-serif), sans-serif; font-weight: 200; font-size: clamp(2.75rem, 7.4vw, 7.5rem); line-height: 0.98; letter-spacing: -0.04em; max-width: 10em; }
+
+/* the cards on the night: the ring's words in light, the wall's too */
+.hero { color: #f2f2f4; }
+.hero-notes p { font-size: 1rem; font-weight: 500; line-height: 1.35; }
+.start { color: #f2f2f4; }
+.start .btn-dark { background: #f2f2f4; color: #0a0a0a; }
+.start-notes p { font-size: 1.05rem; font-weight: 500; line-height: 1.35; }
+
+/* the ring's two lines, as premotio sets them: the first top-left, the answer under it to the right */
+#cards .hero-l { top: 6.5rem; }
+#cards .hero-r { top: calc(6.5rem + 1.05em); }
+/* over the white room the bar turns to ink and drops its night fade */
+.nnav.is-day { color: var(--ink); }
+.nnav.is-day::before { opacity: 0; }
+.nnav::before { transition: opacity 0.4s; }
+.nnav.is-day .nnav-talk { box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.4); }
+.nnav.is-day .nnav-talk:hover { background: var(--ink); color: #fff; }
+
+/* the first scene sits on the blue morning: its words and the bar in white, a little shade under them */
+.intro .pin[data-scene="0"] :is(.sc-h, .sc-p, .sc-mono, .sc-scroll) { color: #fff; text-shadow: 0 0 2rem rgb(0 0 0 / 0.35); }
+.intro .pin[data-scene="0"] .enav { color: #fff; }
+.intro .pin[data-scene="0"] .enav-talk { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
+.intro .pin::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgb(0 0 0 / 0.18), transparent 22%, transparent 55%, rgb(0 0 0 / 0.38)); opacity: 0; transition: opacity 1s; }
+.intro .pin[data-scene="0"]::after { opacity: 1; }
+
+/* ───────── the horizon opens into day ─────────
+   --open runs 0 to 1 over the last of the section's scroll. The line flares, then a slit of light
+   splits it and widens until the screen is white, a thin red and blue fringe at its edges like a
+   lens catching the sun; the word on the line rushes through it and is gone. */
+.hz-line { transition: none; }
+.hz.is-opening .hz-line { background: #fff; box-shadow: 0 0 calc(var(--open, 0) * 90px) calc(var(--open, 0) * 26px) rgb(255 255 255 / 0.9), 0 0 calc(var(--open, 0) * 240px) calc(var(--open, 0) * 40px) rgb(190 205 255 / 0.35); }
+.hz-slit { position: absolute; left: -2vw; right: -2vw; top: 0; height: 100%; background: #fff; transform-origin: 50% 64%; transform: scaleY(calc(var(--open, 0) * var(--open, 0) * 1.02)); opacity: calc(var(--open, 0) * 40); pointer-events: none; z-index: 3; will-change: transform; }
+.hz-slit::before, .hz-slit::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; opacity: calc(1 - var(--open, 0)); }
+.hz-slit::before { top: 0; background: linear-gradient(90deg, transparent, rgb(255 60 60 / 0.9) 30%, rgb(255 60 60 / 0.9) 70%, transparent); transform: translateY(-3px); }
+.hz-slit::after { bottom: 0; background: linear-gradient(90deg, transparent, rgb(60 110 255 / 0.9) 30%, rgb(60 110 255 / 0.9) 70%, transparent); transform: translateY(3px); }
+.hz.is-opening .hz-track { transform-origin: 50% 64%; transform: scale(calc(1 + var(--open, 0) * 2.4)); filter: blur(calc(var(--open, 0) * 14px)); opacity: calc(1 - var(--open, 0) * 1.4); }
+.hz.is-opening :is(.hz-top, .hz-end, .hz-count, .hz-fade) { opacity: calc(1 - var(--open, 0) * 2.2); transform: translate3d(0, calc(var(--open, 0) * -2rem), 0); }
+.hz-in { z-index: 4; }
+.hz.is-opening .hz-in { z-index: 2; }
+.hz.is-opening .hz-track { transition: none; }
+
+/* the next page, unfolding from the left like a folded sheet: the left half swings open on the
+   left edge, then the right half swings out from the middle; when the page behind is in place it lifts */
+.unfold { position: fixed; inset: 0; z-index: 70; pointer-events: none; perspective: 1800px; visibility: hidden; }
+.unfold i { position: absolute; top: 0; bottom: 0; width: 50.2%; background: #0a0a0a; backface-visibility: hidden; transform-style: preserve-3d; will-change: transform; }
+/* light catching each half as it turns, strongest mid-swing */
+.unfold i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(255 255 255 / 0.18), transparent 65%); opacity: var(--shade, 0); }
+.unfold-a { left: 0; transform-origin: 0 50%; transform: rotateY(92deg); }
+.unfold-b { left: 50%; transform-origin: 0 50%; transform: rotateY(178deg); }
+.unfold.is-unfold i { transition: transform 0.25s cubic-bezier(0.3, 0, 0.2, 1); }
+.unfold.is-unfold, .unfold.is-lift { visibility: visible; }
+.unfold.is-lift { opacity: 0; transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.1s; }
+
+/* how we think: a white field, the constellation across it, the words beside the branch in view */
+.tk { position: relative; height: 480svh; background: #fff; color: #0a0a0a; }
+.tk-pin { background: #fff; }
+.tk-net { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tk-words { position: absolute; left: max(20px, 4.4vw); top: 50%; translate: 0 -50%; width: min(34rem, 42vw); pointer-events: none; }
+.tk-stage { position: absolute; left: 0; top: 0; translate: 0 -50%; width: 100%; opacity: 0; transform: translate3d(0, 1.2rem, 0); filter: blur(6px); transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), filter 0.7s; }
+.tk-stage.is-on { opacity: 1; transform: none; filter: none; }
+.tk-label { font-family: var(--f-mono), monospace; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #0a0a0a; }
+.tk-h { margin-top: 0.9rem; font-family: var(--f-serif), sans-serif; font-weight: 500; font-size: clamp(2.75rem, 5.6vw, 5.5rem); line-height: 0.98; letter-spacing: -0.035em; }
+.tk-p { margin-top: 1.4rem; max-width: 26rem; font-size: 1.05rem; font-weight: 400; line-height: 1.55; color: rgb(10 10 10 / 0.7); }
+.tk-lead { position: absolute; left: max(20px, 4.4vw); bottom: 7vh; max-width: 28rem; font-size: 0.95rem; font-weight: 500; color: rgb(10 10 10 / 0.55); }
+@media (max-width: 760px) { .tk-words { width: calc(100% - 40px); top: 30%; } }
+@media (prefers-reduced-motion: reduce) { .tk-stage, .unfold i, .unfold { transition: none; } }
+
+/* ───────── the cards pour into a vortex, then unroll onto a curved wall ───────── */
+.spiral { height: 260svh; }
+.spiral-pill { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 0.7rem 1.2rem; border-radius: 99px; background: #f2f2f4; color: #0a0a0a; font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
+.arcw { height: 300svh; color: #f2f2f4; }
+.arcw-top { position: absolute; left: max(20px, 4.4vw); right: max(20px, 4.4vw); top: calc(env(safe-area-inset-top, 0px) + 6.5rem); display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; }
+.arcw-h { font-family: var(--f-serif), sans-serif; font-weight: 300; font-size: clamp(1.75rem, 2.6vw, 2.6rem); line-height: 1.1; letter-spacing: -0.015em; max-width: 14em; }
+.arcw-sub { max-width: 24rem; font-size: 0.95rem; font-weight: 400; line-height: 1.55; color: rgb(242 242 244 / 0.66); }
+.arcw-cap { position: absolute; left: max(20px, 4.4vw); right: max(20px, 4.4vw); bottom: 6vh; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1.5rem; }
+.arcw-names { position: relative; height: 4.4rem; }
+.arcw-name { position: absolute; left: 0; bottom: 0; opacity: 0; transform: translate3d(0, 0.8rem, 0); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.arcw-name.is-on { opacity: 1; transform: none; }
+.arcw-name h3 { font-family: var(--f-notch), sans-serif; font-weight: 500; font-size: clamp(1.8rem, 3vw, 3rem); line-height: 1; letter-spacing: -0.025em; white-space: nowrap; }
+.arcw-name p { margin-top: 0.4rem; font-size: 0.875rem; font-weight: 400; color: #8a8a90; }
+.arcw-dots { display: flex; gap: 0.5rem; list-style: none; margin: 0; padding: 0 0 0.6rem; }
+.arcw-dots li { width: 6px; height: 6px; border-radius: 50%; background: rgb(242 242 244 / 0.28); transition: background 0.4s, transform 0.4s; }
+.arcw-dots li.is-on { background: #f2f2f4; transform: scale(1.4); }
+.arcw-links { justify-self: end; display: flex; gap: 1.5rem; padding-bottom: 0.4rem; }
+@media (max-width: 760px) { .arcw-cap { grid-template-columns: 1fr; } .arcw-links { justify-self: start; } .arcw-dots { order: -1; } }
+.arcw-names { grid-column: 1; grid-row: 1; } .arcw-dots { grid-column: 2; grid-row: 1; } .arcw-links { grid-column: 3; grid-row: 1; }
+
+/* ───────── the night sky: one starfield behind every dark room ─────────
+   The stars sit at the very back; the card stage is laid over them in screen, so its black lets them
+   through and its cards stay whole; the dark rooms themselves are left clear. */
+.stars { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none; display: block; }
+.stage { mix-blend-mode: screen; }
+.intro { background: transparent; }
+.hz { background: transparent; }
+.hz-pin { background: transparent; }
+.n-ct, .n-foot { background: transparent; }
+body:has(.hz) { background: #050506; }
+/* the fades that soften edges are the sky's own black now, so they leave no band over the stars */
+.nnav::before { background: linear-gradient(#050506 30%, rgb(5 5 6 / 0)); }
+.hz-fade-l { background: linear-gradient(90deg, #050506 25%, rgb(5 5 6 / 0)); }
+.hz-fade-r { background: linear-gradient(270deg, #050506 25%, rgb(5 5 6 / 0)); }
+
+/* how we think, on the helix: the night again, the stages either side of the strand, riding with it */
+.tk { background: transparent; color: #f2f2f4; }
+.tk-pin { background: transparent; }
+.tk-words { position: absolute; inset: 0; left: 0; top: 0; translate: none; width: auto; pointer-events: none; }
+.tk-stage { position: absolute; top: 0; translate: none; filter: none; transition: none; transform: none; opacity: 0; width: min(30rem, 31vw); will-change: transform, opacity; }
+.tk-stage.tk-l { left: max(20px, 4.4vw); }
+.tk-stage.tk-r { right: max(20px, 4.4vw); left: auto; }
+.tk-label { color: rgb(242 242 244 / 0.7); }
+.tk-p { color: rgb(242 242 244 / 0.72); }
+.tk-lead { color: rgb(242 242 244 / 0.5); }
+@media (max-width: 760px) { .tk-stage, .tk-stage.tk-r { left: max(20px, 4.4vw); right: max(20px, 4.4vw); width: auto; } }
+
+/* how we think, on the network helix: white, the strand running corner to corner, the words top left */
+.hx { background: #fff; color: #0a0a0a; height: 460svh; }
+.hx .tk-pin { background: #fff; }
+.hx-net { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hx-words { position: absolute; left: max(20px, 4.4vw); top: calc(env(safe-area-inset-top, 0px) + 9rem); width: min(32rem, 40vw); pointer-events: none; }
+.hx-stage { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; transform: translate3d(0, 0.8rem, 0); transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.hx-stage.is-on { opacity: 1; transform: none; }
+.hx-label { font-family: var(--f-mono), monospace; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0a0a0a; }
+.hx-h { margin-top: 0.8rem; font-family: var(--f-sans), sans-serif; font-weight: 700; font-size: clamp(2.6rem, 4.6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.03em; }
+.hx-p { margin-top: 1.2rem; max-width: 25rem; font-size: 1.02rem; font-weight: 400; line-height: 1.55; color: rgb(10 10 10 / 0.68); }
+.hx .tk-lead { color: rgb(10 10 10 / 0.45); }
+@media (max-width: 760px) { .hx-words { width: calc(100% - 40px); top: calc(env(safe-area-inset-top, 0px) + 6rem); } }
+@media (prefers-reduced-motion: reduce) { .hx-stage { transition: none; } }

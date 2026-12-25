@@ -14,8 +14,6 @@ import { FORMS, LIST, W, rnd, type Ctx, type Out } from "@/components/p/forms";
  */
 
 // raw sRGB values: the shaders write them straight to the screen, unconverted
-const PAPER = new THREE.Vector3(245 / 255, 245 / 255, 247 / 255);
-const PAPER_HEX = 0xf5f5f7;
 const N = 44;
 const SEG = 14;
 
@@ -223,13 +221,19 @@ const LOOK: Record<string, [number, number, number]> = {
   hero: [1, 1, 1],
   drum: [0, 0.35, 1],
   wall: [0, 0, 0.25],
+  spiral: [0, 0.3, 1],
+  arc: [0, 0, 0.35],
   stack: [0, 0, 1],
   hide: [0, 0, 1],
   cta: [0.55, 0.7, 1],
 };
 const lookOf = (f: string) => LOOK[f] ?? [0, 0.2, 1];
 
-export function Stage({ cards, lists }: { cards: string[]; lists: number[][] }) {
+export function Stage({ cards, lists, ground = "#f5f5f7" }: { cards: string[]; lists: number[][]; ground?: string }) {
+  // the ground the cards sit on: paper by default, or the night the home page ends in
+  // read straight from the hex, in the same space the shaders draw in (a THREE.Color would linearise it)
+  const GROUND_HEX = parseInt(ground.replace("#", ""), 16);
+  const GROUND = new THREE.Vector3(((GROUND_HEX >> 16) & 255) / 255, ((GROUND_HEX >> 8) & 255) / 255, (GROUND_HEX & 255) / 255);
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -238,7 +242,7 @@ export function Stage({ cards, lists }: { cards: string[]; lists: number[][] }) 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
     const dpr = Math.min(devicePixelRatio, 1.75);
     renderer.setPixelRatio(dpr);
-    renderer.setClearColor(PAPER_HEX, 1);
+    renderer.setClearColor(GROUND_HEX, 1);
     renderer.autoClear = false;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 80);
@@ -271,7 +275,7 @@ export function Stage({ cards, lists }: { cards: string[]; lists: number[][] }) 
         uniforms: {
           uMap: { value: tex[i % tex.length] },
           uBend: { value: 0 }, uAxis: { value: 0 }, uFlutter: { value: 0 }, uPhase: { value: rnd(i, 30) * 6.28 },
-          uShade: { value: 0.42 }, uCorner: { value: 0.03 }, uAlpha: { value: 1 }, uGround: { value: PAPER }, uClip: { value: 1e6 },
+          uShade: { value: 0.42 }, uCorner: { value: 0.03 }, uAlpha: { value: 1 }, uGround: { value: GROUND }, uClip: { value: 1e6 },
         },
         side: THREE.DoubleSide,
         transparent: false,
@@ -315,7 +319,7 @@ export function Stage({ cards, lists }: { cards: string[]; lists: number[][] }) 
       uniforms: {
         sheets: { value: sheets.texture }, wake: { value: wa.texture }, stirred: { value: 0 }, nose: { value: new THREE.Vector2() },
         size: { value: new THREE.Vector2(1, 1) }, centre: { value: new THREE.Vector2() }, ring: { value: new THREE.Vector2(150, 55) },
-        appear: { value: 0 }, prism: { value: 0 }, edges: { value: 1 }, paper: { value: PAPER }, pixel: { value: dpr },
+        appear: { value: 0 }, prism: { value: 0 }, edges: { value: 1 }, paper: { value: GROUND }, pixel: { value: dpr },
       },
       depthTest: false, depthWrite: false,
     });
@@ -526,7 +530,7 @@ export function Stage({ cards, lists }: { cards: string[]; lists: number[][] }) 
       renderer.clear();
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
-      renderer.setClearColor(PAPER_HEX, 1);
+      renderer.setClearColor(GROUND_HEX, 1);
       quad.material = compMat;
       renderer.render(flat, flatCam);
     };

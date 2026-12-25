@@ -15,6 +15,12 @@ export const rnd = (i: number, j: number) => {
 
 const e = new THREE.Euler();
 
+/** Where each card stands in the curved wall's row: set by the page, so a project's screens sit together. */
+let arcSlots: number[] = [];
+export const setArcSlots = (slots: number[]) => {
+  arcSlots = slots;
+};
+
 function put(o: Out, x: number, y: number, z: number, rx: number, ry: number, rz: number, s: number, group?: THREE.Quaternion, cx = 0, cy = 0, cz = 0) {
   e.set(rx, ry, rz, "YXZ");
   o.q.setFromEuler(e);
@@ -108,6 +114,34 @@ export const FORMS: Record<string, (o: Out, c: Ctx) => void> = {
     const u = c.i / c.n;
     const ph = u * TAU + c.t * 0.5;
     put(o, Math.sin(ph) * 1.7, Math.sin(ph * 2) * 1.25, Math.cos(ph) * 1.1, 0, Math.sin(ph) * 0.4, Math.cos(ph * 2) * 0.35, 0.42, undefined, side(c), sideY(c), 0);
+  },
+  // a vortex: every card on a helix running down a tunnel, drifting towards you as you scroll and as
+  // time passes; set round the ring by the golden angle so they never line up, and shrunk to nothing
+  // at both ends of the trip so the loop back to the far end is never seen
+  spiral(o, { i, n, t, p, aspect }) {
+    // each card's own place down the tunnel, so they scatter through it rather than lining up into spokes
+    const d = (((rnd(i, 9) + t * 0.018 + p * 0.85) % 1) + 1) % 1;
+    const a = rnd(i, 1) * TAU + d * 4.2 + t * 0.12;
+    const r = (aspect < 0.9 ? 1.7 : 2.7) * (0.85 + rnd(i, 2) * 0.3);
+    const z = 6 - d * 44;
+    const fade = Math.min(1, d / 0.05) * Math.min(1, (1 - d) / 0.12);
+    put(o, Math.cos(a) * r, Math.sin(a) * r * 0.92, z, (rnd(i, 3) - 0.5) * 0.5, (rnd(i, 4) - 0.5) * 0.5, a + Math.PI / 2 + (rnd(i, 5) - 0.5) * 0.6, 0.62 * fade);
+  },
+  // the work on the inside of a curved wall, its centre just behind the camera: the card in the
+  // middle sits furthest away and the ones either side curve in towards you; the scroll slides the
+  // row along. Past the edges of the view the cards wait out of sight.
+  arc(o, { i, n, p, aspect }) {
+    // in project order, start to end, no wrap: each project's screens pass once and the row ends
+    const slot = arcSlots[i] ?? i;
+    const off = p * (n - 1);
+    const rel = slot - off;
+    // a hard curve: its centre well behind the camera, so the cards at the edges swing in big and close
+    const step = aspect < 0.9 ? 0.24 : 0.16;
+    const th = rel * step;
+    const R = 13.5;
+    const s = aspect < 0.9 ? 2.0 : 2.4;
+    const seen = Math.abs(th) < 0.92;
+    put(o, R * Math.sin(th), -0.1, 15 - R * Math.cos(th), 0, -th, 0, seen ? s : 0.001, undefined, 0, 0, seen ? 0 : -6);
   },
   stack(o, { i, p, aspect }) {
     const vis = i < 12;

@@ -44,12 +44,13 @@ uniform float fade;
 varying float vA;
 void main() {
   float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5)) * fade;
-  gl_FragColor = vec4(vec3(a * vA), a * vA);
+  // a cool grey, so the snow shows on a white sky
+  gl_FragColor = vec4(vec3(0.5, 0.58, 0.72) * a * vA, a * vA);
 }`;
 
 const dustVert = /* glsl */ `
 attribute vec3 off;
-attribute float alpha;
+attribute vec2 sv;
 attribute vec3 seed;
 uniform float t;
 uniform float yaw;
@@ -61,6 +62,8 @@ varying float vSeed;
 varying float vDepth;
 varying float vFall;
 varying float vTop;
+varying float vStretch;
+varying float vAng;
 void main() {
   vec3 p = position;
   // the mark turns in the air, so it shows its depth
@@ -73,8 +76,13 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(p + off, 1.0);
   gl_Position = projectionMatrix * mv;
   float falling = clamp(length(off) * 6.0, 0.0, 1.0);
-  gl_PointSize = px * (1.8 + seed.y * 3.4) * (4.2 / -mv.z) * (1.0 + falling * 0.8);
-  vA = alpha;
+  // a dot at rest is round; a moving one is drawn long along its way (speed in px a frame)
+  float spd = length(sv);
+  vStretch = spd < 0.3 ? 1.0 : min(2.6, 1.0 + spd * 0.12);
+  vAng = atan(-sv.y, sv.x);
+  // fine grain: small dots, so the mark is a texture of points rather than a fill
+  gl_PointSize = px * (1.1 + seed.y * 1.9) * (4.2 / -mv.z) * vStretch;
+  vA = 1.0;
   vSeed = seed.x;
   vDepth = p.z;
   vFall = falling;
@@ -88,8 +96,15 @@ varying float vSeed;
 varying float vDepth;
 varying float vFall;
 varying float vTop;
+varying float vStretch;
+varying float vAng;
 void main() {
-  float r = length(gl_PointCoord - 0.5);
+  // long along its path, a little thin across it: the sprite is s wide, the dot r*s by r/sqrt(s)
+  vec2 q = gl_PointCoord - 0.5;
+  float ca = cos(vAng), sa = sin(vAng);
+  q = vec2(q.x * ca + q.y * sa, -q.x * sa + q.y * ca);
+  q.y *= vStretch * sqrt(vStretch);
+  float r = length(q);
   // a bright core in a soft glow
   float a = smoothstep(0.5, 0.0, r);
   a = a * a * 0.6 + smoothstep(0.22, 0.0, r) * 0.6;
@@ -98,8 +113,14 @@ void main() {
   float g = mix(0.86, 1.0, front) * (0.92 + 0.08 * smoothstep(-0.5, 0.5, vTop)) * mix(0.94, 1.0, vSeed);
   float glint = step(0.94, vSeed) * (0.5 + 0.5 * sin(t * 2.6 + vSeed * 80.0));
   g = mix(g + glint * 0.6, 1.0, vFall);
-  float k = min(1.0, a * vA * fade * (0.7 + 0.45 * front + vFall * 0.3));
-  gl_FragColor = vec4(vec3(g) * k, k);
+  // thin enough that the grain shows through: many dots, each light, dense only where they gather
+  float k = min(1.0, a * vA * fade * (0.7 + 0.45 * front + vFall * 0.3) * 0.9);
+  // white grains, each with the faintest shadow at its edge, the way snow catches the light;
+  // the shadow keeps the mark crisp against a bright sky without turning it grey
+  float core = smoothstep(0.32, 0.12, r);
+  vec3 col = mix(vec3(0.42, 0.46, 0.55), vec3(1.0), core) * g;
+  float ka = min(1.0, k * mix(0.55, 1.15, core));
+  gl_FragColor = vec4(col * ka, ka);
 }`;
 
 const markFrag = /* glsl */ `
@@ -159,7 +180,9 @@ void main() {
   float soft = mix(50.0, 0.6, form);
   float inside = smoothstep(-soft, soft, px);
   vec3 white = vec3(0.95) + (sky - 0.5) * 0.06 * (1.0 - form);
-  vec3 col = mix(mix(sky, bg, form), mix(sky, white, form), inside);
+  // day goes to night through a deep blue dusk, not through grey
+  vec3 dusk = mix(vec3(0.05, 0.09, 0.2), bg, smoothstep(0.45, 1.0, form));
+  vec3 col = mix(mix(sky, dusk, smoothstep(0.0, 0.8, form)), mix(sky, white, form), inside);
   // a halo of the cloud's light around it, thinning as it becomes words
   // (measured from the edge of what the fields know, so it fades to nothing rather than to a plateau)
   float hl = mix(22.0, 5.0, morph);
@@ -355,8 +378,14 @@ varying vec2 vUv;
 void main() {
   // the frame cut to cover the screen, pushed in, leaned by the pointer, blended into the next
   vec2 uv = (vUv - 0.5) * frac / zoom + 0.5 + off;
-  float c = mix(texture2D(texA, uv).r, texture2D(texB, uv).r, mixAB);
-  gl_FragColor = vec4(vec3(c * dim), 1.0);
+  vec3 c = mix(texture2D(texA, uv).rgb, texture2D(texB, uv).rgb, mixAB);
+  // daylight behind it all: white, a tenth cobalt overhead, paling to nothing at the horizon
+  vec3 high = vec3(0.955, 0.962, 0.975);
+  vec3 low = vec3(0.99, 0.99, 0.993);
+  vec3 sky = mix(low, high, smoothstep(0.0, 1.0, vUv.y * 0.9 + 0.1));
+  // the film kept white: a little less colour, and the high sky lifted into a haze
+  // the range in its own colour, the sky a deep blue for the white mark to stand against
+  gl_FragColor = vec4(mix(sky, c, dim), 1.0);
 }`;
 const cloudVert = /* glsl */ `
 uniform vec2 centre;
@@ -371,10 +400,15 @@ varying vec2 vUv;
 void main() {
   vec2 uv = vec2(flip > 0.5 ? 1.0 - vUv.x : vUv.x, vUv.y);
   float c = texture2D(tex, uv).r;
-  c = clamp((c * 0.62 - 0.5) * 1.15 + 0.5, 0.0, 1.0) * step(0.02, c);
+  // the photograph's brightness is how much cloud there is; daylit, it is white where it is thick
+  // and a soft blue-grey where it thins or turns from the sun
+  float a = smoothstep(0.06, 0.62, c);
+  // white where it is thick; where it thins, a cool grey with a tenth of cobalt in it
+  vec3 col = mix(vec3(0.70, 0.73, 0.78), vec3(1.0), smoothstep(0.3, 0.92, c));
   // feathered to nothing at its edges, so no photo shows its frame
   float feather = smoothstep(1.0, 0.35, length((vUv - 0.5) * 2.0));
-  gl_FragColor = vec4(vec3(c * feather * alpha), 1.0);
+  a *= feather * alpha;
+  gl_FragColor = vec4(col * a, a);
 }`;
 
 export function Lake() {
@@ -410,6 +444,8 @@ export function Lake() {
           try {
             await im.decode();
             imgs[i] = im;
+            // the first frame in hand is what the gate waits for
+            if (i === 0) document.documentElement.style.setProperty("--load", "1");
           } catch {}
         }
       };
@@ -479,7 +515,7 @@ export function Lake() {
         vertexShader: cloudVert, fragmentShader: cloudFrag,
         uniforms: { tex: { value: cloudTex[img] }, alpha: { value: 0 }, flip: { value: flip ? 1 : 0 }, centre: { value: new THREE.Vector2() }, size: { value: new THREE.Vector2(1, 1) } },
         transparent: true, depthTest: false, depthWrite: false,
-        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor,
+        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       });
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
       mesh.frustumCulled = false;
@@ -510,11 +546,13 @@ export function Lake() {
     renderer.compile(markScene, flatCam);
     renderer.initTexture(field.tex);
 
-    // the heading the mark becomes, measured when the page is laid out and again if it changes
-    const head = document.querySelector<HTMLElement>(".what-h");
+    // the section the mark lies down into: it is told how far the horizon has drawn and when to arrive
+    const next = document.getElementById("what");
+    let lastLine = "", lastLand = "", lastHead = "", lastFade = "", landedCls = false;
+    // the heading the mark melts into, measured when the page is laid out and again if it changes
+    const head = next?.querySelector<HTMLElement>(".hz-h") ?? null;
     const headPin = head?.closest<HTMLElement>(".pin") ?? null;
-    const headSec = head?.closest<HTMLElement>("section") ?? null;
-    let words: ReturnType<typeof headingField> | null = null, wordsVer = -1, building = false, landed = "", landedCls = false;
+    let words: ReturnType<typeof headingField> | null = null, wordsVer = -1, building = false;
     const buildWords = () => {
       if (!head || !headPin || building) return;
       building = true;
@@ -523,14 +561,14 @@ export function Lake() {
           building = false;
           if (cancelled) return;
           wordsVer = layoutVersion();
-          const next = headingField(head, headPin);
+          const nw = headingField(head, headPin);
           words?.tex.dispose();
-          words = next;
+          words = nw;
           const mu = markMat.uniforms;
-          mu.tsdf.value = next.tex;
-          mu.tbox.value.copy(next.box);
-          mu.trange.value = next.range;
-          renderer.initTexture(next.tex);
+          mu.tsdf.value = nw.tex;
+          mu.tbox.value.copy(nw.box);
+          mu.trange.value = nw.range;
+          renderer.initTexture(nw.tex);
         };
         if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 600 });
         else setTimeout(go, 50);
@@ -554,20 +592,23 @@ export function Lake() {
     flakes.frustumCulled = false;
     scene.add(flakes);
 
-    const N = small ? 14000 : 28000;
+    const N = small ? 20000 : 42000;
     const rest = sampleLogo(N);
-    const off = new Float32Array(N * 3), vel = new Float32Array(N * 3), alpha = new Float32Array(N);
-    const mode = new Uint8Array(N), timer = new Float32Array(N);
-    for (let i = 0; i < N; i++) {
-      mode[i] = 2;
-      timer[i] = still ? 0 : rnd() * 2.2;
+    // each dot: how far it is from home, how fast it is going, and that speed on screen for the stretch
+    const off = new Float32Array(N * 3), vel = new Float32Array(N * 3), sv = new Float32Array(N * 2);
+    // they start scattered and gather into the mark when the visitor comes in
+    for (let i = 0; i < N && !still; i++) {
+      const a = rnd() * Math.PI * 2, d = 0.4 + rnd() * 1.6;
+      off[i * 3] = Math.cos(a) * d;
+      off[i * 3 + 1] = Math.sin(a) * d * 0.7;
+      off[i * 3 + 2] = (rnd() - 0.5) * 0.6;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(rest, 3));
     const offAttr = new THREE.BufferAttribute(off, 3).setUsage(THREE.DynamicDrawUsage);
-    const alphaAttr = new THREE.BufferAttribute(alpha, 1).setUsage(THREE.DynamicDrawUsage);
+    const svAttr = new THREE.BufferAttribute(sv, 2).setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute("off", offAttr);
-    geo.setAttribute("alpha", alphaAttr);
+    geo.setAttribute("sv", svAttr);
     geo.setAttribute("seed", new THREE.BufferAttribute(new Float32Array(N * 3).map(rnd), 3));
     const dust = new THREE.ShaderMaterial({
       vertexShader: dustVert,
@@ -612,6 +653,15 @@ export function Lake() {
       my = -(((e.clientY - r.top) / r.height) * 2 - 1);
     };
     addEventListener("pointermove", onMove, { passive: true });
+    // a press on the open sky throws a shockwave through the mark
+    let shock: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest("a, button, input, .sld")) return;
+      const r = cv.getBoundingClientRect();
+      if (e.clientY > r.bottom || e.clientY < r.top) return;
+      shock = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -(((e.clientY - r.top) / r.height) * 2 - 1) };
+    };
+    addEventListener("pointerdown", onDown, { passive: true });
 
     const ease = (x: number) => x * x * (3 - 2 * x);
     const clamp01 = (x: number) => Math.min(Math.max(x, 0), 1);
@@ -619,7 +669,7 @@ export function Lake() {
     const clock = new THREE.Clock();
     const tmp = new THREE.Vector3();
     let raf = 0, t = 0, gather = still ? 1 : 0, lookX = 0, lookY = 0, scene0 = -1, visible = true, fSmooth = 0, lastF = 0, warp = 0;
-    let px0 = 9, py0 = 9, hadPtr = false, lastMoving = 1;
+    let px0 = 9, py0 = 9, hadPtr = false, lastMoving = 1, sx0 = 0, sy0 = 0, hadShock = false;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     io.observe(cv);
 
@@ -651,7 +701,6 @@ export function Lake() {
       const fi = Math.min(f / 5.4, 1) * (FRAMES - 1);
       const i0 = Math.floor(fi), i1 = Math.min(i0 + 1, FRAMES - 1);
       const filmOn = f < 1.6;
-      filmQuad.visible = filmOn;
       if (filmOn) {
         const ta = texFor(imgs[i0] ?? nearest(i0), i0);
         if (ta) {
@@ -661,18 +710,22 @@ export function Lake() {
       }
       // into the cloud: it gathers slowly through the first scene and thins before the last
       const cloud = ease(clamp01((f - 0.2) / 1.3));
-      // the cloud draws itself into the mark, slowly; the mark rises to where the next heading
-      // sits and melts into its words; then the page's own heading takes over
+      // the cloud draws itself into the mark, slowly; the mark holds, then lies down and becomes
+      // the horizon the next section stands on
       const formIn = clamp01((f - 5.0) / 1.1);
       const form = ease(formIn);
-      const travel = ease(clamp01((f - 6.1) / 0.45));
-      const morph = ease(clamp01((f - 6.45) / 0.42));
-      // the hand-over follows the scroll itself, so it happens only once the heading is in place
-      const land = clamp01((fTarget - 6.915) / 0.07);
+      // formed, it glides to where the next heading sits and melts into its words
+      const travel = ease(clamp01((f - 6.12) / 0.38));
+      const morph = ease(clamp01((f - 6.45) / 0.4));
+      // the page's own heading takes over in the same place, then the horizon draws under it
+      const headIn = clamp01((fTarget - 6.86) / 0.06);
+      const line = ease(clamp01((fTarget - 6.9) / 0.09));
+      // the section arrives with the scroll itself, once it is pinned in place
+      const land = ease(clamp01((fTarget - 6.88) / 0.08));
       filmMat.uniforms.mixAB.value = imgs[i1] ? fi - i0 : 0;
       filmMat.uniforms.zoom.value = 1.06 + f * 0.012 + cloud * 0.06;
       filmMat.uniforms.off.value.set(lookX * 0.012, lookY * 0.008);
-      filmMat.uniforms.dim.value = filmMat.uniforms.texA.value !== texA ? 1 - ease(clamp01((f - 0.3) / 1.0)) : 0;
+      filmMat.uniforms.dim.value = filmMat.uniforms.texA.value !== texA && filmOn ? 1 - ease(clamp01((f - 0.3) / 1.0)) : 0;
       const A = w / h;
       cloudMeshes.forEach((mesh, li) => {
         const [, ox, oy, strength] = CLOUDS[li];
@@ -716,84 +769,97 @@ export function Lake() {
         py0 = tmp.y;
         hadPtr = true;
       } else hadPtr = false;
+      hadShock = false;
+      if (shock && !still) {
+        tmp.set(shock.x * halfW + camera.position.x, shock.y * halfH + camera.position.y, 0);
+        holder.worldToLocal(tmp);
+        sx0 = tmp.x;
+        sy0 = tmp.y;
+        hadShock = true;
+      }
+      shock = null;
 
-      // the dust: in place, falling away as snow, gone a moment, or settling back
+      // the dust: Bencho's particles. The pointer pushes dots away, a spring brings them home behind
+      // it, a press throws a shockwave out. Written in screen pixels and frames, as the original is,
+      // and turned into the mark's own units here: `pk` is one screen pixel in them
       const dustOn = dust.uniforms.fade.value > 0.002;
       points.visible = dustOn;
-      const R2 = 0.13 * 0.13;
-      const shed = 1 - Math.exp(-dt * 2.2);
+      const pk = (2 * halfH) / Math.max(h, 1) / Math.max(holder.scale.x, 0.01);
+      const fr = Math.min(dt * 60, 2.5);
+      const R = 90 * pk, S = 6.6 * pk, keep = Math.pow(0.84, fr);
+      const W2 = 200 * pk, Sw = 1.12;
       let moving = 0;
-      for (let i = 0; dustOn && i < N; i++) {
-        const j = i * 3;
-        const m = mode[i];
-        if (m === 0) {
-          if (hadPtr) {
-            const dx = rest[j] - px0, dy = rest[j + 1] - py0;
-            const d2 = dx * dx + dy * dy;
-            // only some come loose each moment, so the mark thins but never opens up
-            if (d2 < R2 && rnd() < shed * (1 - d2 / R2)) {
-              mode[i] = 1;
-              vel[j] = (rnd() - 0.5) * 0.06;
-              vel[j + 1] = -0.03 - rnd() * 0.05;
-              vel[j + 2] = (rnd() - 0.3) * 0.08;
-              timer[i] = rnd() * 6.28;
-            }
-          }
-          continue;
-        }
-        moving++;
-        if (m === 1) {
-          // a snowflake: slow, swaying as it sinks, turning to nothing
-          vel[j + 1] = Math.max(vel[j + 1] - dt * 0.09, -0.32);
-          off[j] += (vel[j] + Math.sin(t * 1.8 + timer[i]) * 0.07) * dt;
-          off[j + 1] += vel[j + 1] * dt;
-          off[j + 2] += (vel[j + 2] + Math.cos(t * 1.3 + timer[i]) * 0.03) * dt;
-          alpha[i] -= dt * 0.3;
-          if (alpha[i] <= 0) {
-            alpha[i] = 0;
-            mode[i] = 2;
-            timer[i] = 0.8 + rnd() * 2.4;
-          }
-        } else if (m === 2) {
-          if (gather > 0.5) timer[i] -= dt;
-          if (timer[i] <= 0) {
-            mode[i] = 3;
-            off[j] = (rnd() - 0.5) * 0.02;
-            off[j + 1] = 0.06 + rnd() * 0.08;
-            off[j + 2] = 0;
-          }
-        } else {
-          const kk = Math.exp(-dt * 2.2);
-          off[j] *= kk;
-          off[j + 1] *= kk;
-          off[j + 2] *= kk;
-          alpha[i] = Math.min(1, alpha[i] + dt * 0.9);
-          if (alpha[i] >= 1 && Math.abs(off[j + 1]) < 0.0015) {
-            mode[i] = 0;
-            off[j] = off[j + 1] = off[j + 2] = 0;
+      for (let i = 0; dustOn && gather > 0.5 && i < N; i++) {
+        const j = i * 3, q = i * 2;
+        let vx = vel[j], vy = vel[j + 1], vz = vel[j + 2];
+        const x = rest[j] + off[j], y = rest[j + 1] + off[j + 1];
+        if (hadPtr) {
+          const dx = x - px0, dy = y - py0, dd = Math.hypot(dx, dy);
+          if (dd < R && dd > 1e-5) {
+            const f = (1 - dd / R) * (1 - dd / R) * S;
+            vx += (dx / dd) * f * fr;
+            vy += (dy / dd) * f * fr;
           }
         }
+        if (hadShock) {
+          const dx = x - sx0, dy = y - sy0, dd = Math.hypot(dx, dy);
+          if (dd < W2 && dd > 1e-5) {
+            const f = (1 - dd / W2) * 30 * Sw * pk;
+            vx += (dx / dd) * f;
+            vy += (dy / dd) * f;
+          }
+        }
+        vx = (vx - off[j] * 0.05 * fr) * keep;
+        vy = (vy - off[j + 1] * 0.05 * fr) * keep;
+        vz = (vz - off[j + 2] * 0.05 * fr) * keep;
+        off[j] += vx * fr;
+        off[j + 1] += vy * fr;
+        off[j + 2] += vz * fr;
+        if (Math.abs(off[j]) < 0.05 * pk && Math.abs(off[j + 1]) < 0.05 * pk && Math.abs(off[j + 2]) < 0.05 * pk && Math.abs(vx) < 0.02 * pk && Math.abs(vy) < 0.02 * pk) {
+          off[j] = off[j + 1] = off[j + 2] = 0;
+          vx = vy = vz = 0;
+        } else moving++;
+        vel[j] = vx;
+        vel[j + 1] = vy;
+        vel[j + 2] = vz;
+        sv[q] = vx / pk;
+        sv[q + 1] = vy / pk;
       }
       if (moving || lastMoving) {
         offAttr.needsUpdate = true;
-        alphaAttr.needsUpdate = true;
+        svAttr.needsUpdate = true;
       }
       lastMoving = moving;
 
       flakeMat.uniforms.t.value = t;
       dust.uniforms.t.value = t;
       flakeMat.uniforms.fade.value = 1 - form;
-      if (head && wordsVer !== layoutVersion()) buildWords();
-      if (headSec) {
-        const lv = land.toFixed(2);
-        if (lv !== landed) {
-          landed = lv;
-          headSec.style.setProperty("--land", lv);
+      // at the very end the room itself fades, so the night sky behind the next rooms shows through
+      // where it was, rather than its edge scrolling away
+      const fadeOut = ease(clamp01((fTarget - 6.93) / 0.06)).toFixed(3);
+      if (fadeOut !== lastFade) {
+        lastFade = fadeOut;
+        pin.style.opacity = String(1 - Number(fadeOut));
+      }
+      if (next) {
+        const lv = line.toFixed(3), ld = land.toFixed(3);
+        if (lv !== lastLine) {
+          lastLine = lv;
+          next.style.setProperty("--line", lv);
+        }
+        const hd = headIn.toFixed(3);
+        if (hd !== lastHead) {
+          lastHead = hd;
+          next.style.setProperty("--head", hd);
+        }
+        if (ld !== lastLand) {
+          lastLand = ld;
+          next.style.setProperty("--land", ld);
         }
         const on = land > 0.5;
         if (on !== landedCls) {
           landedCls = on;
-          headSec.classList.toggle("is-landed", on);
+          next.classList.toggle("is-landed", on);
         }
       }
       if (form > 0) {
@@ -802,6 +868,7 @@ export function Lake() {
         // formed: in the middle of the sky, breathing a little
         const s0 = 0.34 * (1 + settle * 0.45) * (1 + Math.sin(t * 0.8) * 0.008 * (1 - travel));
         const c0x = -lookX * 0.01 * (1 - travel), c0y = 0.03 + lookY * 0.006 * (1 - travel);
+        if (head && wordsVer !== layoutVersion()) buildWords();
         // arrived: over the heading, the height of its lines
         let s1 = s0, c1x = c0x, c1y = c0y;
         if (words) {
@@ -812,7 +879,7 @@ export function Lake() {
         }
         mu.form.value = form;
         mu.morph.value = words ? morph : 0;
-        mu.gone.value = words ? land : ease(clamp01((f - 6.4) / 0.4));
+        mu.gone.value = words ? headIn : ease(clamp01((f - 6.5) / 0.3));
         mu.pull.value = Math.sin(Math.PI * Math.min(formIn * 1.1, 1)) * 0.55 + settle * 0.15;
         mu.rot.value = (settle * 0.35 + Math.sin(t * 0.5) * 0.012) * (1 - travel);
         mu.scale.value = s0 * Math.pow(s1 / s0, travel);
@@ -836,6 +903,7 @@ export function Lake() {
       io.disconnect();
       removeEventListener("resize", size);
       removeEventListener("pointermove", onMove);
+      removeEventListener("pointerdown", onDown);
       geo.dispose();
       dust.dispose();
       flakeGeo.dispose();

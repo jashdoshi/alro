@@ -56,7 +56,7 @@ export const site = {
       slug: "sumedh", key: "sumedh", name: "Sumedh Kudav", kind: "Painted portfolio",
       services: ["Art direction", "Design", "Development"],
       summary: "A portfolio set on a painted Marine Drive, where people walk the promenade while you read.",
-      href: "https://sumedhs-portfolio.vercel.app/", shots: ["/deck/sumedh-0.jpg", "/deck/sumedh-1.jpg", "/deck/sumedh-2.jpg"], alt: "Sumedh Kudav portfolio, a painted Marine Drive",
+      href: "https://sumedhs-portfolio.vercel.app/", shots: ["/deck/sumedh-dark.jpg", "/deck/sumedh-1.jpg", "/deck/sumedh-2.jpg"], alt: "Sumedh Kudav portfolio, a painted Marine Drive at night",
     },
   ] as Project[],
 
@@ -89,15 +89,17 @@ export const site = {
 
 export const project = (slug: string) => site.projects.find((p) => p.slug === slug);
 
-/** Every card the stage deals, cut from the projects' own screens. */
+/** Every card the stage deals, cut from the projects' own screens: Coachivaa, Sumedh's portfolio at
+ * night, Araaha and Dheer. */
 const CUTS: Record<string, string[]> = {
-  peak: ["peak-0-0", "peak-0-340", "peak-0-680", "peak-1-0", "peak-1-340", "peak-1-680"],
-  araaha: ["araaha-0-0", "araaha-0-340", "araaha-0-680", "araaha-1-0", "araaha-1-340", "araaha-1-680"],
   coach: ["coach-0-0", "coach-0-340", "coach-0-680", "coach-1-0", "coach-1-340", "coach-1-680"],
-  jash: ["jash-0-340", "m-jash", "jash-0-0", "jash-1-0", "jash-1-340", "jash-2-0", "jash-0-680"],
+  sumedh: ["sumedhd-0-0", "sumedhd-1-1360", "sumedhd-2-1360", "sumedhd-0-1360", "sumedhd-5-680", "sumedhd-1-0", "sumedhd-2-0", "sumedhd-3-1360", "sumedhd-5-0"],
+  araaha: ["araaha-0-0", "araaha-0-340", "araaha-0-680", "araaha-1-0", "araaha-1-340", "araaha-1-680"],
   dheer: ["dheer-0-340", "dheer-1-680", "dheer-2-340", "dheer-0-0", "dheer-1-0", "dheer-2-680", "dheer-0-680", "dheer-1-340", "dheer-2-0"],
-  sumedh: ["sumedh-0-340", "m-sumedh", "sumedh-1-0", "sumedh-2-680", "sumedh-0-0", "sumedh-1-680", "sumedh-2-0", "sumedh-0-680", "sumedh-1-340", "sumedh-2-340"],
 };
+
+/** The projects shown on the home page, in this order. */
+export const featured = ["coachivaa", "sumedh", "araaha", "dheer"];
 
 /** Interleaved so neighbouring cards come from different projects. */
 export const cards: string[] = (() => {
@@ -107,8 +109,14 @@ export const cards: string[] = (() => {
   return out.map((c) => `/cards/${c}.jpg`);
 })();
 
+/** Whose screen each card is: the project slug, in the same order as `cards`. */
+export const cardOwner: string[] = cards.map((c) => {
+  const key = Object.keys(CUTS).find((k) => CUTS[k].some((x) => c === `/cards/${x}.jpg`));
+  return site.projects.find((p) => p.key === key)?.slug ?? "";
+});
+
 /** For each row of the work list, the cards that belong to it. The last row is everyone. */
 export const listCards: number[][] = [
-  ...site.projects.map((p) => CUTS[p.key].map((c) => cards.indexOf(`/cards/${c}.jpg`))),
+  ...site.projects.map((p) => (CUTS[p.key] ?? []).map((c) => cards.indexOf(`/cards/${c}.jpg`))),
   cards.map((_, i) => i),
 ];

@@ -1,51 +1,48 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site, cards, listCards } from "@/content/site";
+import { site, cards, listCards, featured, cardOwner } from "@/content/site";
 import { Stage } from "@/components/p/stage";
-import { ScrollVars } from "@/components/p/scroll";
 import { Rotor } from "@/components/p/rotor";
+import { ScrollVars } from "@/components/p/scroll";
 import { Loader } from "@/components/p/loader";
-import { Distort } from "@/components/p/distort";
-import { SendOut, Swatches, Plans } from "@/components/p/bits";
-import { Nav, Footer } from "@/components/p/chrome";
 import { Lake } from "@/components/e/lake";
+import { Horizon, NightNav, CopyEmail, BuiltGate, ArcCaption } from "@/components/n/night";
+import { Think } from "@/components/n/think";
+import { Stars } from "@/components/n/stars";
 import { SoundToggle } from "@/components/p/loader";
 import { Wordmark } from "@/components/p/marks";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { ScrollRuler, AppRuler } from "@/components/p/ruler";
+import { ScrollRuler } from "@/components/p/ruler";
 import { Reveals, Roll } from "@/components/p/reveal";
 
-const steps = [
-  { n: "01", h: "Understand", p: "Why the business exists, who should feel it, and what has to change when they do." },
-  { n: "02", h: "Design", p: "Beauty with a job to do: type, colour, layout and the one idea the whole site hangs on." },
-  { n: "03", h: "Build", p: "Motion where it means something, speed everywhere else. Built properly, on every screen." },
-  { n: "04", h: "Refine", p: "We test on real phones, sweat the last details and polish until it feels inevitable." },
+const services = [
+  "Marketing websites", "Landing pages & launches", "Brand identity systems", "Product UX & design",
+  "Web applications", "Mobile applications", "E-commerce platforms", "SaaS dashboards",
+  "Custom motion & animation", "3D & interactive experiences", "Design systems", "AI-driven interfaces",
 ];
 
-const chat = [
-  { who: "you", t: "We run a coaching programme for founders. Our site reads like everyone else's." },
-  { who: "alro", t: "Then let's start with what nobody else has. Who's behind the results?" },
-  { who: "you", t: "Real people, real results. We just never show them." },
-  { who: "alro", t: "Then they lead the page. Photographs first, claims second." },
-  { who: "you", t: "Can it still book calls?" },
-  { who: "alro", t: "One button, above the fold. Here's a first direction." },
+const stages = [
+  { h: "Listen", p: "We learn the business, the people it serves and what sets it apart. Most of the work is deciding what to say." },
+  { h: "Shape", p: "Structure, words and a visual direction, shown early as a real page you can scroll, not a mood board." },
+  { h: "Build", p: "Design and development side by side, so the motion and the detail survive all the way to the live site." },
+  { h: "Launch", p: "We ship, watch how people use it and keep refining. The site keeps working long after we hand it over." },
 ];
 
 export default function Home() {
-  const p0 = site.projects[0];
   return (
     <>
       <Loader />
       <SmoothScroll />
       <ScrollVars />
       <Reveals />
-      <Stage cards={cards} lists={listCards} />
-      <Nav />
+      <Stars />
+      <Stage cards={cards} lists={listCards} ground="#000000" />
+      <NightNav />
       <ScrollRuler />
 
       <main>
         {/* the first room, at night: the leaves in dust over a black lake, five scenes, then a ring of light */}
-        <section className="intro" data-f="enter" data-p aria-labelledby="h-intro">
+        <section id="top" className="intro" data-f="enter" data-p aria-labelledby="h-intro">
           <div className="pin" data-scene="0">
             <Lake />
             <header className="enav">
@@ -95,254 +92,118 @@ export default function Home() {
           </div>
         </section>
 
-        {/* what we do: one sentence on the left, everything we make counting down the right */}
-        <section id="what" className="what" data-f="enter" data-p data-steps="12" aria-labelledby="h-what">
-          <div className="pin">
-            <div className="what-l">
-              <span className="what-badge">What we do</span>
-              <h2 id="h-what" className="what-h">From the first thought to the final pixel.</h2>
-              <p className="what-p">We partner with ambitious teams to shape ideas into digital experiences. From distinctive websites and launch experiences to fully fledged digital products, we take things from concept to creation.</p>
-              <p className="what-p what-strong">First, we find what makes you different. Then we make the world see it.</p>
-              <div className="what-btn">
-                <a className="what-more" href="#process">How we think <span aria-hidden="true">↗</span></a>
+        {/* what we do: the mark lies down and becomes the horizon; one thing we make stands on it at a time */}
+        <section id="what" className="hz" data-f="enter" data-p aria-labelledby="h-what">
+          <div className="pin hz-pin">
+            <div className="hz-line" aria-hidden="true" />
+            {/* the way out: the horizon tears open into the white of the next room */}
+            <div className="hz-slit" aria-hidden="true" />
+            <div className="hz-in">
+              <div className="hz-top">
+                <h2 id="h-what" className="hz-h">From the first thought<br />to the final pixel.</h2>
+                <p className="hz-p">We partner with ambitious teams to shape ideas into digital experiences. From distinctive websites and launch experiences to fully fledged digital products, we take things from concept to creation.</p>
+              </div>
+              <Horizon items={services} />
+              <div className="hz-fade hz-fade-l" aria-hidden="true" />
+              <div className="hz-fade hz-fade-r" aria-hidden="true" />
+              <div className="hz-end">
+                <p>First, we find what makes you different. Then we make the world see it.</p>
+                <a className="n-link" href="#approach">How we think <span aria-hidden="true">↗</span></a>
               </div>
             </div>
-            <ol className="what-list">
-                <li data-i="0"><span className="svc-n">(001)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">Marketing Websites</span></li>
-                <li data-i="1"><span className="svc-n">(002)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">Landing Pages &amp; Launches</span></li>
-                <li data-i="2"><span className="svc-n">(003)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">Brand Identity Systems</span></li>
-                <li data-i="3"><span className="svc-n">(004)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">Product UX &amp; Design</span></li>
-                <li data-i="4"><span className="svc-n">(005)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">Web Applications</span></li>
-                <li data-i="5"><span className="svc-n">(006)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">Mobile Applications</span></li>
-                <li data-i="6"><span className="svc-n">(007)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">E-commerce Platforms</span></li>
-                <li data-i="7"><span className="svc-n">(008)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">SaaS Dashboards</span></li>
-                <li data-i="8"><span className="svc-n">(009)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">Custom Motion &amp; Animation</span></li>
-                <li data-i="9"><span className="svc-n">(010)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">3D &amp; Interactive Experiences</span></li>
-                <li data-i="10"><span className="svc-n">(011)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">Design Systems</span></li>
-                <li data-i="11"><span className="svc-n">(012)</span><span className="svc-arr" aria-hidden="true">↪</span><span className="svc-t">AI-Driven Interfaces</span></li>
-            </ol>
           </div>
         </section>
 
-        <section className="some" data-f="enter" aria-labelledby="h-some" data-reveal-group>
-          <h2 id="h-some" className="some-h" data-reveal="heading">A little of what<br />we&rsquo;ve been up to.</h2>
-          <div className="some-row">
-            <p className="some-sub" data-reveal="text">A collection of ideas brought to life, problems turned into possibilities and things we&rsquo;re pretty happy to have made.</p>
-            <p className="some-sub some-dim" data-reveal="text">Different challenges. Different approaches. One thing in common: a reason to exist.</p>
-          </div>
-          <div data-reveal="block">
-            <a className="some-cta" href={`mailto:${site.email}?subject=A%20project%20for%20Alro`}>Have something in mind? Let&rsquo;s make it happen. <span aria-hidden="true">↗</span></a>
+        {/* a white room, a slide to confirm, and the night sweeping in behind it */}
+        <section id="built" className="built" data-f="enter" data-day data-stroke="on" aria-labelledby="h-built">
+          <div className="built-in" data-reveal-group>
+            <h2 id="h-built" className="built-h" data-reveal="heading">What we&rsquo;ve built so far</h2>
+            <BuiltGate />
           </div>
         </section>
 
-        {/* the cards gather into a drum and turn */}
+        {/* the cards, on the night: a ring through a lens */}
+        <section id="cards" className="hero" data-f="hero" data-p aria-labelledby="h-cards">
+          <h2 id="h-cards" className="hero-h">
+            <span className="hero-l">Designed already</span>
+            <span className="hero-r">Now make it <Rotor word="move" every={170} /></span>
+          </h2>
+          <div className="hero-notes">
+            <p>Alro turns a good idea into a site that moves, without sending it through a template.</p>
+            <p>Bring the idea. We&rsquo;ll take it from there.</p>
+          </div>
+        </section>
+
+        {/* they gather into a drum and turn */}
         <section className="drum" data-f="drum" data-p aria-hidden="true">
           <div className="pin" />
         </section>
 
-        {/* they peel off into a wall */}
+        {/* and fly out into a wall */}
         <section className="start" data-f="wall" data-p aria-labelledby="h-start">
           <div className="pin">
             <div className="start-copy" data-reveal-group>
-              <h2 id="h-start" className="h2" data-reveal="heading">Start with<br />the work</h2>
+              <h2 id="h-start" className="h2" data-reveal="heading">Start with<br />the good part</h2>
               <div className="start-notes">
-                <p data-reveal="text">Six sites where design, code and a good business finally speak the same language.</p>
-                <p data-reveal="text">Pick one. Feel how it moves. Then picture yours.</p>
+                <p data-reveal="text">Four sites we designed and built, each made for the people who use it.</p>
+                <p data-reveal="text">Pick one. Feel how it moves. Skip the blank page.</p>
               </div>
               <div data-reveal="block"><a className="btn btn-dark" href="#work"><Roll>See the work</Roll> <span aria-hidden="true">→</span></a></div>
             </div>
           </div>
         </section>
 
-        {/* the list: each row gets its own formation of that project's screens */}
-        <section id="work" className="list" data-f="list" data-p data-steps="7" aria-labelledby="h-work">
+        {/* then they pour down into a vortex */}
+        <section className="spiral" data-f="spiral" data-p aria-hidden="true">
           <div className="pin">
-            <h2 id="h-work" className="visually-hidden">Selected work</h2>
-            <AppRuler target=".list-ol li" />
-            <ol className="list-ol">
-              {site.projects.map((p, i) => (
-                <li key={p.slug} data-i={i}>
-                  <Link href={`/work/${p.slug}`}>
-                    <span className="arr" aria-hidden="true">→</span>
-                    {p.name}
-                  </Link>
-                  <small>{p.kind}</small>
-                </li>
-              ))}
-              <li data-i={6}>
-                <a href="#contact">
-                  <span className="arr" aria-hidden="true">→</span>Yours next
-                </a>
-                <small>Your business, here</small>
-              </li>
-            </ol>
+            <p className="spiral-pill">Every screen we&rsquo;ve made</p>
           </div>
         </section>
 
-        {/* the line runs through the stack */}
-        <section className="marq" data-f="stack" data-p aria-label="Skip the template">
-          <p className="marq-line">
-            Turn the code into a <Rotor word="feeling" every={170} />
-          </p>
-        </section>
-
-        {/* how it runs: one panel, four steps */}
-        <section id="process" className="how" data-f="hide" data-p data-steps="4" aria-labelledby="h-how">
+        {/* and unroll onto a curved wall: the work, one project at a time */}
+        <section id="work" className="arcw" data-f="arc" data-p aria-labelledby="h-work">
           <div className="pin">
-            <div className="how-panel">
-              <div className="ed">
-                <div className="ed-bar">
-                  <span className="ed-dot" />
-                  <span className="ed-dot" />
-                  <span className="ed-dot" />
-                  <span className="ed-tabs">
-                    <b>Desktop</b>
-                    <span>Tablet</span>
-                    <span>Phone</span>
-                  </span>
-                  <span className="ed-url">peakform</span>
-                </div>
-                <div className="ed-board">
-                  <div className="ed-art">
-                    <Image src={p0.shots[0]} alt="Peakform home page on the artboard" width={1280} height={800} sizes="(min-width: 900px) 40vw, 90vw" />
-                    <div className="ed-wire" aria-hidden="true">
-                      <i /><i /><i /><i /><i />
-                    </div>
-                  </div>
-                </div>
-                <div className="ed-strip" aria-hidden="true">
-                  {site.projects.map((p) => (
-                    <img decoding="async" key={p.slug} src={p.shots[0]} alt="" loading="lazy" />
-                  ))}
-                </div>
-              </div>
+            <div className="arcw-top">
+              <h2 id="h-work" className="arcw-h">A little of what we&rsquo;ve been up to.</h2>
+              <p className="arcw-sub">A collection of ideas brought to life, problems turned into possibilities and things we&rsquo;re pretty happy to have made.</p>
             </div>
-            <div className="how-steps" data-reveal-group>
-              <h2 id="h-how" className="how-h">Why first. Everything else after</h2>
-              <ol>
-                {steps.map((s, i) => (
-                  <li key={s.n} data-i={i}>
-                    <span className="num">{s.n}</span>
-                    <h3>{s.h}</h3>
-                    <p data-reveal="text">{s.p}</p>
-                    {i === 1 && <Swatches />}
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <ArcCaption owners={cardOwner} projects={featured.map((slug) => { const p = site.projects.find((x) => x.slug === slug)!; return { slug: p.slug, name: p.name, kind: p.kind, href: p.href }; })} />
           </div>
         </section>
 
-        {/* the panel grows into the lens */}
-        <section className="fin" data-f="hide" data-p aria-labelledby="h-fin">
-          <div className="pin">
-            <div className="fin-panel">
-              <div className="fin-grid">
-                {site.projects.map((p) => (
-                  <img decoding="async" key={p.slug} src={p.shots[0]} alt="" loading="lazy" />
-                ))}
-              </div>
-            </div>
-            <h2 id="h-fin" className="fin-h">
-              <span className="f1"><span className="arr">→</span> Start from what<br />you already have</span>
-              <span className="f2">then<br />make it<br />unmistakably<br /><Rotor word="yours" every={180} /></span>
-            </h2>
+        {/* how we think: one constellation, four branches, the camera travelling down it */}
+        <section id="approach" className="tk hx" data-f="hide" data-p data-day aria-labelledby="h-approach">
+          <h2 id="h-approach" className="visually-hidden">How we think</h2>
+          <div className="pin tk-pin">
+            <Think stages={stages} />
+            <p className="tk-lead">First, we find what makes you different. Then we make the world see it.</p>
           </div>
         </section>
 
-        <section className="dist" data-f="hide" data-p aria-labelledby="h-dist">
-          <div className="pin">
-            <Distort shots={["/deck/jash-0.jpg", "/deck/peak-0.jpg", "/deck/araaha-1.jpg", "/deck/dheer-1.jpg", "/deck/sumedh-0.jpg"]} />
-            <h2 id="h-dist" className="dist-h">Bend the<br />expected</h2>
+        {/* talk */}
+        <section id="contact" className="n-ct n-wrap" data-f="hide" aria-labelledby="h-contact" data-reveal-group>
+          <h2 id="h-contact" className="n-ct-h" data-reveal="heading">Have something in mind?</h2>
+          <p className="n-ct-h2" data-reveal="heading">Let&rsquo;s make it happen.</p>
+          <div className="n-ct-row">
+            <a id="n-mail" className="n-mail" href={`mailto:${site.email}?subject=A%20project%20for%20Alro`}>{site.email}</a>
+            <CopyEmail email={site.email} />
           </div>
-        </section>
-
-        {/* talk to the people who build it */}
-        <section className="chat" data-f="hide" data-p data-steps="7" aria-labelledby="h-chat">
-          <div className="pin">
-            <h2 id="h-chat" className="h2 chat-h" data-reveal="heading">
-              Built by people<br />who care how<br />it <span className="arr">→</span> feels
-            </h2>
-            <div className="chat-notes" data-reveal-group>
-              <p data-reveal="text">No account managers, no handoffs. You talk to the two people designing and building it.</p>
-              <p data-reveal="text">Give us the why. We bring the rest.</p>
-            </div>
-            <div className="chat-card">
-              <div className="chat-top">
-                <span className="chat-ic" aria-hidden="true" />
-                <b>alro</b>
-                <span className="chat-x">×</span>
-                <span>You</span>
-                <em>Example conversation</em>
-              </div>
-              <ol className="chat-log">
-                {chat.map((m, i) => (
-                  <li key={i} className={`msg msg-${m.who}`} style={{ "--i": i } as React.CSSProperties}>{m.t}</li>
-                ))}
-              </ol>
-              <div className="chat-input" aria-hidden="true">Tell us about the business… <span>↑</span></div>
-            </div>
-            <div className="chat-panel">
-              <div className="chat-screen">
-                <Image className="chat-soft" src={p0.shots[0]} alt="" aria-hidden width={1280} height={800} sizes="(min-width: 900px) 45vw, 90vw" />
-                <Image className="chat-sharp" src={p0.shots[0]} alt="A first direction for a founder coaching site" width={1280} height={800} sizes="(min-width: 900px) 45vw, 90vw" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* on every device */}
-        <section className="dev" data-f="hide" data-p aria-labelledby="h-dev">
-          <div className="pin">
-            <h2 id="h-dev" className="h2 dev-h" data-reveal="heading">
-              On every<br /><span className="arr">→</span> device
-            </h2>
-            <div className="phone" aria-hidden="true">
-              <div className="phone-body">
-                <div className="phone-screen">
-                  <img decoding="async" src="/mobile/jash-0.jpg" alt="" />
-                  <img decoding="async" src="/mobile/jash-1.jpg" alt="" />
-                  <img decoding="async" src="/mobile/sumedh-0.jpg" alt="" />
-                </div>
-                <span className="phone-notch" />
-              </div>
-            </div>
-            <div className="dev-notes" data-reveal-group>
-              <p data-reveal="text">Designed on a desktop. Checked on a tablet. Finished on the phone in your customer&rsquo;s hand.</p>
-              <p data-reveal="text">Every site is built responsive from the first line, not squeezed down at the end.</p>
-            </div>
-          </div>
-        </section>
-
-        {/* build it once, ship it everywhere */}
-        <section id="services" className="send" data-f="hide" aria-label="What we ship">
-          <SendOut cards={cards} />
-        </section>
-
-        <section id="plans" className="price" data-f="hide" aria-labelledby="h-price" data-reveal-group>
-          <h2 id="h-price" className="h2 price-h" data-reveal="heading">
-            Pick where to start.<br />We&rsquo;ll scope the rest
-          </h2>
-          <p className="price-sub" data-reveal="block"><span>
-            Every project is quoted to the business, not a template.<br />Tell us what you need and we&rsquo;ll tell you what it takes.</span>
-          </p>
-          <Plans plans={site.plans} email={site.email} />
-        </section>
-
-        {/* the cards come back round the last line */}
-        <section id="contact" className="cta" data-f="cta" aria-labelledby="h-cta" data-reveal-group>
-          <h2 id="h-cta" className="h2 cta-h" data-reveal="heading">
-            Got something<br />worth saying?<br />Make it <Rotor word="felt" every={180} />
-          </h2>
-          <p className="cta-sub" data-reveal="text">An idea, a product, a business with a pulse. We&rsquo;d love to bring it to life.</p>
-          <div className="cta-btns" data-reveal="block">
-            <a className="btn btn-dark" href={`mailto:${site.email}?subject=A%20project%20for%20Alro`}><Roll>Start a project</Roll> <span aria-hidden="true">→</span></a>
-            <a className="btn btn-ghost" href="#work"><Roll>See the work</Roll> <span aria-hidden="true">→</span></a>
-          </div>
+          <p className="n-ct-note">An independent digital studio in {site.city}. We reply within a working day.</p>
         </section>
       </main>
 
-      <Footer />
+      <footer className="n-foot n-wrap">
+        <div className="n-foot-row">
+          <span>&copy; {new Date().getFullYear()} Alro. {site.city}.</span>
+          <nav aria-label="Footer">
+            <a href="#work">Work</a>
+            <a href="#approach">Approach</a>
+            <a href="#contact">Contact</a>
+            <a href="#top">Back to the top</a>
+          </nav>
+        </div>
+        <Wordmark className="n-foot-mark" />
+      </footer>
     </>
   );
 }

@@ -12,11 +12,11 @@ import type { Hand, Home } from "./world";
 import css from "./sky.module.css";
 
 // first screens first: those are the ones that land
-const WORK = ["coachivaa", "araaha", "dheer", "peakform"].map((slug) => site.projects.find((p) => p.slug === slug)!);
-const SHOTS: Shot[] = [...WORK.map((w, i) => ({ src: w.shots[0], owner: i })), ...WORK.flatMap((w, i) => w.shots.slice(1).map((src) => ({ src, owner: i })))];
+export const WORK = ["coachivaa", "araaha", "dheer", "peakform"].map((slug) => site.projects.find((p) => p.slug === slug)!);
+export const SHOTS: Shot[] = [...WORK.map((w, i) => ({ src: w.shots[0], owner: i })), ...WORK.flatMap((w, i) => w.shots.slice(1).map((src) => ({ src, owner: i })))];
 
 /** Only what the site can show. Each one says where to see it. */
-const SERVICES: { name: string; see: string; slug?: string }[] = [
+export const SERVICES: { name: string; see: string; slug?: string }[] = [
   { name: "Launch sites", see: "We built Coachivaa\u2019s.", slug: "coachivaa" },
   { name: "Online stores", see: "We\u2019re building Araaha\u2019s.", slug: "araaha" },
   { name: "Portfolios", see: "Dheer\u2019s is the size of a wall.", slug: "dheer" },
@@ -26,7 +26,7 @@ const SERVICES: { name: string; see: string; slug?: string }[] = [
 ];
 
 /** What happens after launch. We promise the visit and the numbers, never a result. */
-const REVIEWS = [
+export const REVIEWS = [
   "We sit down with you and the heatmap. Where people stop, and where they leave.",
   "Two months of real visitors. What\u2019s working, what isn\u2019t, and what to change first.",
   "By now it isn\u2019t about taste anymore. You can see what your site does for you.",
@@ -44,7 +44,7 @@ const WORDS = [
   ["Day 30."], ["Day 60."], ["Day 90."],
 ];
 
-const STAGES = [
+export const STAGES = [
   { h: "Listen", p: "We learn the business, the people it serves and what sets it apart. Most of the work is deciding what to say." },
   { h: "Shape", p: "Structure, words and a visual direction, shown early as a real page you can scroll, not a mood board." },
   { h: "Build", p: "Design and development side by side, so the motion and the detail survive all the way to the live site." },
@@ -56,12 +56,12 @@ function Cap({ a, b, i, className = "", children }: { a: number; b: number; i?: 
   return <div className={`${css.cap} ${className}`} data-a={a} data-b={b} data-i={i ?? 0}>{children}</div>;
 }
 /** Words that come up one after another. */
-function Say({ children, stop = false }: { children: string; stop?: boolean }) {
+export function Say({ children, stop = false }: { children: string; stop?: boolean }) {
   const words = children.split(" ");
   return <>{words.map((w, i) => <span key={i}><span className={css.wd} style={{ "--i": i } as React.CSSProperties}>{w}{stop && i === words.length - 1 ? <Stop /> : null}</span>{i < words.length - 1 ? " " : ""}</span>)}</>;
 }
 /** Where a full stop belongs. The real one is out in the sky, and flies here. */
-const Stop = () => <><i className={css.stop} data-stop aria-hidden="true" /><span className={css.w}>.</span></>;
+export const Stop = () => <><i className={css.stop} data-stop aria-hidden="true" /><span className={css.w}>.</span></>;
 
 export function SkyPage() {
   const root = useRef<HTMLDivElement>(null);

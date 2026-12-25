@@ -40,6 +40,8 @@ uniform float uBlend, uSeed, uRoad, uSwell, uSplit, uSplit2, uCastOn, uTop, uGlo
 uniform vec4 uGlowRect;
 uniform vec4 uShock[3];          // x, z, radius, strength
 uniform vec4 uLamp[4]; uniform vec3 uLampC[4]; // small lights over the sea: place and strength, colour
+uniform vec3 uBolt;               // lightning inside the cloud: x, z, how bright
+uniform float uUnder, uBot;       // 1 when we are below it all: the slab gets an underside
 uniform int uSteps, uShocks, uLamps; uniform float uBeat; // the first lamp is the full stop; when it beats its light carries further
 
 float rw2(float z){ float w=.62+.115*max(z-uSplit,0.); return w*w; }
@@ -50,6 +52,9 @@ float dens(vec3 p, bool fine){
   if(fine){ f+=.125*noise(q); q=q*2.01; f+=.0625*noise(q); q=q*2.02; f+=.03*noise(q); } else f+=.105;
   float big=noise(vec3(p.x*.12,(p.z-uTravel)*.12,2.5+uT*.05));
   float h=-p.y*1.25-1.02+2.35*f+(big-.5)*uSwell;
+  if(uUnder>.5){ // it hangs: heavy bellies, lit by the city
+    return clamp(min(h,(p.y-uBot-1.05)*1.15+(f-.5)*3.4+(big-.5)*2.4),0.,1.);
+  }
   // whatever has passed: a trough with a lip thrown up either side of it
   vec2 w=vec2(p.x/36.+.5,(p.z+16.)/32.);
   if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){ float k=textureLod(uWake,w,0.).r; h+=(-1.75*k+.42*smoothstep(.01,.20,k)*(1.-smoothstep(.20,.62,k)))*(.45+1.1*f); }
@@ -77,9 +82,10 @@ float shadow(vec3 p){
 void main(){
   vec3 ro=uCam, rd=rayOf(uv);
   vec4 L0=vec4(0.),L1=vec4(0.),L2=vec4(0.);
-  float TOP=uTop; const float BOT=-1.9;
+  float TOP=uTop, BOT=uBot;
   float t0=0.,t1=-1.;
-  if(ro.y>TOP){ if(rd.y<-.0005){ t0=(TOP-ro.y)/rd.y; t1=(BOT-ro.y)/rd.y; } }
+  if(ro.y<BOT){ if(rd.y>.0005){ t0=(BOT-ro.y)/rd.y; t1=(TOP-ro.y)/rd.y; } }
+  else if(ro.y>TOP){ if(rd.y<-.0005){ t0=(TOP-ro.y)/rd.y; t1=(BOT-ro.y)/rd.y; } }
   else { t1=rd.y<0.?(BOT-ro.y)/rd.y:(TOP-ro.y)/max(rd.y,.0005); }
   t1=min(t1,95.);
   if(t1>t0){
@@ -101,6 +107,8 @@ void main(){
         c+=uSunCol*dif*sh*1.05;
         c+=uSunCol*fwd*(1.-d)*.7*sh;
         c*=mix(1.16,.66,d*d);
+        if(uUnder>.5) c=c*.8+vec3(.74,.40,.20)*(.16+.44*(1.-d))*smoothstep(uBot+2.2,uBot+.2,p.y);
+        if(uBolt.z>.002){ vec2 b=p.xz-uBolt.xy; c+=vec3(.62,.70,1.)*uBolt.z*exp(-dot(b,b)*.012)*(.35+.9*(1.-d)); }
         if(uGlow>.001){
           vec2 e=max(abs(p.xy-uGlowRect.xy)-uGlowRect.zw*.9,0.);
           float dist=length(vec3(e,p.z-uGlowZ));
@@ -126,7 +134,7 @@ precision highp float;
 in vec2 uv; out vec4 o;
 ${COMMON}
 uniform sampler2D uV1,uV2;
-uniform float uStars,uDisc,uTime,uPx;
+uniform float uStars,uDisc,uTime,uPx,uCity; uniform vec3 uBolt;
 
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 
@@ -149,6 +157,46 @@ vec3 sky(vec3 rd){
     }
   }
   return c;
+}
+// Mumbai at night from under the cloud: a black bay, the string of lamps round it, and the city going on for ever
+float lamps(vec2 g, float cell, float dens, float px, float seed){
+  vec2 id=floor(g/cell), f=fract(g/cell)-.5; float h=h21(id+seed); if(h>dens) return 0.;
+  vec2 o=(vec2(h21(id+seed+3.1),h21(id+seed+7.7))-.5)*.62; float r=max(.055,px/cell*.75), d=length(f-o);
+  float tw=.75+.25*sin(uTime*(1.+3.*h21(id+1.7))+h*90.);
+  return tw*(.35+.65*h21(id+5.3))*exp(-d*d/(r*r))*min(1.,.0062/(r*r)+.06);
+}
+// how far inland: below zero is water. A round bay, open to the sea on the left
+const vec2 BAY=vec2(-15.,-74.); const float BAYR=47.;
+float shore(vec2 g){ return min(length(g-BAY)-BAYR, g.x+44.+5.*sin(g.y*.06)); }
+const vec3 AIR=vec3(.185,.118,.092); // the glow a city hangs in, on a wet night
+vec3 city(vec3 ro, vec3 rd){
+  float y=min(rd.y,-.0006), t=(ro.y+27.)/-y; vec2 g=ro.xz+rd.xz*t; float px=t*uPx/max(sqrt(-y),.02);
+  vec2 c=g-BAY; float rr=length(c), an=atan(c.y,c.x), sh=shore(g), land=smoothstep(-.5,.5,sh), open=smoothstep(-2.,3.,g.x+44.);
+  float blocks=.25+1.35*smoothstep(.30,.72,fbm2(g*.040+3.)), far=smoothstep(.9,3.2,px);
+  vec3 warm=vec3(1.,.60,.25), cool=vec3(.78,.88,1.), col=vec3(.010,.013,.022);
+  vec2 q=mat2(.92,.39,-.39,.92)*(g+9.*vec2(fbm2(g*.022+7.),fbm2(g*.022+19.))); float w1=max(.20,px);
+  float grid=exp(-pow(abs(fract(q.x/7.)-.5)*7./w1,2.))+exp(-pow(abs(fract(q.y/10.5)-.5)*10.5/w1,2.));
+  float bead=.45+.55*sin((q.x+q.y)*3.1);
+  vec3 near=warm*lamps(g,1.05,.82,px,1.)*3.4+cool*lamps(g,2.3,.34,px,9.)*3.4+warm*lamps(g,.60,.72,px,17.)*2.3+warm*min(grid,1.)*(.10+.26*bead);
+  col+=land*(blocks*mix(near,warm*.46+cool*.07,far)+warm*.045*blocks);
+  // the promenade: its lamps, the light they pour on the road, and the cars
+  float d=rr-BAYR, w=max(.34,px*1.0), arc=an*BAYR, lamp=mix(exp(-pow((fract(arc/3.4)-.5)*3.4/w,2.)),.34,smoothstep(.55,2.2,px));
+  col+=open*(vec3(1.,.82,.52)*(lamp*exp(-pow((d-1.)/w,2.))*3.0*min(1.,.55/w)+.30*exp(-pow((d-2.)/2.2,2.))));
+  float cars=exp(-pow((d-2.3)/max(.16,px*.7),2.))*step(.55,h21(vec2(floor(arc/1.1-uTime*1.6),3.)))*.9*min(1.,.4/max(px,.01)), back=exp(-pow((d-3.2)/max(.16,px*.7),2.))*step(.55,h21(vec2(floor(arc/1.1+uTime*1.4),7.)))*.9*min(1.,.4/max(px,.01));
+  col+=open*(vec3(1.,.95,.85)*cars+vec3(1.,.13,.06)*back);
+  // what the water gives back: each lamp drawn out towards us
+  float in_=max(-sh,0.), rip=.45+1.1*fbm2(vec2(g.x*1.7,g.y*.35)+uTime*.22);
+  col+=(1.-land)*(vec3(1.,.70,.36)*rip*(.34*exp(-max(-d,0.)*.16)+.07*exp(-max(-d,0.)*.035))*smoothstep(-16.,14.,g.x+44.)+vec3(.020,.022,.032));
+  col=mix(col,AIR,1.-exp(-t*.0048));
+  // towers against the glow, three rows deep, their windows still on
+  float hl=length(rd.xz), az=atan(rd.x,-rd.z);
+  for(int i=2;i>=0;i--){ float fi=float(i), D=104.+fi*46., wd=(3.4+fi*.9)/D, id=floor(az/wd), fx=fract(az/wd), h=h21(vec2(id,fi*17.+2.)); vec2 foot=ro.xz+rd.xz/hl*D; if(shore(foot)<4.||t<D/hl*.98) { if(shore(foot)<4.) continue; }
+    float top=3.+13.*h*h+(h>.93?9.:0.), yy=ro.y+27.+rd.y/hl*D, e=uPx*D*.6, m=smoothstep(e,-e,yy-top)*smoothstep(0.,.03,fx-.06)*smoothstep(0.,.03,.94-fx)*step(0.,yy)*step(.28,h);
+    vec2 wv=vec2(fx*10.,yy/.78), wi=floor(wv), wf=abs(fract(wv)-.5); float on=step(.60,h21(wi+vec2(id*13.,fi*5.)));
+    float lit=on*smoothstep(.40,.22,wf.x)*smoothstep(.40,.20,wf.y); vec3 body=mix(vec3(.030,.024,.026),AIR,.34+fi*.20);
+    vec3 b2=body+mix(warm,cool,step(.8,h21(wi+id)))*lit*(.62-fi*.16); if(h>.93) b2+=vec3(1.,.10,.05)*smoothstep(1.0,0.,abs(yy-top+.4))*smoothstep(.10,0.,abs(fx-.5))*(.5+.5*sin(uTime*2.+id));
+    col=mix(col,b2,m); }
+  return col+vec3(.35,.42,.62)*uBolt.z*.16;
 }
 float one(vec2 p,int i){ vec2 d=sdLeaves(p); return i==0?d.r:d.g; }
 
@@ -195,6 +243,7 @@ vec4 leaf(vec3 ro, vec3 rw, int i){
 void main(){
   vec3 rd=rayOf(uv);
   vec3 c=sky(rd);
+  if(uCity>.001){ vec3 under=rd.y<.10?city(uCam,rd):AIR; under=mix(under,mix(AIR,vec3(.060,.045,.045),smoothstep(0.,.35,rd.y))+vec3(.35,.42,.62)*uBolt.z*.16,smoothstep(-.004,.004,rd.y)*step(under.r,AIR.r+.02)); c=mix(c,under,uCity); }
   vec4 l=texture(uV2,uv); c=c*(1.-l.a)+l.rgb;
   if(uLeafC[0].y>-7.){ vec4 k=leaf(uCam,rd,0); c=mix(c,k.rgb,k.a); k=leaf(uCam,rd,1); c=mix(c,k.rgb,k.a); }
   l=texture(uV1,uv); c=c*(1.-l.a)+l.rgb;
@@ -303,6 +352,7 @@ uniform float uT,uAspect,uCrowd,uClear,uCz,uTime,uGrain,uPx,uRush,uDim;
 uniform vec2 uLook; uniform vec3 uSunCol;
 uniform vec4 uRing[3]; // where on screen, how far out, how strong
 uniform vec4 uPtr;     // where on screen, how it is moving
+uniform float uRain, uBeat, uBoltF; uniform vec4 uIris; uniform vec4 uVeil; // rain; the red cut: where, how far open; a wash of cloud
 uniform vec4 uDot;     // the full stop: where on screen, its size. It is warm, so the near cloud thins around it
 
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -364,6 +414,17 @@ void main(){
     c=mix(c,inside,white*(1.-open*step(.5,uCrowd)));
   }
   c+=glint*(uSunCol*.10+.05);
+  if(uRain>.002){ // three sheets of it, each lit by whatever is near: the city, the lightning, the heart
+    float heart=uBeat*exp(-length(s-uDot.xy)*1.15), lit=.26+uBoltF*1.3; float rn=0.;
+    for(int i=0;i<3;i++){ float fi=float(i), sc=9.+fi*9.; vec2 q=s; q.x+=q.y*(.09+.02*fi); q=q*vec2(sc,sc*.13)+vec2(fi*7.3,uTime*(3.1-fi*.55)*1.9);
+      vec2 id=floor(q), f=fract(q); float h=h21(id+fi*31.); if(h>.46) continue; float x=abs(f.x-.2-.6*h21(id+4.4)); float th=max(.030,uPx*sc*.9);
+      rn+=smoothstep(th,0.,x)*smoothstep(0.,.35,f.y)*smoothstep(1.,.75,f.y)*(1.-fi*.24)*(.4+.6*h21(id+9.)); }
+    c+=rn*uRain*(vec3(.50,.58,.74)*lit+vec3(1.,.30,.17)*heart*1.5);
+  }
+  if(uVeil.a>.001) c=mix(c,uVeil.rgb*(.94+.12*fbm2(s*1.3+uTime*.05)),uVeil.a);
+  if(uIris.w>.001){ // the cut: the full stop comes up until it is all there is
+    vec2 d=s-uIris.xy; float a=(1.-uIris.w)*.9, cs=cos(a), sn=sin(a); d=mat2(cs,-sn,sn,cs)*d; float z=max(abs(d.x),abs(d.y))-uIris.z;
+    c=mix(c,vec3(1.,.29,.17)*(1.03-.05*length(s-uIris.xy)),smoothstep(uPx*2.,-uPx*2.,z)); }
   c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.6);
   // the cloud nearest us lies in shade: the words down here have to be read
   if(uDim>0.){ float k=uDim*smoothstep(uAspect<.85?.62:.42,uAspect<.85?.22:.04,uv.y+.05*(fbm2(s*1.6+uT*.02)-.5)); c=mix(c,c*c*vec3(.70,.76,.90)+vec3(.0,.012,.03),k); }

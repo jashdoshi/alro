@@ -11,6 +11,13 @@ export type SkyState = {
   speed: number; road: number; swell: number; crowd: number; open: number; cz: number; orbit: number;
   flock: number; lead: number; leadUp: number; side: number; roll: number;
   dim: number; // how far the near cloud falls into shade, so the words over it can be read
+  // only the film uses these
+  pf?: number;            // the lens the words were set for, so a longer lens really brings them closer
+  under?: number; city?: number; rain?: number; bolt?: [number, number, number]; bot?: number;
+  iris?: [number, number, number, number]; veil?: [number, number, number, number];
+  drop?: boolean;         // the letters fall out of the cloud above instead of climbing out of the one below
+  run?: number;           // how fast the full stop spins as it rolls
+  hold?: boolean;         // after a cut, find the words already standing
   heart: number; beat: number; // is the full stop beating, and how bright it is right now
 };
 export type Shot = { src: string; owner: number };
@@ -246,11 +253,14 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
 
   /** the word's size and place on this screen */
   const place = (s: SkyState): { at: Place; stop: Home } => {
-    const L = layouts[Math.max(0, s.word)], D = Math.max(1, 10 - s.z), a = W / H, hw = (D / s.fov) * a * 0.92, hh = D / s.fov;
+    const L = layouts[Math.max(0, s.word)], D = Math.max(1, 10 - s.z), a = W / H, pf = s.pf ?? s.fov, hw = (D / pf) * a * 0.92, hh = D / pf;
     const em = Math.min(s.wide / L.width, (2 * hw) / L.width, (hh * 2 * s.tall) / (0.78 + (L.lines - 1) * 0.9));
     const pl = { cx: 0, base: s.base, em, z: s.z };
     const st = L.stop; return { at: pl, stop: st ? { x: (st.x - L.width / 2) * em, y: s.base + (L.lines - 1 - st.line) * 0.9 * em + st.side * 0.72 * em, z: s.z + 0.12, side: st.side * em, key: "w" + s.word } : null };
   };
+
+  /** where a landed screen hangs, and how wide it is */
+  const leadAt = (s: SkyState): [number, number, number, number] => { const a = W / H, D = 10 - 2.2, pf = s.pf ?? s.fov, hw = (D / pf) * a, w = Math.min(10.4, hw * 1.86, ((D / pf) * 2 * 0.565) / 0.625); return [a > 1 ? s.side * 0.35 : 0, a < 0.85 ? 3.0 : 0.05 + w * 0.3125, 2.2, w]; };
 
   const bind = (u: number, t: WebGLTexture, kind: number = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(kind, t); };
   const common = (g: Prog, s: SkyState) => {
@@ -268,10 +278,10 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
   const drawWords = (s: SkyState, flat: boolean) => {
     let any = false;
     world.words.forEach((w) => {
-      const { em, base } = w.at, L = w.layout, order = L.letters.map((_, i) => i).filter((i) => w.b[i].y > base - 0.75 * em - 0.6).sort((a, b) => w.b[a].z - w.b[b].z);
+      const { em, base } = w.at, L = w.layout, order = L.letters.map((_, i) => i).filter((i) => (w.drop ? w.b[i].y < base + 7 : w.b[i].y > base - 0.75 * em - 0.6)).sort((a, b) => w.b[a].z - w.b[b].z);
       if (!order.length) return;
       if (!any) { any = true; solid(glyph, s, flat); gl.bindVertexArray(none); bind(2, letters); gl.uniform1i(glyph.u("uAtlas"), 2); gl.uniform4f(glyph.u("uHeart"), world.dot.b.x, world.dot.b.y, world.dot.b.z, flat ? 0 : s.beat); }
-      const n = flat ? 1 : small ? 5 : 9; gl.uniform1i(glyph.u("uSheets"), n); gl.uniform1f(glyph.u("uDeep"), flat ? 0 : 0.11 * em);
+      const n = flat ? 1 : s.pf ? 14 : small ? 5 : 9; gl.uniform1i(glyph.u("uSheets"), n); gl.uniform1f(glyph.u("uDeep"), flat ? 0 : 0.11 * em);
       for (const i of order) {
         const l = L.letters[i], b = w.b[i], c = at.cut[l.ch];
         gl.uniform3f(glyph.u("uPos"), b.x, b.y, b.z); gl.uniformMatrix3fv(glyph.u("uRot"), false, euler(b.rx, b.ry, b.rz));
@@ -321,7 +331,10 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
     pick(nx: number, ny: number) {
       let best = -1, bd = 1e9; for (const c of world.cards) { if (c.lead) continue; const p = toScreen(c.b.x, c.b.y, c.b.z), r = c.w * p.k * 0.6, d = Math.hypot((nx - p.x) * (W / H), ny - p.y); if (d < r && c.b.z > -20 && -c.b.z < bd) { bd = -c.b.z; best = shots[c.layer].owner; } } return best;
     },
-    place, quality(nq: number, cap: number) { if (Math.abs(nq - q) > 0.01 || cap !== dprCap) { q = nq; dprCap = cap; size(); } },
+    place, leadAt,
+    /** a cut: nothing of the last shot may show in the next, not even in the cloud's memory */
+    cut() { fresh = 2; world.cut(); lastW = null; },
+    quality(nq: number, cap: number) { if (Math.abs(nq - q) > 0.01 || cap !== dprCap) { q = nq; dprCap = cap; size(); } },
     get q() { return q; }, get cap() { return dprCap; }, size,
     /** milliseconds a frame really costs, by making the graphics card finish it */
     cost(n: number) { if (!cur) return 0; const px = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { this.draw(cur, 0.016, [0, 0], { on: false, nx: 0, ny: 0, vx: 0, vy: 0, speed: 0, at: () => ({ x: 0, y: 0 }) }, 0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t) / n; },
@@ -334,8 +347,8 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
     /** move the air and everything in it. fly: how far the scroll has carried us forward */
     move(s: SkyState, dt: number, fly: number, home: Home, lean: number, hand: Hand) {
       wind += dt * s.speed; clock += dt; const go = dt * 0.75 * s.speed + (s.speed < 0.02 ? 0 : fly); travel += go; shift += (go / 32) * wake.h;
-      const pl = place(s), a = W / H, D = 10 - 2.2, hw = (D / s.fov) * a, lead = Math.min(10.4, hw * 1.86, ((D / s.fov) * 2 * 0.565) / 0.625);
-      world.step(dt, { word: s.word, up: s.up, at: pl.at, calm: 0, mark: s.mark, fold: s.fold, lean, flock: s.flock, lead: s.lead, leadUp: s.leadUp, leadAt: [a > 1 ? s.side * 0.35 : 0, a < 0.85 ? 3.0 : 0.05 + lead * 0.3125, 2.2, lead], home, roll: s.roll, floor: s.crowd > 0.4 && s.open < 0.6 ? -50 : 0.12, clock: s.speed < 0.02 ? 0 : 1, edge: a / s.fov }, hand);
+      const pl = place(s);
+      world.step(dt, { word: s.word, up: s.up, at: pl.at, calm: 0, mark: s.mark, fold: s.fold, lean, flock: s.flock, lead: s.lead, leadUp: s.leadUp, leadAt: leadAt(s), home, drop: s.drop, run: s.run, hold: s.hold, roll: s.roll, floor: (s.crowd > 0.4 && s.open < 0.6) || s.under ? -50 : 0.12, clock: s.speed < 0.02 ? 0 : 1, edge: W / H / s.fov }, hand);
       for (const p of world.splashes) stir(p.x, p.z, 1.0 + p.k * 0.7, 0.55 * p.k + 0.2); world.splashes.length = 0;
       const g = world.gust; if (g.x > -14 && g.x < 14 && s.speed > 0.05) stir(g.x, g.z + Math.sin(g.x * 0.6) * 0.8, 0.8, 0.20);
       const dd = world.dot; if ((dd.mode === "free" || s.roll >= 0) && dd.b.y < 0.7) stir(dd.b.x, dd.b.z, 0.8, 0.4);
@@ -368,7 +381,7 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
         b.t.forEach((t, i) => { bind(3 + i, t); gl.uniform1i(clouds.u("uP" + i), 3 + i); });
         bind(6, wake.t); gl.uniform1i(clouds.u("uWake"), 6); gl.uniform1i(clouds.u("uCast"), 7); bind(8, stack, gl.TEXTURE_2D_ARRAY); gl.uniform1i(clouds.u("uShots"), 8);
         gl.uniform1f(clouds.u("uBlend"), fresh > 0 ? 1 : Math.min(1, 0.16 + dt * 4 + rush * 3)); gl.uniform1f(clouds.u("uSeed"), still ? 1 : idx % 64);
-        gl.uniform1f(clouds.u("uRoad"), s.road); gl.uniform1f(clouds.u("uSwell"), s.swell); gl.uniform1f(clouds.u("uSplit"), s.z); gl.uniform1f(clouds.u("uSplit2"), s.mark[3]); gl.uniform1f(clouds.u("uCastOn"), lettersOut ? 1 : 0);
+        gl.uniform1f(clouds.u("uRoad"), s.road); gl.uniform1f(clouds.u("uSwell"), s.swell); gl.uniform1f(clouds.u("uSplit"), s.z); gl.uniform1f(clouds.u("uSplit2"), s.mark[3]); gl.uniform1f(clouds.u("uCastOn"), lettersOut && !s.under ? 1 : 0);
         const live = shocks.map((k) => [k.x, k.z, k.r, k.k * Math.exp(-k.t * 1.35)]); while (live.length < 3) live.push([0, 0, 0, 0]);
         gl.uniform4fv(clouds.u("uShock"), live.flat()); gl.uniform1i(clouds.u("uShocks"), shocks.length); gl.uniform1f(clouds.u("uTop"), 1.65 + 0.95 * Math.min(1, live.reduce((m, k) => Math.max(m, k[3]), 0)));
         gl.uniform1f(clouds.u("uGlow"), leadCard && s.leadUp > 0 ? Math.min(1, leadCard.w / 9) * (1 - Math.min(1, Math.abs(leadCard.b.z - 2.2) / 6)) : 0);
@@ -378,12 +391,12 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
         if (world.dot.mode !== "wait" && s.crowd < 0.5) lamps.push({ p: [world.dot.b.x, world.dot.b.y, world.dot.b.z, 0.34 + world.dot.hot * 0.4 + s.beat * 1.7], c: [1, 0.24, 0.1] });
         if (s.flock > 0.05) for (const c of [...world.cards].filter((k) => !k.lead && k.b.z > -14).sort((x, y) => y.b.z - x.b.z).slice(0, small ? 1 : 3)) lamps.push({ p: [c.b.x, Math.min(c.b.y, 2.0), c.b.z, 0.8], c: tint[c.layer] });
         gl.uniform1i(clouds.u("uLamps"), lamps.length); gl.uniform1f(clouds.u("uBeat"), s.beat); if (lamps.length) { const p = lamps.flatMap((l) => l.p), c = lamps.flatMap((l) => l.c); while (p.length < 16) p.push(0); while (c.length < 12) c.push(0); gl.uniform4fv(clouds.u("uLamp"), p); gl.uniform3fv(clouds.u("uLampC"), c); }
-        gl.uniform1i(clouds.u("uSteps"), 72);
+        gl.uniform1i(clouds.u("uSteps"), 72); gl.uniform1f(clouds.u("uUnder"), s.under ?? 0); gl.uniform1f(clouds.u("uBot"), s.bot ?? -1.9); gl.uniform3fv(clouds.u("uBolt"), s.bolt ?? [0, 0, 0]);
         gl.drawArrays(gl.TRIANGLES, 0, 3); if (fresh > 0) fresh--;
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, sceneF); gl.viewport(0, 0, W, H); common(behind, s);
         bind(3, a.t[1]); gl.uniform1i(behind.u("uV1"), 3); bind(4, a.t[2]); gl.uniform1i(behind.u("uV2"), 4);
-        gl.uniform1f(behind.u("uStars"), s.light.stars); gl.uniform1f(behind.u("uDisc"), s.light.disc); gl.uniform1f(behind.u("uTime"), still ? 0 : clock); gl.uniform1f(behind.u("uPx"), 2 / (s.fov * H));
+        gl.uniform1f(behind.u("uCity"), s.city ?? 0); gl.uniform3fv(behind.u("uBolt"), s.bolt ?? [0, 0, 0]); gl.uniform1f(behind.u("uStars"), s.light.stars); gl.uniform1f(behind.u("uDisc"), s.light.disc); gl.uniform1f(behind.u("uTime"), still ? 0 : clock); gl.uniform1f(behind.u("uPx"), 2 / (s.fov * H));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         // the things, far to near
@@ -406,6 +419,7 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
       bind(0, noise); gl.uniform1i(final.u("uNoise"), 0); bind(2, sceneT); gl.uniform1i(final.u("uScene"), 2); bind(3, (need ? a : b).t[0]); gl.uniform1i(final.u("uV0"), 3); bind(6, mask.t); gl.uniform1i(final.u("uMask"), 6); bind(7, site); gl.uniform1i(final.u("uSite"), 7);
       gl.uniform1f(final.u("uT"), wind); gl.uniform1f(final.u("uAspect"), W / H); gl.uniform1f(final.u("uCrowd"), s.crowd); gl.uniform1f(final.u("uClear"), s.open > 0.995 ? 1 : 0); gl.uniform1f(final.u("uCz"), s.cz);
       gl.uniform1f(final.u("uTime"), still ? 0 : clock); gl.uniform1f(final.u("uGrain"), s.speed < 0.02 ? 0 : 1); gl.uniform1f(final.u("uPx"), 2 / (s.fov * H)); gl.uniform1f(final.u("uRush"), rush); gl.uniform1f(final.u("uDim"), s.dim);
+      gl.uniform1f(final.u("uRain"), s.rain ?? 0); gl.uniform1f(final.u("uBeat"), s.beat); gl.uniform1f(final.u("uBoltF"), s.bolt?.[2] ?? 0); gl.uniform4fv(final.u("uIris"), s.iris ?? [0, 0, 0, 0]); gl.uniform4fv(final.u("uVeil"), s.veil ?? [0, 0, 0, 0]);
       gl.uniform2f(final.u("uLook"), look[0], look[1]); gl.uniform3fv(final.u("uSunCol"), s.light.sunCol);
       const rings = shocks.map((k) => [(k.nx * 2 - 1) * (W / H), 1 - k.ny * 2, k.t * 1.7, k.nx || k.ny ? k.k * Math.exp(-k.t * 2.4) : 0]); while (rings.length < 3) rings.push([0, 0, 0, 0]); gl.uniform4fv(final.u("uRing"), rings.flat());
       { const d = world.dot, q = toScreen(d.b.x, d.b.y, d.b.z); gl.uniform4f(final.u("uDot"), (q.x * 2 - 1) * (W / H), 1 - q.y * 2, Math.max(0.01, d.side * q.k), d.mode === "wait" || s.crowd > 0.4 ? 0 : 1); }

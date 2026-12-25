@@ -3,7 +3,7 @@ import type { Light, SkyState, V3 } from "./engine";
 /* What the sky does at every point of the scroll. One smoothed number in, one state out, so it runs
    the same forwards and backwards. */
 
-const L = (zen: V3, hor: V3, sunCol: V3, lit: V3, shade: V3, stars = 0, disc = 1): Light => ({ zen, hor, sunCol, lit, shade, stars, disc });
+export const L = (zen: V3, hor: V3, sunCol: V3, lit: V3, shade: V3, stars = 0, disc = 1): Light => ({ zen, hor, sunCol, lit, shade, stars, disc });
 export const LIGHT = {
   dawn: L([0.13, 0.34, 0.58], [1.0, 0.80, 0.56], [1.0, 0.52, 0.20], [0.96, 0.88, 0.80], [0.30, 0.41, 0.54]),
   noon: L([0.02, 0.29, 0.63], [0.66, 0.86, 0.96], [0.58, 0.56, 0.49], [0.83, 0.91, 0.99], [0.30, 0.49, 0.68], 0, 0),
@@ -19,10 +19,10 @@ export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const mix3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-const blend = (a: Light, b: Light, t: number): Light => ({ zen: mix3(a.zen, b.zen, t), hor: mix3(a.hor, b.hor, t), sunCol: mix3(a.sunCol, b.sunCol, t), lit: mix3(a.lit, b.lit, t), shade: mix3(a.shade, b.shade, t), stars: mix(a.stars, b.stars, t), disc: mix(a.disc, b.disc, t) });
+export const blend = (a: Light, b: Light, t: number): Light => ({ zen: mix3(a.zen, b.zen, t), hor: mix3(a.hor, b.hor, t), sunCol: mix3(a.sunCol, b.sunCol, t), lit: mix3(a.lit, b.lit, t), shade: mix3(a.shade, b.shade, t), stars: mix(a.stars, b.stars, t), disc: mix(a.disc, b.disc, t) });
 const between = (a: Key, b: Key, t: number) => blend(LIGHT[a], LIGHT[b], clamp(t));
 /** azimuth from straight ahead (right is positive) and height above the horizon, in radians */
-const sun = (az: number, el: number): V3 => [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)];
+export const sun = (az: number, el: number): V3 => [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)];
 
 /** which words stand in the sky, by their place in WORDS (sky.tsx): wide screen first, then tall */
 export const P = { hero: 0, see: 2, design: 4, people: 6, more: 8, pulse: 10, made: 12, day: 18 };

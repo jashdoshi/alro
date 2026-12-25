@@ -11,7 +11,7 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 export type Letter = { ch: string; line: number; x: number; w: number };
 export type Layout = { letters: Letter[]; width: number; lines: number; stop: { x: number; line: number; side: number } | null };
 export type Place = { cx: number; base: number; em: number; z: number };
-export type Word = { layout: Layout; b: Body[]; under: boolean[]; hit: number[]; at: Place; up: number; stopUp: boolean };
+export type Word = { layout: Layout; b: Body[]; under: boolean[]; hit: number[]; at: Place; up: number; stopUp: boolean; drop: boolean };
 export type Card = { b: Body; w: number; vw: number; bx: number; by: number; tap: { u: number; v: number; t: number } | null; layer: number; owner: number; lead: boolean };
 export type Hand = { on: boolean; nx: number; ny: number; vx: number; vy: number; at: (z: number) => { x: number; y: number }; speed: number };
 export type Home = { x: number; y: number; z: number; side: number; key: string } | null;
@@ -50,7 +50,7 @@ const square = (m: number[]): V3 => {
 };
 
 export function createWorld(words: Layout[], shots: { layer: number; owner: number }[], small: boolean, still: boolean) {
-  const W: Word[] = words.map((layout) => ({ layout, b: layout.letters.map((_, i) => ({ ...body(0, -9, 0), rx: -1.2, rz: (rnd(i, 3) - 0.5) * 1.4 })), under: layout.letters.map(() => true), hit: layout.letters.map(() => 0), at: { cx: 0, base: 0, em: 1, z: 2 }, up: 0, stopUp: false }));
+  const W: Word[] = words.map((layout) => ({ layout, b: layout.letters.map((_, i) => ({ ...body(0, -9, 0), rx: -1.2, rz: (rnd(i, 3) - 0.5) * 1.4 })), under: layout.letters.map(() => true), hit: layout.letters.map(() => 0), at: { cx: 0, base: 0, em: 1, z: 2 }, up: 0, stopUp: false, drop: false }));
   const leaves = [body(0, -8, -4), body(0, -8, -4)];
   leaves[0].ry = -1.9; leaves[1].ry = 2.1;
   const wet = [true, true];
@@ -77,7 +77,16 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
     }
   };
 
+  const where = (i: number, small_: boolean, far: number) => { // a flying screen's place in the ring right now
+    const a = (i / n) * 6.283 + t * 0.17 + rnd(i, 11) * 0.5, rx = small_ ? 6.4 : 12.5;
+    return { a, x: Math.cos(a) * rx, z: -8.5 + Math.sin(a) * 7.4 - far * 60, y: 4.7 + Math.sin(a * 2 + i * 1.3) * 1.5 + rnd(i, 12) * 2.2 - (small_ ? -0.6 : 0) + far * 6 };
+  };
+  let cutting = false;
+  const rest = (b: Body) => { b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; };
+
   return {
+    /** the next step finds everything already where the new shot wants it */
+    cut() { cutting = true; },
     words: W, leaves, cards, dot, splashes, press, splash,
     get shocks() { return shocks; },
     /** true if the hand is on the full stop */
@@ -94,9 +103,21 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
       dot.w = [-vy * 0.5 * c, vx * 0.5 * c, -vx * 0.35 * c];
     },
     step(dtAll: number, s: {
-      word: number; up: number; at: Place; calm: number; mark: V3 & number[] | number[]; fold: number; lean: number; flock: number; lead: number; leadUp: number; leadAt: [number, number, number, number]; home: Home; roll: number; floor: number; clock: number; edge: number;
+      word: number; up: number; at: Place; calm: number; mark: V3 & number[] | number[]; fold: number; lean: number; flock: number; lead: number; leadUp: number; leadAt: [number, number, number, number]; home: Home; roll: number; floor: number; clock: number; edge: number; drop?: boolean; run?: number; hold?: boolean;
     }, hand: Hand) {
       const steps = Math.max(1, Math.ceil(dtAll / 0.0125)), dt = dtAll / steps;
+      if (cutting) {
+        cutting = false; shocks = [];
+        W.forEach((w, wi) => {
+          const on = wi === s.word, set = !!(on && s.hold && s.up > 0.9); if (on) { w.at = s.at; w.drop = !!s.drop; }
+          const { cx, base, em, z } = w.at, L = w.layout, away = w.drop ? base + 8 : base - L.lines * em - 1.6;
+          w.up = set ? 1 : 0; w.stopUp = set;
+          L.letters.forEach((l, i) => { const b = w.b[i]; rest(b); b.x = cx + (l.x + l.w / 2 - L.width / 2) * em; b.z = z; b.y = set ? base + (L.lines - 1 - l.line) * LEAD * em + 0.35 * em : away; b.rx = set ? 0 : -1.3; b.ry = b.rz = 0; w.under[i] = !set; w.hit[i] = 0; });
+        });
+        const [mx, my, ms, mz] = s.mark as number[]; leaves.forEach((b, i) => { rest(b); b.x = mx + PIVOT[i][0] * ms; b.z = mz; b.y = my > -6 ? my + PIVOT[i][1] * ms : my < -20 ? my : -9; b.rx = b.rz = 0; b.ry = 0; });
+        cards.forEach((c, i) => { const b = c.b, lead = s.leadUp > 0.02 && c.owner === s.lead && c.owner >= 0; rest(b); c.vw = 0; if (lead) { [b.x, b.y, b.z, c.w] = s.leadAt; b.rx = b.ry = b.rz = 0; } else { const p = where(i, small, 1 - s.flock); b.x = p.x; b.y = p.y; b.z = p.z; b.ry = Math.cos(p.a) * -0.75; } });
+        if (s.home && dot.mode !== "held") { const b = dot.b; rest(b); b.x = s.home.x; b.y = s.home.y; b.z = s.home.z; dot.side = s.home.side; dot.mode = "home"; dot.key = s.home.key; }
+      }
       for (let q = 0; q < steps; q++) {
         t += dt * s.clock;
         for (const k of shocks) { k.was = k.r; k.t += dt; k.r = k.t * 10.5; }
@@ -107,14 +128,14 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
 
         // ---- letters
         W.forEach((w, wi) => {
-          const on = wi === s.word; w.up = on ? s.up : 0; if (on) w.at = s.at;
+          const on = wi === s.word; w.up = on ? s.up : 0; if (on) { w.at = s.at; w.drop = !!s.drop; }
           const { cx, base, em, z } = w.at, L = w.layout, m = L.letters.length, p = hand.at(z);
           let all = on;
           L.letters.forEach((l, i) => {
             const b = w.b[i], up = w.up > 0.05 + (0.7 * i) / Math.max(m, 1);
             if (!up) all = false;
-            const hx = cx + (l.x + l.w / 2 - L.width / 2) * em, stand = base + (L.lines - 1 - l.line) * LEAD * em + 0.35 * em, away = base - L.lines * em - 1.6;
-            if (!up && b.y < away + 0.4) { b.x = hx; b.y = away; b.z = z; b.vx = b.vy = b.vz = 0; b.rx = -1.3; b.rz = (rnd(i, 3) - 0.5) * 1.6; b.ry = (rnd(i, 4) - 0.5); b.wx = b.wy = b.wz = 0; w.hit[i] = 0; if (!up) return; }
+            const hx = cx + (l.x + l.w / 2 - L.width / 2) * em, stand = base + (L.lines - 1 - l.line) * LEAD * em + 0.35 * em, away = w.drop ? base + 8 : base - L.lines * em - 1.6;
+            if (!up && (w.drop ? b.y > away - 0.4 || Math.abs(b.y - away) > 14 : b.y < away + 0.4)) { b.x = hx; b.y = away; b.z = z; b.vx = b.vy = b.vz = 0; b.rx = -1.3; b.rz = (rnd(i, 3) - 0.5) * 1.6; b.ry = (rnd(i, 4) - 0.5); b.wx = b.wy = b.wz = 0; w.hit[i] = 0; if (!up) return; }
             const bob = s.clock < 0.1 ? 0 : Math.sin(t * 1.35 + i * 0.85) * 0.03 * em;
             pull(b, "x", "vx", hx, 58, 7, dt); pull(b, "z", "vz", z, 52, 7.5, dt);
             pull(b, "y", "vy", up ? stand + bob : away, up ? 46 : 26, up ? 5.4 : 5, dt);
@@ -129,7 +150,7 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
             waves(b, i, 0.6);
             if (b.x > g0 && b.x <= gust.x) { b.vx += 1.7 * gust.k; b.wy += 2.6 * gust.k; b.vy += 0.6 * gust.k; }
             const under = b.y - 0.35 * em < base - 0.35;
-            if (under !== w.under[i]) { splash(b.x, z, up ? 0.85 : 0.6); w.under[i] = under; }
+            if (under !== w.under[i]) { if (!w.drop) splash(b.x, z, up ? 0.85 : 0.6); w.under[i] = under; }
           });
           w.stopUp = all && w.up > 0.8;
         });
@@ -138,7 +159,7 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
         const [mx, my, ms, mz] = s.mark as number[], shown = my > -6, hp = hand.at(mz);
         leaves.forEach((b, i) => {
           const sg = i ? 1 : -1, tx = mx + PIVOT[i][0] * ms, ty = my + PIVOT[i][1] * ms;
-          if (!shown && b.y < -7) { b.x = tx; b.z = mz; b.vx = b.vy = b.vz = 0; b.ry = sg * 2.2; b.rx = -0.7; return; }
+          if (!shown && b.y < -7) { if (my < -20) b.y = my; b.x = tx; b.z = mz; b.vx = b.vy = b.vz = 0; b.ry = sg * 2.2; b.rx = -0.7; return; }
           pull(b, "x", "vx", tx + Math.sin(t * 0.5 + i) * 0.05, 15, 4.4, dt); pull(b, "z", "vz", mz, 15, 4.4, dt); pull(b, "y", "vy", shown ? ty + Math.sin(t * 0.8 + i * 1.9) * 0.07 : -9, shown ? 13 : 7, shown ? 3.5 : 3.4, dt);
           const sway = still ? 0 : Math.sin(t * 0.62 + i * 1.5) * 0.20 + Math.sin(t * 1.7 + i * 3) * 0.05;
           pull(b, "ry", "wy", sway + hand.nx * 0.34 + sg * s.fold * 1.35, 12, 1.9, dt);
@@ -194,7 +215,9 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
           const w = W[s.word]; if (w && w.up > 0.3) w.layout.letters.forEach((l, i) => { const o = w.b[i], em = w.at.em, ex = Math.max(0, Math.abs(b.x - o.x) - l.w * em * 0.42), ey = Math.max(0, Math.abs(b.y - o.y) - 0.34 * em); if (Math.abs(b.z - o.z) < 0.9 && Math.hypot(ex, ey) < D.side * 0.6) { o.vx += b.vx * 0.55; o.vy += b.vy * 0.4 + 1; o.vz -= 2; o.wz -= b.vx * 0.5; o.wy += b.vx * 0.4; if (Math.abs(b.x - o.x) / (l.w + 0.01) > Math.abs(b.y - o.y)) { b.x += Math.sign(b.x - o.x) * 0.06; b.vx = Math.sign(b.x - o.x) * Math.abs(b.vx) * 0.55; } else { b.y += Math.sign(b.y - o.y) * 0.06; b.vy = Math.sign(b.y - o.y) * (Math.abs(b.vy) * 0.55 + 1); } w.hit[i] = 1; } });
           if (D.t > 2.6 || b.y < s.floor - 6) hop(1.05);
         } else if (h) {
-          if (s.home && s.home.key !== D.key) { D.key = s.home.key; hop(clamp(0.55 + Math.hypot(h.x - b.x, h.y - b.y) * 0.05, 0.55, 1.05)); }
+          if (s.home && s.home.key[0] === "~") { D.key = s.home.key; if (D.mode === "hop") D.mode = "home"; } // carried by the shot: no hopping
+          else if (s.home && D.mode === "home" && D.key[0] === "~" && s.home.key !== D.key && Math.hypot(h.x - b.x, h.y - b.y, h.z - b.z) < 0.9) { D.key = s.home.key; D.hot = 1; press(b.x, b.y, b.z, 0.3); } // the shot put it down where it belongs
+          else if (s.home && s.home.key !== D.key) { D.key = s.home.key; hop(clamp(0.55 + Math.hypot(h.x - b.x, h.y - b.y) * 0.05, 0.55, 1.05)); }
           if (D.mode === "hop") {
             const u = Math.min(1, D.t / D.T), e = u * u * (3 - 2 * u), ox = b.x, oy = b.y;
             b.x = D.from[0] + (h.x - D.from[0]) * e; b.y = D.from[1] + (h.y - D.from[1]) * (D.H < 1 ? u * u : e) + 4 * D.H * u * (1 - u); b.z = D.from[2] + (h.z - D.from[2]) * e;
@@ -203,8 +226,9 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
             else if (u > 0.6) spin = false;
           } else {
             const lift = s.home ? 0 : Math.max(0, 1.5 - h.y);
-            pull(b, "x", "vx", h.x, s.roll >= 0 ? 90 : 70, 10, dt); pull(b, "y", "vy", h.y + lift + (s.home && s.clock > 0.1 ? Math.sin(t * 1.35 + 5) * 0.012 : Math.sin(t * 1.6) * 0.09), 70, 7.5, dt); pull(b, "z", "vz", h.z, 60, 10, dt);
-            if (s.roll >= 0) { D.w = [b.vz / Math.max(D.side, 0.1) * 1.3, 0, 0]; } else spin = false;
+            if (D.key[0] === "~") { pull(b, "x", "vx", h.x, 420, 38, dt); pull(b, "y", "vy", h.y, 420, 38, dt); pull(b, "z", "vz", h.z, 420, 38, dt); }
+            else { pull(b, "x", "vx", h.x, s.roll >= 0 ? 90 : 70, 10, dt); pull(b, "y", "vy", h.y + lift + (s.home && s.clock > 0.1 ? Math.sin(t * 1.35 + 5) * 0.012 : Math.sin(t * 1.6) * 0.09), 70, 7.5, dt); pull(b, "z", "vz", h.z, 60, 10, dt); }
+            if (s.roll >= 0 || s.run) { D.w = [b.vz / Math.max(D.side, 0.1) * 1.3 - (s.run ?? 0), 0, 0]; } else spin = false;
             if (hand.on && s.roll < 0) { const p = hand.at(b.z), dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) + 0.02, f = Math.exp(-(d * d) / (D.side * D.side * 2.2 + 0.05)); b.vy += f * 14 * dt; D.w[2] -= f * hand.vx * 2 * dt; D.w[0] -= f * hand.vy * 2 * dt; D.hot = Math.max(D.hot, f); }
           }
         }

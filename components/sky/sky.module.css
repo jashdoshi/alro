@@ -54,6 +54,8 @@
 .sees { display: grid; margin-bottom: 1.1rem; }
 .sees p { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
 .sees p[data-on] { opacity: 1; visibility: visible; transition: opacity 0.4s 0.25s; }
+/* a visible child shows through a hidden parent, so the last one would stay on screen for the rest of the page */
+.root[data-live="yes"] .cap:not([data-on]) .sees p { visibility: hidden; opacity: 0; }
 .sees a { box-shadow: inset 0 -1.5px 0 currentColor; }
 .big { display: grid; place-content: center; justify-items: center; text-align: center; gap: 2rem; }
 .big h2 { font-size: clamp(3.2rem, 9.2vw, 11rem); text-wrap: balance; max-width: 13ch; }

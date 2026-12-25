@@ -1,31 +1,40 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site, cards, listCards, featured, cardOwner } from "@/content/site";
-import { Stage } from "@/components/p/stage";
-import { Rotor } from "@/components/p/rotor";
+import { site } from "@/content/site";
 import { ScrollVars } from "@/components/p/scroll";
 import { Loader } from "@/components/p/loader";
 import { Lake } from "@/components/e/lake";
-import { Horizon, NightNav, CopyEmail, BuiltGate, ArcCaption } from "@/components/n/night";
-import { Think } from "@/components/n/think";
+import { Horizon, NightNav, MumbaiClock, TeardownForm } from "@/components/n/night";
 import { Stars } from "@/components/n/stars";
 import { SoundToggle } from "@/components/p/loader";
 import { Wordmark } from "@/components/p/marks";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { ScrollRuler } from "@/components/p/ruler";
-import { Reveals, Roll } from "@/components/p/reveal";
+import { Reveals } from "@/components/p/reveal";
 
-const services = [
-  "Marketing websites", "Landing pages & launches", "Brand identity systems", "Product UX & design",
-  "Web applications", "Mobile applications", "E-commerce platforms", "SaaS dashboards",
-  "Custom motion & animation", "3D & interactive experiences", "Design systems", "AI-driven interfaces",
+/* "Clear the cloud", creative direction v1 (25 Dec 2026). One sky, one mountain; the cloud is the
+   character; the page acts out what it says. */
+
+const moves = ["Stop.", "Stay.", "Convert.", "Compound."];
+const moveNotes = [
+  "The first three seconds decide everything. Art direction, type and motion made for your brand, so people actually stop.",
+  "A site should feel like walking into your brand, not reading a brochure.",
+  "Beautiful is the start. Every page is written around what growth means for you: calls, sales or signups.",
+  "We come back at 30, 60 and 90 days and improve what's actually working.",
 ];
 
-const stages = [
-  { h: "Listen", p: "We learn the business, the people it serves and what sets it apart. Most of the work is deciding what to say." },
-  { h: "Shape", p: "Structure, words and a visual direction, shown early as a real page you can scroll, not a mood board." },
-  { h: "Build", p: "Design and development side by side, so the motion and the detail survive all the way to the live site." },
-  { h: "Launch", p: "We ship, watch how people use it and keep refining. The site keeps working long after we hand it over." },
+/** Selected work: one project to a screen, each with the problem and one thing to notice. */
+const work = [
+  { slug: "coachivaa", line: "Coaching software is hard to explain, so the site shows it working.", notice: "The product runs before you read a word.", concept: false },
+  { slug: "araaha", line: "Fine jewellery online usually looks like a catalogue. This one gives each piece a room.", notice: null, concept: false },
+  { slug: "dheer", line: "An interior design student who needed to be remembered by studios.", notice: "The size of his name.", concept: false },
+  { slug: "peakform", line: "A coaching programme built around a founder's calendar, led by the people in it.", notice: null, concept: true },
+];
+
+const weeks = [
+  { h: "Listen.", w: "Week 1", p: "We learn the business, the people it serves and what sets it apart." },
+  { h: "Shape.", w: "Weeks 1 to 2", p: "Structure, words and a visual direction, shown early as a real page you can scroll, not a mood board." },
+  { h: "Build.", w: "Weeks 2 to 4", p: "Design and development side by side, so the detail survives all the way to the live site." },
+  { h: "Launch.", w: "Week 5", p: "We ship, watch how people use it and keep refining." },
 ];
 
 export default function Home() {
@@ -36,173 +45,158 @@ export default function Home() {
       <ScrollVars />
       <Reveals />
       <Stars />
-      <Stage cards={cards} lists={listCards} ground="#000000" />
       <NightNav />
-      <ScrollRuler />
 
       <main>
-        {/* the first room, at night: the leaves in dust over a black lake, five scenes, then a ring of light */}
-        <section id="top" className="intro" data-f="enter" data-p aria-labelledby="h-intro">
+        {/* 0 to 2: the mountain in the morning, the cloud rolling in, and the invitation to clear it */}
+        <section id="top" className="intro" data-p aria-labelledby="h-intro">
           <div className="pin" data-scene="0">
             <Lake />
             <header className="enav">
               <a href="#top" className="enav-mark" aria-label="Alro"><Wordmark /></a>
               <nav aria-label="Intro" className="enav-links">
-                <a href="#what">About</a>
                 <a href="#work">Work</a>
+                <a href="#how">How it works</a>
                 <a href="#contact">Contact</a>
               </nav>
               <div className="enav-end">
                 <SoundToggle />
-                <a className="enav-talk" href={`mailto:${site.email}`}>Let&rsquo;s talk <span aria-hidden="true">↪</span></a>
+                <a className="enav-talk" href="#contact">Get a free teardown</a>
               </div>
             </header>
 
             <div className="sc sc-0" data-scene-of="0">
-              <p className="sc-mono">Digital experiences for what&rsquo;s next.</p>
-              <h1 id="h-intro" className="sc-h">Make something<br />worth stopping for.</h1>
-              <p className="sc-p">We design and build websites and digital products that capture attention, spark curiosity and give ambitious ideas a presence of their own.</p>
-              <p className="sc-scroll sc-mono">Scroll down to discover</p>
+              <h1 id="h-intro" className="sc-h">Make something worth stopping for.</h1>
+              <p className="sc-p">We&rsquo;re a small studio in Mumbai. We design and build websites people remember, then stay to see if they work.</p>
+              <div className="sc-acts">
+                <a className="sc-btn" href="#contact">Get a free teardown</a>
+                <a className="sc-link" href="#work">See the work</a>
+              </div>
+              <MumbaiClock className="sc-clock" />
             </div>
 
             <div className="sc sc-1" data-scene-of="1">
-              <span className="sc-badge">Approach</span>
-              <h2 className="sc-h">We make <i aria-hidden="true">↗</i><br />more than<br />digital things.</h2>
-              <p className="sc-p">We bring strategy, design and technology together to create experiences that mean something, work beautifully and leave something behind.</p>
+              <h2 className="sc-h">Most websites look the same now.</h2>
+              <p className="sc-p">Same templates. Same hero. Same three cards.</p>
             </div>
 
             <div className="sc sc-2" data-scene-of="2">
-              <span className="sc-badge">Vibes</span>
-              <h2 className="sc-h">Technology <i aria-hidden="true">↗</i><br />with a pulse.</h2>
-              <p className="sc-p">The internet doesn&rsquo;t have to feel mechanical. We bring movement, interaction and a little unexpectedness into the experience, making every detail feel considered, not programmed.</p>
+              <h2 className="sc-h"><em>Yours might be in here somewhere.</em></h2>
             </div>
 
             <div className="sc sc-3" data-scene-of="3">
-              <span className="sc-badge">Design</span>
-              <h2 className="sc-h">Distinctive <i aria-hidden="true">↗</i><br />by design.</h2>
-              <p className="sc-p">Nothing is there by accident. Every interaction, transition and visual decision has a purpose. Beautiful is good. Beautiful with intention is better.</p>
+              <h2 className="sc-h">Go on. Clear it.</h2>
+              <p className="sc-p">We start with your brand, not a layout. Then we build something only you could have.</p>
             </div>
-
-            <div className="sc sc-4" data-scene-of="4">
-              <span className="sc-badge">People</span>
-              <h2 className="sc-h">Made <i aria-hidden="true">↗</i><br />with people<br />in mind.</h2>
-              <p className="sc-p">Behind every screen is someone experiencing it. We care about what they see, what they feel and what they remember long after they&rsquo;ve left.</p>
-            </div>
-
           </div>
         </section>
 
-        {/* what we do: the mark lies down and becomes the horizon; one thing we make stands on it at a time */}
-        <section id="what" className="hz" data-f="enter" data-p aria-labelledby="h-what">
+        {/* 3: four moves, standing on the horizon one at a time */}
+        <section id="what" className="hz" data-p aria-labelledby="h-what">
           <div className="pin hz-pin">
             <div className="hz-line" aria-hidden="true" />
-            {/* the way out: the horizon tears open into the white of the next room */}
             <div className="hz-slit" aria-hidden="true" />
             <div className="hz-in">
               <div className="hz-top">
-                <h2 id="h-what" className="hz-h">From the first thought<br />to the final pixel.</h2>
-                <p className="hz-p">We partner with ambitious teams to shape ideas into digital experiences. From distinctive websites and launch experiences to fully fledged digital products, we take things from concept to creation.</p>
+                <h2 id="h-what" className="hz-h">Stop. Stay.<br />Convert. Compound.</h2>
               </div>
-              <Horizon items={services} />
+              <Horizon items={moves} notes={moveNotes} />
               <div className="hz-fade hz-fade-l" aria-hidden="true" />
               <div className="hz-fade hz-fade-r" aria-hidden="true" />
               <div className="hz-end">
-                <p>First, we find what makes you different. Then we make the world see it.</p>
-                <a className="n-link" href="#approach">How we think <span aria-hidden="true">↗</span></a>
+                <span />
+                <a className="n-link" href="#how">How it works <span aria-hidden="true">↗</span></a>
               </div>
             </div>
           </div>
         </section>
 
-        {/* a white room, a slide to confirm, and the night sweeping in behind it */}
-        <section id="built" className="built" data-f="enter" data-day data-stroke="on" aria-labelledby="h-built">
-          <div className="built-in" data-reveal-group>
-            <h2 id="h-built" className="built-h" data-reveal="heading">What we&rsquo;ve built so far</h2>
-            <BuiltGate />
-          </div>
+        {/* 4: selected work, one project to a screen */}
+        <section id="work" className="wk" data-day aria-labelledby="h-work">
+          <h2 id="h-work" className="wk-h">Selected work</h2>
+          {work.map((w) => {
+            const p = site.projects.find((x) => x.slug === w.slug)!;
+            return (
+              <article key={w.slug} className="wk-p">
+                <Link href={`/work/${p.slug}`} className="wk-media" aria-label={`${p.name}, the project`}>
+                  <Image src={p.shots[0]} alt={p.alt} width={1280} height={800} sizes="(min-width: 900px) 62vw, 92vw" />
+                </Link>
+                <div className="wk-t" data-reveal-group>
+                  {w.concept ? <p className="wk-tag">Concept</p> : null}
+                  <h3 className="wk-name" data-reveal="heading">{p.name}</h3>
+                  <p className="wk-line">{w.line}</p>
+                  {w.notice ? <p className="wk-notice">Notice: {w.notice}</p> : null}
+                  <Link className="wk-go" href={`/work/${p.slug}`}>See the project</Link>
+                </div>
+              </article>
+            );
+          })}
         </section>
 
-        {/* the cards, on the night: a ring through a lens */}
-        <section id="cards" className="hero" data-f="hero" data-p aria-labelledby="h-cards">
-          <h2 id="h-cards" className="hero-h">
-            <span className="hero-l">Designed already</span>
-            <span className="hero-r">Now make it <Rotor word="move" every={170} /></span>
-          </h2>
-          <div className="hero-notes">
-            <p>Alro turns a good idea into a site that moves, without sending it through a template.</p>
-            <p>Bring the idea. We&rsquo;ll take it from there.</p>
-          </div>
+        {/* 5: the difference, still, after everything moved */}
+        <section className="df" data-day aria-labelledby="h-df">
+          <h2 id="h-df" className="df-h">Beautiful isn&rsquo;t the finish line.</h2>
+          <p className="df-p">Most studios hand over a good-looking site and move on. We stay long enough to see what it does.</p>
         </section>
 
-        {/* they gather into a drum and turn */}
-        <section className="drum" data-f="drum" data-p aria-hidden="true">
-          <div className="pin" />
+        {/* 7: how it works, with the weeks */}
+        <section id="how" className="hw" data-day aria-labelledby="h-how">
+          <h2 id="h-how" className="hw-h">Four to five weeks, start to finish.</h2>
+          <ol className="hw-list">
+            {weeks.map((w) => (
+              <li key={w.h} className="hw-row">
+                <h3>{w.h}</h3>
+                <span className="hw-w">{w.w}</span>
+                <p>{w.p}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {/* and fly out into a wall */}
-        <section className="start" data-f="wall" data-p aria-labelledby="h-start">
-          <div className="pin">
-            <div className="start-copy" data-reveal-group>
-              <h2 id="h-start" className="h2" data-reveal="heading">Start with<br />the good part</h2>
-              <div className="start-notes">
-                <p data-reveal="text">Four sites we designed and built, each made for the people who use it.</p>
-                <p data-reveal="text">Pick one. Feel how it moves. Skip the blank page.</p>
-              </div>
-              <div data-reveal="block"><a className="btn btn-dark" href="#work"><Roll>See the work</Roll> <span aria-hidden="true">→</span></a></div>
+        {/* 8: fit, and who you would be working with */}
+        <section className="ft" data-day aria-labelledby="h-fit">
+          <div className="ft-cols">
+            <div>
+              <h2 id="h-fit" className="ft-h">We&rsquo;re probably a fit if</h2>
+              <ul className="ft-list">
+                <li>you treat your brand like your brainchild</li>
+                <li>you&rsquo;ve got a launch or a relaunch coming up</li>
+                <li>you care how it feels as much as what it does</li>
+              </ul>
+            </div>
+            <div>
+              <h2 className="ft-h">And probably not if</h2>
+              <ul className="ft-list ft-dim">
+                <li>you need it cheap and by Friday</li>
+                <li>you just need a page to exist</li>
+              </ul>
             </div>
           </div>
+          <p className="ft-two"><strong>Two of us. No account managers.</strong> The people on your call are the people building your site.</p>
         </section>
 
-        {/* then they pour down into a vortex */}
-        <section className="spiral" data-f="spiral" data-p aria-hidden="true">
-          <div className="pin">
-            <p className="spiral-pill">Every screen we&rsquo;ve made</p>
-          </div>
-        </section>
-
-        {/* and unroll onto a curved wall: the work, one project at a time */}
-        <section id="work" className="arcw" data-f="arc" data-p aria-labelledby="h-work">
-          <div className="pin">
-            <div className="arcw-top">
-              <h2 id="h-work" className="arcw-h">A little of what we&rsquo;ve been up to.</h2>
-              <p className="arcw-sub">A collection of ideas brought to life, problems turned into possibilities and things we&rsquo;re pretty happy to have made.</p>
-            </div>
-            <ArcCaption owners={cardOwner} projects={featured.map((slug) => { const p = site.projects.find((x) => x.slug === slug)!; return { slug: p.slug, name: p.name, kind: p.kind, href: p.href }; })} />
-          </div>
-        </section>
-
-        {/* how we think: one constellation, four branches, the camera travelling down it */}
-        <section id="approach" className="tk hx" data-f="hide" data-p data-day aria-labelledby="h-approach">
-          <h2 id="h-approach" className="visually-hidden">How we think</h2>
-          <div className="pin tk-pin">
-            <Think stages={stages} />
-            <p className="tk-lead">First, we find what makes you different. Then we make the world see it.</p>
-          </div>
-        </section>
-
-        {/* talk */}
-        <section id="contact" className="n-ct n-wrap" data-f="hide" aria-labelledby="h-contact" data-reveal-group>
-          <h2 id="h-contact" className="n-ct-h" data-reveal="heading">Have something in mind?</h2>
-          <p className="n-ct-h2" data-reveal="heading">Let&rsquo;s make it happen.</p>
-          <div className="n-ct-row">
-            <a id="n-mail" className="n-mail" href={`mailto:${site.email}?subject=A%20project%20for%20Alro`}>{site.email}</a>
-            <CopyEmail email={site.email} />
-          </div>
-          <p className="n-ct-note">An independent digital studio in {site.city}. We reply within a working day.</p>
+        {/* 9: the close, last light then night; the only place the stars come out */}
+        <section id="contact" className="cl" aria-labelledby="h-contact">
+          <h2 id="h-contact" className="cl-h">Got something worth launching?</h2>
+          <p className="cl-p">Send us your site or your idea. We&rsquo;ll record a short teardown and send it back. No strings.</p>
+          <TeardownForm email={site.email} />
+          <p className="cl-or">Or write to <a href={`mailto:${site.email}`}>{site.email}</a></p>
         </section>
       </main>
 
+      {/* 10: the footer */}
       <footer className="n-foot n-wrap">
         <div className="n-foot-row">
-          <span>&copy; {new Date().getFullYear()} Alro. {site.city}.</span>
+          <span>&copy; {new Date().getFullYear()} Alro. <MumbaiClock /></span>
           <nav aria-label="Footer">
             <a href="#work">Work</a>
-            <a href="#approach">Approach</a>
+            <a href="#how">How it works</a>
             <a href="#contact">Contact</a>
             <a href="#top">Back to the top</a>
           </nav>
         </div>
         <Wordmark className="n-foot-mark" />
+        <p className="n-foot-sign">Every pixel crafted for attention at scale that leads to conversion.</p>
       </footer>
     </>
   );

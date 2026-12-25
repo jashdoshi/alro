@@ -984,3 +984,92 @@ body:has(.hz) { background: #050506; }
 .hx .tk-lead { color: rgb(10 10 10 / 0.45); }
 @media (max-width: 760px) { .hx-words { width: calc(100% - 40px); top: calc(env(safe-area-inset-top, 0px) + 6rem); } }
 @media (prefers-reduced-motion: reduce) { .hx-stage { transition: none; } }
+
+/* ───────── "Clear the cloud", direction v1 ─────────
+   One family, two jobs: very large sentence-case headlines, small calm body. No capitals, no mono labels.
+   The interface is black, white and cloud grey; the colour comes from the sky and the work. */
+.intro .sc-h { text-transform: none; letter-spacing: -0.03em; font-weight: 400; }
+.intro .sc-0 .sc-h { font-size: clamp(3.2rem, 8.2vw, 8.6rem); line-height: 0.95; max-width: 9.5em; }
+.intro .sc-1 .sc-h, .intro .sc-3 .sc-h { font-size: clamp(2.4rem, 5vw, 5rem); line-height: 1; max-width: 10em; }
+.intro .sc-2 .sc-h { font-size: clamp(2rem, 4vw, 4rem); line-height: 1.05; }
+.intro .sc-2 .sc-h em { font-style: italic; font-weight: 300; }
+.intro .sc-0 .sc-p { font-size: 1.15rem; max-width: 30rem; }
+.sc-acts { display: flex; align-items: center; gap: 1.6rem; pointer-events: auto; }
+.sc-btn { display: inline-flex; align-items: center; height: 3.2rem; padding: 0 1.6rem; border-radius: 99px; background: #fff; color: #0a0a0a; font-size: 1rem; font-weight: 500; text-decoration: none; transition: transform 0.3s; }
+.sc-btn:hover { transform: translateY(-2px); }
+.sc-link { color: #fff; font-size: 1rem; font-weight: 500; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 3px; }
+.sc-clock { position: absolute; right: max(20px, 4.4vw); bottom: 5rem; font-size: 0.9rem; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
+.sc-clock time { margin-left: 0.4em; }
+.intro .pin[data-scene="0"] .sc-0 { pointer-events: auto; }
+/* scene 2 holds a single line in the middle of the cloud */
+.sc-2 { align-content: center !important; justify-items: center !important; text-align: center; padding: 0 !important; }
+
+/* the four moves: the move on the line, its sentence under it */
+.hz-notes { position: absolute; left: 50%; top: calc(64% + 5.5rem); translate: -50% 0; width: min(34rem, 86vw); text-align: center; }
+.hz-note { position: absolute; inset: 0 auto auto 0; width: 100%; font-size: 1.1rem; font-weight: 400; line-height: 1.5; color: rgb(242 242 244 / 0.78); opacity: 0; transform: translate3d(0, 0.6rem, 0); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.hz-note.is-on { opacity: 1; transform: none; }
+.hz:not(.is-landed) .hz-notes { opacity: 0; }
+.hz .hz-notes { transition: opacity 0.9s; }
+.hz.is-opening .hz-notes { opacity: calc(1 - var(--open, 0) * 2.2); }
+
+/* plain rooms: white, big type, stillness */
+.wk, .df, .hw, .ft { background: #fff; color: #0a0a0a; padding-left: max(20px, 4.4vw); padding-right: max(20px, 4.4vw); }
+.wk { padding-block: 14vh 6vh; }
+.wk-h, .df-h, .hw-h, .cl-h { font-family: var(--f-serif), sans-serif; font-weight: 400; letter-spacing: -0.035em; line-height: 0.98; }
+.wk-h { font-size: clamp(3rem, 7vw, 7rem); }
+.wk-p { min-height: 100svh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; align-items: center; }
+.wk-media { grid-column: 1 / span 8; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; background: #f2f2f4; display: block; }
+.wk-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.wk-p:hover .wk-media img { transform: scale(1.025); }
+.wk-t { grid-column: 9 / span 4; display: grid; gap: 1rem; align-content: center; }
+.wk-p:nth-of-type(even) .wk-media { grid-column: 5 / span 8; grid-row: 1; }
+.wk-p:nth-of-type(even) .wk-t { grid-column: 1 / span 4; grid-row: 1; }
+.wk-tag { justify-self: start; font-size: 0.8rem; font-weight: 500; padding: 0.3rem 0.7rem; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(10 10 10 / 0.3); }
+.wk-name { font-family: var(--f-serif), sans-serif; font-weight: 400; font-size: clamp(2.2rem, 3.8vw, 3.8rem); line-height: 1; letter-spacing: -0.03em; }
+.wk-line { font-size: 1.05rem; font-weight: 400; line-height: 1.5; color: rgb(10 10 10 / 0.72); max-width: 24rem; }
+.wk-notice { font-size: 0.95rem; font-weight: 400; color: rgb(10 10 10 / 0.55); font-style: italic; }
+.wk-go { justify-self: start; font-size: 0.95rem; font-weight: 500; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 3px; }
+.df { min-height: 100svh; display: grid; align-content: center; gap: 2rem; }
+.df-h { font-size: clamp(3rem, 8vw, 8rem); max-width: 9em; }
+.df-p { font-size: 1.25rem; font-weight: 400; line-height: 1.5; max-width: 32rem; color: rgb(10 10 10 / 0.7); }
+.hw { padding-block: 16vh; }
+.hw-h { font-size: clamp(2.6rem, 6vw, 6rem); max-width: 10em; }
+.hw-list { list-style: none; margin: 10vh 0 0; padding: 0; display: grid; }
+.hw-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 6fr); gap: 1.5rem; align-items: baseline; padding: 2rem 0; border-top: 1px solid rgb(10 10 10 / 0.12); }
+.hw-row h3 { font-family: var(--f-serif), sans-serif; font-weight: 400; font-size: clamp(1.8rem, 2.8vw, 2.8rem); letter-spacing: -0.02em; }
+.hw-w { font-size: 0.95rem; font-weight: 500; color: rgb(10 10 10 / 0.5); font-variant-numeric: tabular-nums; }
+.hw-row p { font-size: 1.05rem; font-weight: 400; line-height: 1.5; color: rgb(10 10 10 / 0.72); max-width: 32rem; }
+.ft { padding-block: 14vh 18vh; }
+.ft-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+.ft-h { font-family: var(--f-serif), sans-serif; font-weight: 400; font-size: clamp(1.8rem, 3vw, 3rem); letter-spacing: -0.02em; }
+.ft-list { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.8rem; font-size: 1.15rem; font-weight: 400; line-height: 1.4; }
+.ft-dim { color: rgb(10 10 10 / 0.5); }
+.ft-two { margin-top: 12vh; font-size: 1.3rem; font-weight: 400; line-height: 1.45; max-width: 36rem; }
+.ft-two strong { font-weight: 600; }
+
+/* the close: night, the stars, three fields */
+.cl { color: #f2f2f4; padding: 22vh max(20px, 4.4vw) 16vh; }
+.cl-h { font-size: clamp(3rem, 8vw, 8rem); max-width: 10em; }
+.cl-p { margin-top: 2rem; font-size: 1.2rem; font-weight: 400; line-height: 1.5; max-width: 32rem; color: rgb(242 242 244 / 0.75); }
+.td { margin-top: 4rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 1rem; align-items: end; max-width: 72rem; }
+.td-f { display: grid; gap: 0.5rem; font-size: 0.85rem; font-weight: 500; color: rgb(242 242 244 / 0.6); }
+.td-f input, .td-f select { font: 400 1rem var(--f), sans-serif; color: #f2f2f4; background: rgb(255 255 255 / 0.06); border: 0; box-shadow: inset 0 0 0 1px rgb(242 242 244 / 0.25); border-radius: 10px; height: 3.2rem; padding: 0 1rem; }
+.td-f input:focus, .td-f select:focus { outline: none; box-shadow: inset 0 0 0 1.5px #f2f2f4; }
+.td-go { height: 3.2rem; padding: 0 1.6rem; border: 0; border-radius: 99px; background: #f2f2f4; color: #0a0a0a; font: 500 1rem var(--f), sans-serif; cursor: pointer; transition: transform 0.3s; }
+.td-go:hover { transform: translateY(-2px); }
+.td-note { grid-column: 1 / -1; font-size: 0.95rem; color: rgb(242 242 244 / 0.7); }
+.cl-or { margin-top: 2rem; font-size: 0.95rem; color: rgb(242 242 244 / 0.55); }
+.cl-or a { color: #f2f2f4; }
+.n-foot-sign { margin-top: 2.5rem; font-size: 0.95rem; font-style: italic; color: #8a8a90; }
+.stars { opacity: 0; transition: opacity 1.2s; }
+.stars.is-on { opacity: 1; }
+@media (max-width: 860px) {
+  .wk-p, .wk-p:nth-of-type(even) { grid-template-columns: 1fr; row-gap: 1.6rem; min-height: 0; padding-block: 8vh; }
+  .wk-p .wk-media, .wk-p .wk-t, .wk-p:nth-of-type(even) .wk-media, .wk-p:nth-of-type(even) .wk-t { grid-column: 1; grid-row: auto; }
+  .hw-row { grid-template-columns: 1fr; gap: 0.5rem; }
+  .ft-cols { grid-template-columns: 1fr; gap: 2.5rem; }
+  .td { grid-template-columns: 1fr; }
+  .sc-clock { display: none; }
+}
+/* the intro's bar in the same plain sans as everything else: no capitals, no mono */
+.enav-links { font-family: var(--f-sans), sans-serif; font-size: 0.875rem; font-weight: 500; text-transform: none; letter-spacing: 0; }

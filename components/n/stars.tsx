@@ -49,23 +49,24 @@ export function Stars() {
       my = e.clientY / H - 0.5;
     };
     addEventListener("pointermove", onMove, { passive: true });
-    const intro = document.querySelector<HTMLElement>(".intro");
-    const days = Array.from(document.querySelectorAll<HTMLElement>("[data-day]"));
+    // the stars belong to the close alone: the last light, then night
+    const close = document.getElementById("contact");
+    let shown = false;
 
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
       const dt = prev ? Math.min((now - prev) / 1000, 0.05) : 0.016;
       prev = now;
       const y = scrollY;
-      // nothing to see while the first room or a light room fills the screen
-      if (intro) {
-        const b = box(intro);
-        if (y < b.top + b.height - innerHeight * 2.4) return;
+      const inView = !!close && (() => {
+        const b = box(close);
+        return y + innerHeight > b.top && y < b.top + b.height + innerHeight;
+      })();
+      if (inView !== shown) {
+        shown = inView;
+        cv.classList.toggle("is-on", inView);
       }
-      for (const d of days) {
-        const b = box(d);
-        if (y >= b.top && y + innerHeight <= b.top + b.height) return;
-      }
+      if (!inView) return;
       // the flight: a slow drift, quickened by the scroll
       const v = Math.abs(y - lastY) / Math.max(dt, 0.001);
       lastY = y;

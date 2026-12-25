@@ -22,7 +22,7 @@ const clamp = (x: number) => Math.min(Math.max(x, 0), 1);
  * shrink as they pass, so the line scrubs smoothly and can never jump. Each word carries its own
  * reflection, so the water travels with it. A press on any service glides the page to it.
  */
-export function Horizon({ items }: { items: string[] }) {
+export function Horizon({ items, notes }: { items: string[]; notes?: string[] }) {
   const track = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
 
@@ -144,6 +144,13 @@ export function Horizon({ items }: { items: string[] }) {
           </li>
         ))}
       </ul>
+      {notes ? (
+        <div className="hz-notes" aria-live="polite">
+          {notes.map((t, i) => (
+            <p key={i} className={`hz-note${i === active ? " is-on" : ""}`} aria-hidden={i !== active}>{t}</p>
+          ))}
+        </div>
+      ) : null}
       <span className="hz-count" aria-live="polite">
         {active + 1} of {items.length}
       </span>
@@ -189,12 +196,12 @@ export function NightNav() {
       </a>
       <nav className="nnav-links" aria-label="Main">
         <a href="#work">Work</a>
-        <a href="#approach">Approach</a>
+        <a href="#how">How it works</a>
         <a href="#contact">Contact</a>
       </nav>
       <div className="nnav-end">
         <SoundToggle />
-        <a href="#contact" className="nnav-talk">Let&rsquo;s talk</a>
+        <a href="#contact" className="nnav-talk">Get a free teardown</a>
       </div>
     </header>
   );
@@ -390,5 +397,60 @@ export function ArcCaption({ owners, projects }: { owners: string[]; projects: S
         {projects.map((x, i) => <li key={x.slug} className={i === at ? "is-on" : ""} />)}
       </ol>
     </div>
+  );
+}
+
+/** The time in Mumbai, where the studio is, to the minute. */
+export function MumbaiClock({ className }: { className?: string }) {
+  const [now, setNow] = useState<string | null>(null);
+  useEffect(() => {
+    const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
+    const tick = () => setNow(f.format(new Date()));
+    tick();
+    const id = window.setInterval(tick, 15000);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <span className={className}>
+      Mumbai <time suppressHydrationWarning>{now ?? "--:--"}</time>
+    </span>
+  );
+}
+
+/**
+ * The teardown request: three fields. There is no server behind it yet, so sending opens the
+ * visitor's own email with everything filled in, and says so plainly rather than claiming it was sent.
+ */
+export function TeardownForm({ email }: { email: string }) {
+  const [opened, setOpened] = useState(false);
+  const send = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget);
+    const body = `Site or idea: ${d.get("site")}\nWhat's coming up: ${d.get("next")}\nReply to: ${d.get("from")}`;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent("A teardown, please")}&body=${encodeURIComponent(body)}`;
+    setOpened(true);
+  };
+  return (
+    <form className="td" onSubmit={send}>
+      <label className="td-f">
+        <span>Your site or idea</span>
+        <input name="site" required placeholder="yourbrand.com, or a line about the idea" />
+      </label>
+      <label className="td-f">
+        <span>Your email</span>
+        <input name="from" type="email" required placeholder="you@yourbrand.com" />
+      </label>
+      <label className="td-f">
+        <span>What&rsquo;s coming up</span>
+        <select name="next" defaultValue="A launch">
+          <option>A launch</option>
+          <option>A relaunch</option>
+          <option>A rebrand</option>
+          <option>Something else</option>
+        </select>
+      </label>
+      <button type="submit" className="td-go">Get my teardown</button>
+      {opened ? <p className="td-note" role="status">Your email app should have opened with this filled in. If it didn&rsquo;t, write to {email}.</p> : null}
+    </form>
   );
 }

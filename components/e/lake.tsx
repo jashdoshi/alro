@@ -753,7 +753,8 @@ export function Lake() {
       holder.position.set(ax * (small ? 0.4 : 1), ay, 0);
       holder.scale.setScalar(as * (small ? 0.72 : 1));
       const last = Math.max(0, f - (SCENES - 1));
-      dust.uniforms.fade.value = (1 - ease(Math.min(last * 1.4, 1))) * (1 - ease(clamp01((f - 0.35) / 0.8)));
+      // no particle mark over the range any more: the A only ever appears as a gap in the cloud
+      dust.uniforms.fade.value = 0;
       dust.uniforms.yaw.value = Math.sin(t * 0.3) * 0.55;
       dust.uniforms.pitch.value = Math.sin(t * 0.21) * 0.12;
       dust.uniforms.warp.value = warp;

@@ -17,8 +17,9 @@ export function Loader() {
     const tick = () => {
       const el = performance.now() - t0;
       const load = Number(getComputedStyle(document.documentElement).getPropertyValue("--load") || 0);
-      if ((load >= 0.6 && el > 900) || el > 4000) {
-        setState("gate");
+      // no gate: once the first frame is in, straight into the sky, sound off (the bar has its toggle)
+      if ((load >= 0.6 && el > 700) || el > 3500) {
+        enter(false);
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -27,14 +28,14 @@ export function Loader() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const enter = (withSound: boolean) => {
+  function enter(withSound: boolean) {
     setSound(withSound);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setState("open");
     document.documentElement.classList.add("entered");
     setTimeout(() => document.documentElement.classList.add("ready"), still ? 0 : 500);
     setTimeout(() => setState("gone"), still ? 50 : 1900);
-  };
+  }
 
   if (state === "gone") return null;
   return (
@@ -43,7 +44,7 @@ export function Loader() {
         <Wordmark className="loader-mark" />
         <p className="loader-tag">Digital experiences for what&rsquo;s next.</p>
       </div>
-      <div className="gate" aria-hidden={state !== "gate"}>
+      <div className="gate" hidden aria-hidden="true">
         <button type="button" className="gate-on" onClick={() => enter(true)} tabIndex={state === "gate" ? 0 : -1}>
           <SpeakerIcon on /> Enter with audio
         </button>

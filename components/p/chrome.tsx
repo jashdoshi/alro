@@ -15,16 +15,14 @@ export function Nav({ home = true }: { home?: boolean }) {
       </Link>
       <nav aria-label="Main" className="nav-links">
         <a href={at("work")}><Roll>Work</Roll></a>
-        <a href={at("process")}><Roll>Process</Roll></a>
-        <a href={at("services")}><Roll>Services</Roll></a>
-        <a href={at("plans")}><Roll>Plans</Roll></a>
+        <a href={at("how")}><Roll>How it works</Roll></a>
         <a href={at("contact")}><Roll>Contact</Roll></a>
       </nav>
       <div className="nav-end">
         <SoundToggle />
         <a href={`mailto:${site.email}`} className="nav-mail"><Roll>Email us</Roll></a>
-        <a href={`mailto:${site.email}?subject=A%20project%20for%20Alro`} className="btn btn-dark btn-sm">
-          <Roll>Start a project</Roll> <span aria-hidden="true">→</span>
+        <a href={at("contact")} className="btn btn-dark btn-sm">
+          <Roll>Get a free teardown</Roll>
         </a>
       </div>
     </header>

@@ -10,6 +10,8 @@ export type SkyState = {
   word: number; up: number; base: number; z: number; wide: number; tall: number; // which word, how much of it is out, where it stands, how big it may be
   speed: number; road: number; swell: number; crowd: number; open: number; cz: number; orbit: number;
   flock: number; lead: number; leadUp: number; side: number; roll: number;
+  dim: number; // how far the near cloud falls into shade, so the words over it can be read
+  heart: number; beat: number; // is the full stop beating, and how bright it is right now
 };
 export type Shot = { src: string; owner: number };
 
@@ -268,7 +270,7 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
     world.words.forEach((w) => {
       const { em, base } = w.at, L = w.layout, order = L.letters.map((_, i) => i).filter((i) => w.b[i].y > base - 0.75 * em - 0.6).sort((a, b) => w.b[a].z - w.b[b].z);
       if (!order.length) return;
-      if (!any) { any = true; solid(glyph, s, flat); gl.bindVertexArray(none); bind(2, letters); gl.uniform1i(glyph.u("uAtlas"), 2); }
+      if (!any) { any = true; solid(glyph, s, flat); gl.bindVertexArray(none); bind(2, letters); gl.uniform1i(glyph.u("uAtlas"), 2); gl.uniform4f(glyph.u("uHeart"), world.dot.b.x, world.dot.b.y, world.dot.b.z, flat ? 0 : s.beat); }
       const n = flat ? 1 : small ? 5 : 9; gl.uniform1i(glyph.u("uSheets"), n); gl.uniform1f(glyph.u("uDeep"), flat ? 0 : 0.11 * em);
       for (const i of order) {
         const l = L.letters[i], b = w.b[i], c = at.cut[l.ch];
@@ -282,7 +284,7 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
   };
   const drawDot = (s: SkyState) => {
     if (world.dot.mode === "wait") return;
-    solid(cube, s, false); gl.bindVertexArray(block.v); gl.uniform3f(cube.u("uPos"), world.dot.b.x, world.dot.b.y, world.dot.b.z); gl.uniformMatrix3fv(cube.u("uRot"), false, world.dot.m); gl.uniform1f(cube.u("uSide"), world.dot.side); gl.uniform1f(cube.u("uHot"), world.dot.hot);
+    solid(cube, s, false); gl.bindVertexArray(block.v); gl.uniform3f(cube.u("uPos"), world.dot.b.x, world.dot.b.y, world.dot.b.z); gl.uniformMatrix3fv(cube.u("uRot"), false, world.dot.m); gl.uniform1f(cube.u("uSide"), world.dot.side * (1 + s.beat * 0.22)); gl.uniform1f(cube.u("uHot"), world.dot.hot + s.beat * 1.2);
     gl.enable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLES, 0, block.n); gl.disable(gl.CULL_FACE);
   };
 
@@ -373,9 +375,9 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
         if (leadCard) { gl.uniform4f(clouds.u("uGlowRect"), leadCard.b.x, leadCard.b.y, leadCard.w / 2, leadCard.w * 0.3125); gl.uniform1f(clouds.u("uGlowZ"), leadCard.b.z); gl.uniform1f(clouds.u("uLayer"), leadCard.layer); }
         // the full stop glows a little, and so do the screens that pass low
         const lamps: { p: number[]; c: number[] }[] = [];
-        if (world.dot.mode !== "wait" && s.crowd < 0.5) lamps.push({ p: [world.dot.b.x, world.dot.b.y, world.dot.b.z, 0.34 + world.dot.hot * 0.4], c: [1, 0.24, 0.1] });
+        if (world.dot.mode !== "wait" && s.crowd < 0.5) lamps.push({ p: [world.dot.b.x, world.dot.b.y, world.dot.b.z, 0.34 + world.dot.hot * 0.4 + s.beat * 1.7], c: [1, 0.24, 0.1] });
         if (s.flock > 0.05) for (const c of [...world.cards].filter((k) => !k.lead && k.b.z > -14).sort((x, y) => y.b.z - x.b.z).slice(0, small ? 1 : 3)) lamps.push({ p: [c.b.x, Math.min(c.b.y, 2.0), c.b.z, 0.8], c: tint[c.layer] });
-        gl.uniform1i(clouds.u("uLamps"), lamps.length); if (lamps.length) { const p = lamps.flatMap((l) => l.p), c = lamps.flatMap((l) => l.c); while (p.length < 16) p.push(0); while (c.length < 12) c.push(0); gl.uniform4fv(clouds.u("uLamp"), p); gl.uniform3fv(clouds.u("uLampC"), c); }
+        gl.uniform1i(clouds.u("uLamps"), lamps.length); gl.uniform1f(clouds.u("uBeat"), s.beat); if (lamps.length) { const p = lamps.flatMap((l) => l.p), c = lamps.flatMap((l) => l.c); while (p.length < 16) p.push(0); while (c.length < 12) c.push(0); gl.uniform4fv(clouds.u("uLamp"), p); gl.uniform3fv(clouds.u("uLampC"), c); }
         gl.uniform1i(clouds.u("uSteps"), 72);
         gl.drawArrays(gl.TRIANGLES, 0, 3); if (fresh > 0) fresh--;
 
@@ -403,7 +405,7 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(final.p); gl.bindVertexArray(full.v);
       bind(0, noise); gl.uniform1i(final.u("uNoise"), 0); bind(2, sceneT); gl.uniform1i(final.u("uScene"), 2); bind(3, (need ? a : b).t[0]); gl.uniform1i(final.u("uV0"), 3); bind(6, mask.t); gl.uniform1i(final.u("uMask"), 6); bind(7, site); gl.uniform1i(final.u("uSite"), 7);
       gl.uniform1f(final.u("uT"), wind); gl.uniform1f(final.u("uAspect"), W / H); gl.uniform1f(final.u("uCrowd"), s.crowd); gl.uniform1f(final.u("uClear"), s.open > 0.995 ? 1 : 0); gl.uniform1f(final.u("uCz"), s.cz);
-      gl.uniform1f(final.u("uTime"), still ? 0 : clock); gl.uniform1f(final.u("uGrain"), s.speed < 0.02 ? 0 : 1); gl.uniform1f(final.u("uPx"), 2 / (s.fov * H)); gl.uniform1f(final.u("uRush"), rush);
+      gl.uniform1f(final.u("uTime"), still ? 0 : clock); gl.uniform1f(final.u("uGrain"), s.speed < 0.02 ? 0 : 1); gl.uniform1f(final.u("uPx"), 2 / (s.fov * H)); gl.uniform1f(final.u("uRush"), rush); gl.uniform1f(final.u("uDim"), s.dim);
       gl.uniform2f(final.u("uLook"), look[0], look[1]); gl.uniform3fv(final.u("uSunCol"), s.light.sunCol);
       const rings = shocks.map((k) => [(k.nx * 2 - 1) * (W / H), 1 - k.ny * 2, k.t * 1.7, k.nx || k.ny ? k.k * Math.exp(-k.t * 2.4) : 0]); while (rings.length < 3) rings.push([0, 0, 0, 0]); gl.uniform4fv(final.u("uRing"), rings.flat());
       { const d = world.dot, q = toScreen(d.b.x, d.b.y, d.b.z); gl.uniform4f(final.u("uDot"), (q.x * 2 - 1) * (W / H), 1 - q.y * 2, Math.max(0.01, d.side * q.k), d.mode === "wait" || s.crowd > 0.4 ? 0 : 1); }

@@ -31,6 +31,7 @@
 .root[data-live="yes"] .cap[data-on] :is(.acts, .under, .btn, small, .made) { opacity: 1; transition-delay: 0.35s, 0s; }
 .root[data-held] { user-select: none; -webkit-user-select: none; }
 .root { cursor: default; -webkit-tap-highlight-color: transparent; }
+.root[data-tone="light"] :is(.cap p, .under, .made, .weeks li) { text-shadow: 0 0 1.4em rgb(16 28 52 / 0.45), 0 0 0.25em rgb(16 28 52 / 0.25); }
 .cap p { font-size: 1.45rem; line-height: 1.32; letter-spacing: -0.015em; text-wrap: pretty; }
 
 .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; padding-bottom: 2.6rem; }

@@ -40,7 +40,7 @@ uniform float uBlend, uSeed, uRoad, uSwell, uSplit, uSplit2, uCastOn, uTop, uGlo
 uniform vec4 uGlowRect;
 uniform vec4 uShock[3];          // x, z, radius, strength
 uniform vec4 uLamp[4]; uniform vec3 uLampC[4]; // small lights over the sea: place and strength, colour
-uniform int uSteps, uShocks, uLamps;
+uniform int uSteps, uShocks, uLamps; uniform float uBeat; // the first lamp is the full stop; when it beats its light carries further
 
 float rw2(float z){ float w=.62+.115*max(z-uSplit,0.); return w*w; }
 float dens(vec3 p, bool fine){
@@ -107,7 +107,7 @@ void main(){
           vec2 q=clamp((p.xy-uGlowRect.xy)/uGlowRect.zw,-.85,.85);
           c+=textureLod(uShots,vec3(q*vec2(.5,-.5)+.5,uLayer),6.).rgb*uGlow*exp(-dist*.62)*1.5;
         }
-        for(int j=0;j<uLamps;j++) c+=uLampC[j]*uLamp[j].w*exp(-length(p-uLamp[j].xyz)*1.05);
+        for(int j=0;j<uLamps;j++) c+=uLampC[j]*uLamp[j].w*exp(-length(p-uLamp[j].xyz)*(j==0?1.05-.62*min(uBeat,1.):1.05));
         c=mix(c,uHor,1.-exp(-.00026*t*t));
         c+=uSunCol*uRoad*.62*exp(-p.x*p.x/(rw2(p.z)*1.7))*smoothstep(uSplit-2.,uSplit+1.,p.z)*smoothstep(1.2,-.9,p.y);
         float a=1.-exp(-d*dt*2.6);
@@ -213,18 +213,18 @@ export const GLYPH_V = /* glsl */ `#version 300 es
 precision highp float;
 ${PROJECT}
 uniform vec3 uPos; uniform mat3 uRot; uniform vec4 uQuad, uUv; uniform float uDeep; uniform int uSheets;
-out vec2 vUv; out float vK, vH; out vec3 vN;
+out vec2 vUv; out float vK, vH; out vec3 vN, vW;
 void main(){
   vec2 c=vec2(gl_VertexID==1||gl_VertexID==2||gl_VertexID==4?1.:0., gl_VertexID==2||gl_VertexID==4||gl_VertexID==5?1.:0.);
   float k=float(uSheets-1-gl_InstanceID)/max(float(uSheets-1),1.); // the back sheet first
   vec3 l=vec3(mix(uQuad.x,uQuad.z,c.x),mix(uQuad.y,uQuad.w,c.y),(.5-k)*uDeep);
-  gl_Position=project(uPos+uRot*l);
+  vW=uPos+uRot*l; gl_Position=project(vW);
   vUv=vec2(mix(uUv.x,uUv.z,c.x),mix(uUv.w,uUv.y,c.y)); vK=k; vH=c.y; vN=uRot*vec3(0.,0.,1.);
 }`;
 export const GLYPH_F = /* glsl */ `#version 300 es
 precision highp float;
-in vec2 vUv; in float vK, vH; in vec3 vN; out vec4 o;
-uniform sampler2D uAtlas; uniform vec3 uSun,uSunCol,uLit,uShade; uniform float uFlat,uHit;
+in vec2 vUv; in float vK, vH; in vec3 vN, vW; out vec4 o;
+uniform vec4 uHeart; uniform sampler2D uAtlas; uniform vec3 uSun,uSunCol,uLit,uShade; uniform float uFlat,uHit;
 void main(){
   float a=texture(uAtlas,vUv).r;
   if(uFlat>.5){ o=vec4(a); return; }
@@ -232,7 +232,9 @@ void main(){
   vec3 front=mix(mix(uLit,vec3(1.),.55),vec3(1.),vH*.6)*mix(.92,1.06,vH);
   front*=.80+.24*clamp(vN.z,0.,1.); front+=uSunCol*max(dot(vN,uSun),0.)*.22+uHit*.12;
   vec3 side=mix(uShade,uLit,.35+.4*vH)*.92;
-  o=vec4(mix(front,side,smoothstep(0.,.12,vK)),1.)*a;
+  vec3 c=mix(front,side,smoothstep(0.,.12,vK)); float hd=length(vW-uHeart.xyz);
+  c=mix(c,vec3(1.,.30,.17)*(.55+.45*vH),min(.85,uHeart.w*1.15*exp(-hd*.34))); // the beat, washing over them
+  o=vec4(c,1.)*a;
 }`;
 
 /** A project's screen: a sheet that bends with its own speed, flutters, and ripples where it is pressed. */
@@ -297,7 +299,7 @@ export const FINAL = /* glsl */ `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 o;
 uniform sampler2D uNoise,uScene,uV0,uMask,uSite;
-uniform float uT,uAspect,uCrowd,uClear,uCz,uTime,uGrain,uPx,uRush;
+uniform float uT,uAspect,uCrowd,uClear,uCz,uTime,uGrain,uPx,uRush,uDim;
 uniform vec2 uLook; uniform vec3 uSunCol;
 uniform vec4 uRing[3]; // where on screen, how far out, how strong
 uniform vec4 uPtr;     // where on screen, how it is moving
@@ -363,6 +365,8 @@ void main(){
   }
   c+=glint*(uSunCol*.10+.05);
   c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.6);
+  // the cloud nearest us lies in shade: the words down here have to be read
+  if(uDim>0.){ float k=uDim*smoothstep(uAspect<.85?.62:.42,uAspect<.85?.22:.04,uv.y+.05*(fbm2(s*1.6+uT*.02)-.5)); c=mix(c,c*c*vec3(.70,.76,.90)+vec3(.0,.012,.03),k); }
   vec2 v=uv-.5; c*=1.-dot(v,v)*.22;
   c+=(h21(uv*vec2(1733.,1291.)+fract(uTime)*uGrain)-.5)*.028;
   o=vec4(c,1.);

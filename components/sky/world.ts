@@ -121,7 +121,8 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
             pull(b, "rx", "wx", up ? s.lean : -1.3, 40, 4.4, dt); pull(b, "ry", "wy", 0, 38, 4, dt); pull(b, "rz", "wz", up ? Math.sin(t * 0.9 + i) * 0.018 : 0, 40, 4.2, dt);
             if (hand.on) {
               const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) + 0.05, r = 0.55 * em + 0.35, f = Math.exp(-(d * d) / (r * r));
-              b.vx += f * ((dx / d) * 30 + hand.vx * 4.2) * dt; b.vy += f * ((dy / d) * 24 + hand.vy * 4.2) * dt; b.vz -= f * (10 + hand.speed * 2.2) * dt;
+              const still_ = 0.22 + 0.78 * Math.min(1, hand.speed / 5); // a hand that rests lets the word be read
+              b.vx += f * ((dx / d) * 30 * still_ + hand.vx * 4.2) * dt; b.vy += f * ((dy / d) * 24 * still_ + hand.vy * 4.2) * dt; b.vz -= f * (10 * still_ + hand.speed * 2.2) * dt;
               b.wy += f * hand.vx * 2.6 * dt; b.wx -= f * hand.vy * 2.2 * dt; b.wz -= f * hand.vx * Math.sign(dy) * 0.9 * dt;
               w.hit[i] = Math.max(w.hit[i] * (1 - 5 * dt), f);
             } else w.hit[i] *= 1 - 5 * dt;

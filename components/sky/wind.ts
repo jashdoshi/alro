@@ -25,11 +25,11 @@ export function wind() {
       out.gain.setTargetAtTime(speed < 0.05 ? 0.02 : inside ? 0.5 : 0.32, t, speed < 0.05 ? 0.05 : 0.5);
     },
     /** a press: a soft low knock in the air */
-    thump() {
+    thump(k = 1) {
       if (!on) return;
       const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
       o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.35);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32 * k, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
       o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.65);
     },
     stop() { void c.close(); },

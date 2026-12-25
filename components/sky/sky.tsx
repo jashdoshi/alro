@@ -94,7 +94,7 @@ export function SkyPage() {
 
       const service = (i: number) => { const s = tops.find((x) => x.id === "made")!; go(s.top + s.h * (MADE.from + ((i + 0.5) / MADE.n) * (0.985 - MADE.from))); };
       const names = [...el.querySelectorAll<HTMLElement>("[data-made]")]; names.forEach((x, i) => x.addEventListener("click", () => service(i)));
-      let shownAt = -1, ramp = 0;
+      let shownAt = -1, ramp = 0, pulse = 0.4;
 
       let y = scrollY, prev = performance.now(), intro = 0, clock = 0, vel = 0, look: [number, number] = [0, 0], openBy = 0, opening = false, wiping = false, wid = innerWidth, now_: Where = where(y);
       // the hand
@@ -182,6 +182,12 @@ export function SkyPage() {
           s.cam[1] += Math.sin(clock * 0.7) * 0.05; s.fov *= 1 - Math.min(0.09, Math.abs(vel) * 0.03);
           if (p.card && Math.abs(p.drag) > 0.01 && s.leadUp) s.side += p.drag * 26;
         }
+        if (s.heart > 0 && !still) { // lub, dub, rest. In time, not in scroll: it beats whether you move or not
+          const was_ = pulse; pulse = (pulse + dt) % 1.5; const d = world.dot.b, at_ = (q: number) => (was_ < q && pulse >= q) || (q === 0 && pulse < was_);
+          if (at_(0)) { world.press(d.x, 0.4, d.z, 0.26 * s.heart); blow.current?.thump(0.8 * s.heart); }
+          if (at_(0.3)) { world.press(d.x, 0.4, d.z, 0.15 * s.heart); blow.current?.thump(0.45 * s.heart); }
+          s.beat = s.heart * (Math.exp(-pulse * 5) * Math.min(1, pulse * 22) + (pulse > 0.3 ? 0.65 * Math.exp(-(pulse - 0.3) * 4.2) * Math.min(1, (pulse - 0.3) * 22) : 0));
+        }
         S.aim(s, still ? 0 : -look[0] * 0.022 - clamp(p.vx * 0.0006, -0.02, 0.02));
 
         // where the full stop belongs right now
@@ -200,7 +206,7 @@ export function SkyPage() {
         const inside = s.crowd > 0.3 && s.open < 0.5;
         if (intro > 0.5 && !el.dataset.run) el.dataset.run = "";
         el.toggleAttribute("data-close", w.id === "close");
-        el.dataset.tone = s.crowd > 0.3 || w.id === "there" || w.id === "design" || w.id === "close" || (w.id === "how" && w.t > 0.47) ? "ink" : "light";
+        el.dataset.tone = s.crowd > 0.3 || w.id === "there" || w.id === "design" || w.id === "close" || (w.id === "how" && w.t > 0.43) ? "ink" : "light";
         const early = w.id === "hero" && !still && intro < 1.5;
         for (const c of caps) { const v = !early && c.sec.dataset.sky === w.id && (w.id !== "work" || c.i === w.i) && w.t >= c.a && w.t <= c.b && !(w.id === "crowd" && s.open > 0.12); if (v !== c.on) { c.on = v; c.c.toggleAttribute("data-on", v); } }
         if (w.id === "how") { const n = clamp(Math.floor((w.t - 0.10) / 0.145), 0, 3); stages.forEach((x, i) => x.toggleAttribute("data-on", i <= n)); }
@@ -276,11 +282,6 @@ export function SkyPage() {
           <h2 className={css.w}>We make more than digital things.</h2>
           <Cap a={0.44} b={0.92} className={css.low}><p><Say>We bring strategy, design and technology together to create experiences that mean something, work beautifully and leave something behind.</Say></p></Cap>
         </section>
-        <section data-sky="pulse" className={css.s} style={tall(320)}>
-          <h2 className={css.w}>Technology with a pulse.</h2>
-          <Cap a={0.08} b={0.95} className={css.low}><p><Say>The internet doesn’t have to feel mechanical. We bring movement, interaction and a little unexpectedness into the experience, making every detail feel considered, not programmed.</Say></p></Cap>
-        </section>
-
         <section data-sky="made" className={css.s} style={tall(430)} aria-labelledby="h-made">
           <span id="services" className={css.anchor} style={{ top: "24svh" }} />
           <Cap a={0.02} b={MADE.from - 0.01} className={css.open}>
@@ -290,6 +291,11 @@ export function SkyPage() {
           <Cap a={MADE.from} b={0.985} className={css.low}>
             <ul className={css.made} aria-label="What we make">{SERVICES.map((s) => <li key={s}><button type="button" data-made>{s}</button></li>)}</ul>
           </Cap>
+        </section>
+
+        <section data-sky="pulse" className={css.s} style={tall(190)}>
+          <h2 className={css.w}>Technology with a pulse.</h2>
+          <Cap a={0.22} b={0.90} className={css.low}><p><Say>The internet doesn’t have to feel mechanical. We bring movement, interaction and a little unexpectedness into the experience, making every detail feel considered, not programmed.</Say></p></Cap>
         </section>
 
         <section data-sky="wall" className={css.s} style={tall(120)}>

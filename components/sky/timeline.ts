@@ -36,7 +36,7 @@ export function at(w: Where, aspect: number, openBy: number, intro: number): Sky
   const s: SkyState = {
     cam: [0, 2.55, 10], look: [0, 1.95, 0], fov, light: LIGHT.dawn, sun: sun(0.052, 0.07),
     mark: [0, -9, 4.2, -4], fold: 0, word: -1, up: 0, base: 0, z: 2, wide: 11, tall: 0.5,
-    speed: 1, road: 0, swell: 1.6, crowd: 0, open: 0, cz: 0, orbit: 0, flock: 0, lead: 0, leadUp: 0, side: 1, roll: -1,
+    speed: 1, road: 0, swell: 1.6, crowd: 0, open: 0, cz: 0, orbit: 0, flock: 0, lead: 0, leadUp: 0, side: 1, roll: -1, heart: 0, beat: 0, dim: 0,
   };
   const { id, t } = w, T = tall ? 1 : 0;
   const say = (word: number, up: number, base: number, wide: number, tallest: number, z: number) => { s.word = word; s.up = up; s.base = base; s.wide = wide; s.tall = tallest; s.z = z; };
@@ -50,6 +50,7 @@ export function at(w: Where, aspect: number, openBy: number, intro: number): Sky
     s.fold = smooth(0.25, 0.8, t); // it shuts its wings as you go under
     s.sun = tall ? sun(0.050, 0.075) : sun(0.052, 0.070);
     say(P.hero + T, smooth(0.7, 2.1, intro), tall ? -0.25 : -0.10, 11.4, 0.5, 3.4);
+    s.dim = smooth(0.4, 1.6, intro) * (1 - smooth(0.36, 0.55, t)) * (tall ? 1.15 : 1);
     s.crowd = smooth(0.55, 1, t) * 0.5; s.speed = 1 + 5 * (1 - smooth(0.2, 2.2, intro));
     return s;
   }
@@ -74,35 +75,29 @@ export function at(w: Where, aspect: number, openBy: number, intro: number): Sky
     const g = smooth(0, 0.35, t);
     s.light = between("noon", "gold", g); s.sun = sun(mix(2.2, -0.62, g), mix(0.75, 0.15, g)); s.cam = [0, 2.7, 10]; s.look = [0, 1.9, 0];
     say(P.people + T, smooth(0.08, 0.30, t) * (1 - smooth(0.84, 0.99, t)), -0.10, 11.8, 0.5, 2);
-    s.orbit = smooth(0.12, 0.34, t) * (1 - smooth(0.84, 1, t));
+    s.orbit = smooth(0.12, 0.34, t) * (1 - smooth(0.84, 1, t)); s.dim = smooth(0.14, 0.28, t) * (1 - smooth(0.86, 0.96, t));
     return s;
   }
   if (id === "more") {
     const g = smooth(0, 0.3, t);
     s.light = between("gold", "dusk", g * 0.45); s.sun = sun(mix(-0.62, 0, g), mix(0.15, 0.115, g)); s.cam = [0, 3.1, 10]; s.look = [0, 1.5, 0];
     say(P.more + T, smooth(0.08, 0.30, t) * (1 - smooth(0.88, 0.99, t)), -0.1, 14, 0.5, 0);
-    s.road = smooth(0.24, 0.50, t) * (1 - smooth(0.88, 1, t));
+    s.road = smooth(0.24, 0.50, t) * (1 - smooth(0.88, 1, t)); s.dim = 0.8 * smooth(0.34, 0.46, t) * (1 - smooth(0.90, 0.98, t));
     s.roll = t > 0.26 && t < 0.64 ? (t - 0.26) / 0.38 : -1; // the full stop goes down the road first, and leaves something behind
     return s;
   }
   if (id === "pulse") {
-    // three days go by like a heartbeat: the words go under every night and are back every morning
-    const d = clamp((t - 0.03) / 0.92) * 3.24, f = d % 1;
-    const ring: [number, Key][] = [[0, "dusk"], [0.16, "night"], [0.36, "night"], [0.5, "dawn"], [0.66, "noon"], [0.84, "gold"], [1, "dusk"]];
-    let i = 0; while (i < ring.length - 2 && f > ring[i + 1][0]) i++;
-    const k = (f - ring[i][0]) / (ring[i + 1][0] - ring[i][0]);
-    s.light = between(ring[i][1], ring[i + 1][1], k * k * (3 - 2 * k));
-    s.sun = f > 0.46 ? sun(mix(-1.15, 1.15, (f - 0.46) / 0.54), Math.sin(((f - 0.46) / 0.54) * Math.PI) * 0.62 + 0.04) : sun(mix(0.9, -0.9, f / 0.46), 0.42);
-    s.cam = [0, 2.8, 10]; s.look = [0, 1.9, 0];
-    say(P.pulse + T, smooth(0.36, 0.52, f) * (1 - smooth(0.92, 1, f)), -0.10, 11, 0.5, 2);
-    s.speed = 3;
+    // the dead of night, and the full stop is a heart: its light goes through the words and the sea at every beat
+    s.light = LIGHT.night; s.sun = sun(mix(0.5, -0.4, t), 0.42); s.cam = [0, 2.8, 10]; s.look = [0, 1.9, 0]; s.speed = 1.1;
+    say(P.pulse + T, smooth(0.04, 0.24, t) * (1 - smooth(0.88, 0.98, t)), -0.10, 11, 0.5, 2);
+    s.heart = smooth(0.16, 0.30, t) * (1 - smooth(0.84, 0.94, t)); s.flock = t > 0.95 ? 1 : 0;
     return s;
   }
   if (id === "made") {
     // evening: what we do stands on the horizon, one thing at a time, while the stars come out
     const g = smooth(MADE.from, 0.9, t);
     s.light = between("dusk", "night", g); s.sun = sun(mix(0.42, 0.30, g), mix(0.05, -0.12, smooth(0, 0.6, t))); s.light.disc = 1 - smooth(0.2, 0.5, t);
-    s.cam = [0, 2.8, 10]; s.look = [0, 1.9, 0]; s.speed = 1.4; s.flock = t > 0.97 ? 1 : 0;
+    s.cam = [0, 2.8, 10]; s.look = [0, 1.9, 0]; s.speed = 1.4;
     if (t > MADE.from && t < 0.985) say(P.made + w.i, 1, tall ? 0.25 : 0.05, 11.2, tall ? 0.26 : 0.30, 2);
     return s;
   }

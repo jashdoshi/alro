@@ -2,20 +2,35 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/content/site";
+import { track } from "@/components/measure";
+import { NAMES, site } from "@/content/site";
 import { Wordmark } from "@/components/p/marks";
 import { createSky, type Shot, type Sky } from "./engine";
-import { at, clamp, MADE, type Where } from "./timeline";
+import { at, clamp, DAYS, MADE, type Where } from "./timeline";
 import { wind } from "./wind";
 import type { Hand, Home } from "./world";
 import css from "./sky.module.css";
 
 // first screens first: those are the ones that land
 const WORK = ["coachivaa", "araaha", "dheer", "peakform"].map((slug) => site.projects.find((p) => p.slug === slug)!);
-const CONCEPT = ["peakform"]; // labelled until it is a signed client
 const SHOTS: Shot[] = [...WORK.map((w, i) => ({ src: w.shots[0], owner: i })), ...WORK.flatMap((w, i) => w.shots.slice(1).map((src) => ({ src, owner: i })))];
 
-const SERVICES = ["Websites", "Launch pages", "Online stores", "Brand identity", "Motion", "3D experiences", "Product design", "Web apps", "Mobile apps", "Dashboards", "Design systems", "AI products"];
+/** Only what the site can show. Each one says where to see it. */
+const SERVICES: { name: string; see: string; slug?: string }[] = [
+  { name: "Launch sites", see: "We built Coachivaa\u2019s.", slug: "coachivaa" },
+  { name: "Online stores", see: "We\u2019re building Araaha\u2019s.", slug: "araaha" },
+  { name: "Portfolios", see: "Dheer\u2019s is the size of a wall.", slug: "dheer" },
+  { name: "Rebrands", see: "Peakform, a concept.", slug: "peakform" },
+  { name: "Launch films", see: "Coachivaa\u2019s plays as you arrive.", slug: "coachivaa" },
+  { name: "3D worlds", see: "You\u2019re in one." },
+];
+
+/** What happens after launch. We promise the visit and the numbers, never a result. */
+const REVIEWS = [
+  "We sit down with you and the heatmap. Where people stop, and where they leave.",
+  "Two months of real visitors. What\u2019s working, what isn\u2019t, and what to change first.",
+  "By now it isn\u2019t about taste anymore. You can see what your site does for you.",
+];
 
 /** The words that stand in the sky. Each has a wide setting and a tall one, in the order of P in timeline.ts. */
 const WORDS = [
@@ -25,7 +40,8 @@ const WORDS = [
   ["Made with", "people in mind."], ["Made with", "people", "in mind."],
   ["We make more", "than digital things."], ["We make", "more than", "digital", "things."],
   ["Technology", "with a pulse."], ["Technology", "with a", "pulse."],
-  ...SERVICES.map((s) => [`${s}.`]),
+  ...SERVICES.map((s) => [`${s.name}.`]),
+  ["Day 30."], ["Day 60."], ["Day 90."],
 ];
 
 const STAGES = [
@@ -94,6 +110,7 @@ export function SkyPage() {
 
       const service = (i: number) => { const s = tops.find((x) => x.id === "made")!; go(s.top + s.h * (MADE.from + ((i + 0.5) / MADE.n) * (0.985 - MADE.from))); };
       const names = [...el.querySelectorAll<HTMLElement>("[data-made]")]; names.forEach((x, i) => x.addEventListener("click", () => service(i)));
+      const sees = [...el.querySelectorAll<HTMLElement>("[data-see]")], reached = new Set<string>();
       let shownAt = -1, ramp = 0, pulse = 0.4;
 
       let y = scrollY, prev = performance.now(), intro = 0, clock = 0, vel = 0, look: [number, number] = [0, 0], openBy = 0, opening = false, wiping = false, wid = innerWidth, now_: Where = where(y);
@@ -121,7 +138,7 @@ export function SkyPage() {
         p.card = now_.id === "work"; if (!p.touch) strike(e); if (wiping) S.stroke(p.x, p.y, true);
       }, { passive: true });
       const up = (e: PointerEvent) => {
-        if (p.held) { p.held = false; delete el.dataset.held; world.letGo(hand.vx, hand.vy); }
+        if (p.held) { p.held = false; delete el.dataset.held; track("threw the full stop"); world.letGo(hand.vx, hand.vy); }
         else if (p.down && p.card && Math.abs(p.drag) > 0.09 && (!p.touch || p.side)) project(now_.i + (p.drag < 0 ? 1 : -1));
         else if (p.touch && p.down && e.type === "pointerup" && performance.now() - p.st < 350 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10 && !still) strike(e);
         p.down = false; p.side = false; p.card = false; p.drag = 0; if (p.touch) p.on = false;
@@ -152,7 +169,7 @@ export function SkyPage() {
         const was = y; y += (scrollY - y) * (still ? 1 : 1 - Math.exp(-raw * 10));
         const jump = Math.abs(scrollY - y) > innerHeight * 6; if (jump) y = scrollY;
         const dy = jump ? 0 : (y - was) / innerHeight; vel += ((still ? 0 : dy / raw) - vel) * Math.min(1, raw * 10);
-        const w = where(y + 2); now_ = w;
+        const w = where(y + 2); now_ = w; if (!reached.has(w.id)) { reached.add(w.id); track(`reached ${w.id}`); }
 
         // how the hand is moving, in the sky's own units
         const A = innerWidth / innerHeight, k = Math.min(1, raw * 22), clip = (v: number) => clamp(v, -42, 42);
@@ -164,13 +181,13 @@ export function SkyPage() {
         wiping = w.id === "crowd" && w.t > 0.06;
         if (w.id !== "crowd" && w.id !== "there") { if (openBy || opening || S.travelled) { openBy = 0; opening = false; S.resetWipe(); } }
         if (w.id === "crowd" && w.t < 0.3 && opening) { opening = false; openBy = 0; S.resetWipe(); }
-        if (w.id === "crowd" && S.travelled > 3.6) opening = true;
+        if (w.id === "crowd" && S.travelled > 3.6) { if (!opening) track("wiped it clear"); opening = true; }
         if (opening) openBy = Math.min(1, openBy + raw / 1.9);
 
         const s = at(w, A, openBy * openBy * (3 - 2 * openBy), still ? 9 : intro);
-        if (w.id === "made") { // each one leaps out letter by letter, however fast the page goes by
+        if (w.id === "made" || w.id === "after") { // each one leaps out letter by letter, however fast the page goes by
           if (s.word !== shownAt) { shownAt = s.word; ramp = 0; } ramp += dt / 0.5; s.up = still ? s.up : Math.min(s.up, ramp);
-          names.forEach((x, i) => x.toggleAttribute("data-on", s.word >= 0 && i === w.i));
+          if (w.id === "made") { names.forEach((x, i) => x.toggleAttribute("data-on", s.word >= 0 && i === w.i)); sees.forEach((x, i) => x.toggleAttribute("data-on", s.word >= 0 && i === w.i)); }
         } else shownAt = -1;
         if (still) s.speed = 0;
         else {
@@ -195,7 +212,7 @@ export function SkyPage() {
         if (s.roll >= 0) home = { x: Math.sin(s.roll * 9) * 0.12, y: 0.30, z: 8.4 - s.roll * 7.6, side: 0.34, key: "road" };
         else if (s.word >= 0 && s.crowd < 0.45 && world.words[s.word].stopUp) home = S.place(s).stop;
         else for (const x of stops) {
-          if (x.cap ? !x.cap.on : w.id !== "close" && !(w.id === "how" && w.t > 0.8)) continue;
+          if (x.cap ? !x.cap.on : w.id !== "close" && !(w.id === "after" && w.t > 0.8)) continue;
           const r = x.x.getBoundingClientRect(); if (!r.width || r.top > innerHeight + 40 || r.bottom < -40) continue;
           const z = s.cam[2] - 6, a = S.onZ((r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight, z), m = S.toScreen(a.x, a.y, z).k;
           home = { x: a.x, y: a.y, z, side: r.height / innerHeight / m, key: "d" + x.i }; break;
@@ -206,7 +223,7 @@ export function SkyPage() {
         const inside = s.crowd > 0.3 && s.open < 0.5;
         if (intro > 0.5 && !el.dataset.run) el.dataset.run = "";
         el.toggleAttribute("data-close", w.id === "close");
-        el.dataset.tone = s.crowd > 0.3 || w.id === "there" || w.id === "design" || w.id === "close" || (w.id === "how" && w.t > 0.43) ? "ink" : "light";
+        el.dataset.tone = s.crowd > 0.3 || w.id === "there" || w.id === "design" || w.id === "after" || w.id === "close" || (w.id === "how" && w.t > 0.43) ? "ink" : "light";
         const early = w.id === "hero" && !still && intro < 1.5;
         for (const c of caps) { const v = !early && c.sec.dataset.sky === w.id && (w.id !== "work" || c.i === w.i) && w.t >= c.a && w.t <= c.b && !(w.id === "crowd" && s.open > 0.12); if (v !== c.on) { c.on = v; c.c.toggleAttribute("data-on", v); } }
         if (w.id === "how") { const n = clamp(Math.floor((w.t - 0.10) / 0.145), 0, 3); stages.forEach((x, i) => x.toggleAttribute("data-on", i <= n)); }
@@ -226,7 +243,7 @@ export function SkyPage() {
 
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    burst.current();
+    burst.current(); track("copied the email");
     try { await navigator.clipboard.writeText(site.email); setCopied(true); setTimeout(() => setCopied(false), 1800); }
     catch { const t = document.getElementById("mail"); if (t) getSelection()?.selectAllChildren(t); }
   };
@@ -250,7 +267,7 @@ export function SkyPage() {
           <h1 className={css.w}>Make something worth stopping for.</h1>
           <Cap a={0} b={0.40} className={css.hero}>
             <div className={css.lead}>
-              <p className={css.eye}><Say>Digital experiences for what’s next.</Say></p>
+              <p className={css.eye}><Say>Digital experiences for founders with a launch coming up.</Say></p>
               <p><Say>We design and build websites and digital products that capture attention, spark curiosity and give ambitious ideas a presence of their own.</Say></p>
             </div>
             <p className={css.hint}><Say>Press the sky. Throw the full stop.</Say></p>
@@ -282,14 +299,15 @@ export function SkyPage() {
           <h2 className={css.w}>We make more than digital things.</h2>
           <Cap a={0.44} b={0.92} className={css.low}><p><Say>We bring strategy, design and technology together to create experiences that mean something, work beautifully and leave something behind.</Say></p></Cap>
         </section>
-        <section data-sky="made" className={css.s} style={tall(430)} aria-labelledby="h-made">
+        <section data-sky="made" className={css.s} style={tall(280)} aria-labelledby="h-made">
           <span id="services" className={css.anchor} style={{ top: "24svh" }} />
           <Cap a={0.02} b={MADE.from - 0.01} className={css.open}>
             <h2 id="h-made"><Say stop>From the first thought to the final pixel</Say></h2>
             <p><Say>We partner with ambitious teams to shape ideas into digital experiences. From distinctive websites and launch experiences to fully fledged digital products, we take things from concept to creation.</Say></p>
           </Cap>
           <Cap a={MADE.from} b={0.985} className={css.low}>
-            <ul className={css.made} aria-label="What we make">{SERVICES.map((s) => <li key={s}><button type="button" data-made>{s}</button></li>)}</ul>
+            <div className={css.sees}>{SERVICES.map((s) => <p key={s.name} data-see>{s.see}{s.slug ? <> <Link href={`/work/${s.slug}`}>Have a look</Link></> : null}</p>)}</div>
+            <ul className={css.made} aria-label="What we make">{SERVICES.map((s) => <li key={s.name}><button type="button" data-made>{s.name}</button></li>)}</ul>
           </Cap>
         </section>
 
@@ -308,31 +326,60 @@ export function SkyPage() {
         <section data-sky="work" className={css.s} style={tall(WORK.length * 135)} aria-label="Our work">
           {WORK.map((w, i) => (
             <Cap key={w.slug} a={0.20} b={0.90} i={i} className={i % 2 ? css.workR : css.workL}>
-              <h3><Say stop>{w.name}</Say>{CONCEPT.includes(w.slug) ? <small>Concept</small> : null}</h3>
-              <p><Say>{`${w.kind}.`}</Say></p>
+              <h3><Say stop>{w.name}</Say>{w.tag ? <small>{w.tag}</small> : null}</h3>
+              <p><Say>{`${w.kind}.${w.result ? ` ${w.result}` : ""}`}</Say></p>
+              {w.quote ? <blockquote className={css.said}><p><Say>{`\u201c${w.quote.text}\u201d`}</Say></p><footer>{w.quote.by}</footer></blockquote> : null}
               <Link href={`/work/${w.slug}`} className={css.under}>See the project</Link>
             </Cap>
           ))}
         </section>
 
-        <section data-sky="how" className={css.s} style={tall(380)} aria-labelledby="h-how">
+        <section data-sky="how" className={css.s} style={tall(270)} aria-labelledby="h-how">
           <span id="how" className={css.anchor} />
-          <Cap a={0.04} b={0.74} className={css.weeks}>
+          <Cap a={0.04} b={0.92} className={css.weeks}>
             <h2 id="h-how"><Say stop>How we think</Say></h2>
             <ol>{STAGES.map((x) => <li key={x.h} data-stage><b>{x.h}</b><span>{x.p}</span></li>)}</ol>
           </Cap>
+        </section>
+
+        <section data-sky="after" className={css.s} style={tall(345)} aria-labelledby="h-after">
+          <Cap a={0.03} b={0.22} className={css.open}>
+            <h2 id="h-after"><Say stop>Beautiful isn’t the finish line</Say></h2>
+            <p><Say>Most studios hand over a good-looking site and move on. Yours comes with analytics and heatmaps from day one, and we come back three times to see what it does.</Say></p>
+          </Cap>
+          {REVIEWS.map((x, i) => <Cap key={x} a={DAYS[i][0]} b={DAYS[i][1]} className={css.low}><h3 className={css.w}>{`Day ${(i + 1) * 30}`}</h3><p><Say>{x}</Say></p></Cap>)}
         </section>
 
         <section data-sky="close" id="contact" className={css.close} aria-labelledby="h-contact">
           <div>
             <h2 id="h-contact">Have something in&nbsp;mind? <span>Let’s make it happen<Stop /></span></h2>
             <div className={css.mailrow}>
-              <a id="mail" className={css.mail} href={`mailto:${site.email}?subject=A%20project%20for%20Alro`} data-pull>{site.email}</a>
-              <button type="button" className={css.btn} onClick={copy} data-pull aria-live="polite">{copied ? "Copied" : "Copy email"}</button>
+              <a className={css.btn} href={site.booking} target="_blank" rel="noopener" onClick={() => track("book a call")} data-pull>Book a call</a>
+              <a id="mail" className={css.mail} href={`mailto:${site.email}?subject=A%20project%20for%20Alro`} onClick={() => track("email")}>{site.email}</a>
+              <button type="button" className={css.copy} onClick={copy} aria-live="polite">{copied ? "Copied" : "Copy"}</button>
             </div>
-            <p className={css.sub}>An independent digital studio in {site.city}. We reply within a working day.</p>
           </div>
-          <footer className={css.foot}><span>&copy; 2026 Alro. {site.city}.</span><a href="#top">Back to the top</a></footer>
+          <div className={css.cols}>
+            <div>
+              <h3>Not ready to talk?</h3>
+              <p>Send us your site. We’ll record a free teardown, three to five minutes: what stops people, what loses them, and one idea.</p>
+              <a href={`mailto:${site.email}?subject=${encodeURIComponent("A teardown of our site")}&body=${encodeURIComponent("Our site: \nWhat\u2019s coming up: ")}`} onClick={() => track("teardown")}>Send your site</a>
+            </div>
+            <div>
+              <h3>We’re probably a fit if</h3>
+              <ul>
+                <li>you’ve got a launch or a relaunch coming up</li>
+                <li>you treat your brand like your brainchild</li>
+                <li>you care how it feels as much as what it does</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Two of us. No account managers.</h3>
+              <p>The people on your call are the people building your site.</p>
+              {NAMES ? <p>{site.founders.map((f, i) => <span key={f.name}>{i ? " and " : ""}<a href={f.href} target="_blank" rel="noopener">{f.name}</a></span>)}</p> : null}
+            </div>
+          </div>
+          <footer className={css.foot}><span>&copy; 2026 Alro. {site.city}.</span><span><Link href="/privacy">Privacy</Link><a href="#top">Back to the top</a></span></footer>
         </section>
       </main>
     </div>

@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const pr = project((await params).slug);
-  return pr ? { title: `${pr.name}, by Alro`, description: pr.summary } : {};
+  return pr ? { title: `${pr.name}, by Alro`, description: pr.summary, alternates: { canonical: `/work/${pr.slug}` }, openGraph: { title: `${pr.name}, by Alro`, description: pr.summary, images: [{ url: pr.shots[0], width: 1280, height: 800 }] } } : {};
 }
 
 export default async function Work({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,7 +28,7 @@ export default async function Work({ params }: { params: Promise<{ slug: string 
       <Nav home={false} />
       <main className="case">
         <Link href="/#work" className="case-back">← All work</Link>
-        <h1 className="case-h">{pr.name}</h1>
+        <h1 className="case-h">{pr.name}{pr.tag ? <small>{pr.tag}</small> : null}</h1>
         <div className="case-meta">
           <div><p>For</p><p>{pr.kind}</p></div>
           <div><p>We did</p><p>{pr.services.join(", ")}</p></div>
@@ -38,10 +38,16 @@ export default async function Work({ params }: { params: Promise<{ slug: string 
             {pr.href ? (
               <a href={pr.href} target="_blank" rel="noreferrer">Visit the site ↗</a>
             ) : (
-              <a href={`mailto:${site.email}?subject=${encodeURIComponent(`About ${pr.name}`)}`}>Ask us about it →</a>
+              <a href={`mailto:${site.email}?subject=${encodeURIComponent(`About ${pr.name}`)}`}>{pr.tag === "Concept" ? "A concept, not a live site" : "Ask us about it →"}</a>
             )}
           </div>
         </div>
+        {pr.quote || pr.result ? (
+          <div className="case-said">
+            {pr.quote ? <blockquote>&ldquo;{pr.quote.text}&rdquo;<footer>{pr.quote.by}</footer></blockquote> : null}
+            {pr.result ? <p>{pr.result}</p> : null}
+          </div>
+        ) : null}
         <div className="case-shots">
           {pr.shots.map((s, k) => (
             <Image key={s} src={s} alt={k === 0 ? pr.alt : `${pr.name}, screen ${k + 1}`} width={1280} height={800} sizes="100vw" priority={k === 0} />

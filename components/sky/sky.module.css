@@ -6,7 +6,7 @@
 .root[data-live="yes"] .stop { visibility: hidden; }
 .root main { position: relative; z-index: 1; }
 /* nothing is shown half made: the words wait for the sky (and come anyway if it never does) */
-.root:not([data-live]) main, .root[data-live="yes"]:not([data-run]) main { opacity: 0; animation: anyway 0s 5s forwards; }
+.root:not([data-live]) main:not(.lost), .root[data-live="yes"]:not([data-run]) main:not(.lost) { opacity: 0; animation: anyway 0s 5s forwards; }
 @keyframes anyway { to { opacity: 1; } }
 .root :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
@@ -51,6 +51,10 @@
 .made { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem 1.5rem; max-width: 62rem; padding: 0; margin: 0; list-style: none; }
 .made button { border: 0; background: none; padding: 0.35rem 0; font: inherit; font-size: 1.25rem; letter-spacing: -0.015em; color: inherit; opacity: 0.5; transition: opacity 0.35s; }
 .made :is(button:hover, button[data-on]) { opacity: 1; }
+.sees { display: grid; margin-bottom: 1.1rem; }
+.sees p { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+.sees p[data-on] { opacity: 1; visibility: visible; transition: opacity 0.4s 0.25s; }
+.sees a { box-shadow: inset 0 -1.5px 0 currentColor; }
 .big { display: grid; place-content: center; justify-items: center; text-align: center; gap: 2rem; }
 .big h2 { font-size: clamp(3.2rem, 9.2vw, 11rem); text-wrap: balance; max-width: 13ch; }
 
@@ -60,6 +64,12 @@
 .cap h3 { font-size: 3.4rem; }
 .cap h3 small { font-family: var(--f-sans); font-size: 0.95rem; letter-spacing: 0; font-weight: 500; vertical-align: super; margin-left: 0.6rem; opacity: 0.75; }
 .workL p, .workR p { max-width: 30ch; color: var(--soft); }
+
+/* a client's own words, exactly as they said them */
+.said { margin: 0.6rem 0 0.5rem; max-width: 24ch; }
+.said p { font-size: 1.9rem !important; line-height: 1.12; letter-spacing: -0.03em; color: var(--ink) !important; }
+.said footer { margin-top: 0.45rem; font-size: 1rem; opacity: 0.75; }
+.workR .said { margin-left: auto; }
 
 .weeks { display: grid; align-content: center; gap: 2.6rem; }
 .weeks h2 { font-size: clamp(3rem, 7.4vw, 8.4rem); }
@@ -82,15 +92,25 @@
 .btn:hover { scale: 1.04; }
 .under { align-self: flex-end; font-size: 1.08rem; padding-bottom: 0.15rem; box-shadow: inset 0 -1.5px 0 currentColor; }
 
-.close { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 22svh 2.6rem 1.8rem; color: #10131a; }
-.close > div { max-width: 74rem; }
+.close { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 19svh 2.6rem 1.8rem; color: #10131a; gap: 3.4rem; }
+.close > div:first-child { max-width: 74rem; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; max-width: 84rem; font-size: 1.15rem; line-height: 1.4; letter-spacing: -0.01em; }
+.cols h3 { font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 0.7rem; }
+.cols p { max-width: 34ch; margin-bottom: 0.6rem; }
+.cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.cols a { box-shadow: inset 0 -1.5px 0 currentColor; }
+.copy { border: 0; background: none; padding: 0; font: inherit; font-size: 1.08rem; color: inherit; box-shadow: inset 0 -1.5px 0 currentColor; }
 .close .btn { background: #10131a; color: #fff; }
-.close h2 { font-size: clamp(3.4rem, 8vw, 9.4rem); }
+.close h2 { font-size: clamp(3.4rem, 7.2vw, 8.6rem); }
 .close h2 span { display: block; }
 .mailrow { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 2rem; margin-top: 2.6rem; }
 .mail { font-size: 2.2rem; letter-spacing: -0.03em; box-shadow: inset 0 -2px 0 currentColor; }
-.sub { font-size: 1.2rem; max-width: 44ch; margin-top: 1.4rem; }
-.foot { display: flex; justify-content: space-between; margin-top: 6rem; font-size: 1rem; }
+.foot { display: flex; justify-content: space-between; font-size: 1rem; }
+.foot span:last-child { display: flex; gap: 1.6rem; }
+
+.lost { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1.4rem 4rem; text-align: center; color: #fff; font-size: 1.45rem; letter-spacing: -0.015em; }
+.lost a { box-shadow: inset 0 -1.5px 0 currentColor; }
+.root:not([data-live="yes"]) .lost .w { position: static; width: auto; height: auto; clip-path: none; font-size: clamp(5rem, 20vw, 16rem); margin: auto; }
 
 /* no WebGL: a plain, readable page */
 .root[data-live="no"] .w { position: static; width: auto; height: auto; clip-path: none; white-space: normal; font-size: clamp(3.4rem, 12vw, 11rem); padding: 20svh 2.6rem 1.5rem; }
@@ -129,7 +149,11 @@
   .close h2 { font-size: 54px; }
   .mailrow { margin-top: 28px; }
   .mail { font-size: 26px; }
-  .sub, .foot { font-size: 16px; }
-  .foot { margin-top: 44px; }
+  .close { gap: 40px; }
+  .cols { grid-template-columns: 1fr; gap: 28px; font-size: 16px; }
+  .cols h3 { font-size: 22px; }
+  .copy { font-size: 16px; }
+  .said p { font-size: 23px !important; }
+  .foot { font-size: 15px; flex-wrap: wrap; gap: 8px 20px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .root[data-live="yes"] .cap .wd, .root[data-live="yes"] .cap[data-on] .wd { transform: none; transition: opacity 0.3s; } .weeks li { transition: none; } .hero .hint { display: none; } }

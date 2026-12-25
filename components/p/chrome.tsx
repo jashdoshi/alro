@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site } from "@/content/site";
+import { NAMES, site } from "@/content/site";
 import { AppIcon, Wordmark } from "@/components/p/marks";
 import { Roll } from "@/components/p/reveal";
 import { SoundToggle } from "@/components/p/loader";
@@ -22,8 +22,8 @@ export function Nav({ home = true }: { home?: boolean }) {
       <div className="nav-end">
         <SoundToggle />
         <a href={`mailto:${site.email}`} className="nav-mail"><Roll>Email us</Roll></a>
-        <a href={at("contact")} className="btn btn-dark btn-sm">
-          <Roll>Let&rsquo;s talk</Roll>
+        <a href={site.booking} target="_blank" rel="noopener" className="btn btn-dark btn-sm">
+          <Roll>Book a call</Roll>
         </a>
       </div>
     </header>
@@ -47,13 +47,16 @@ export function Footer() {
               <Link href="/#work">Work</Link>
               <Link href="/#how">How we think</Link>
               <Link href="/#contact">Contact</Link>
+              <Link href="/privacy">Privacy</Link>
             </div>
-            <div>
-              <p>Founders</p>
-              {site.founders.map((f) => (
-                <a key={f.name} href={f.href} target="_blank" rel="noreferrer">{f.name} ↗</a>
-              ))}
-            </div>
+            {NAMES ? (
+              <div>
+                <p>Founders</p>
+                {site.founders.map((f) => (
+                  <a key={f.name} href={f.href} target="_blank" rel="noreferrer">{f.name} ↗</a>
+                ))}
+              </div>
+            ) : null}
             <div>
               <p>Where</p>
               <span>{site.city}</span>

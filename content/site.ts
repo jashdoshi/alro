@@ -15,50 +15,67 @@ export type Project = {
   alt: string;
   /** card image prefix in /public/cards */
   key: string;
+  /** shown beside the name: Concept, In progress */
+  tag?: string;
+  /** what happened since, as the client told us. Get their okay on the wording before launch. */
+  result?: string;
+  /** their exact words, never tidied up. `by` stays general until they say how they want to be named. */
+  quote?: { text: string; by: string };
+  /** one of the founders' own sites: hidden when NAMES is off */
+  own?: boolean;
 };
+
+export const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://alro.one";
+
+/** One switch for the founders' names. false takes them off the home page and the footers, and removes both
+ * founders' own projects from the site and the sitemap. */
+export const NAMES = true;
 
 export const site = {
   email: "hello@alro.one",
+  booking: "https://cal.com/alro-studio",
   city: "Mumbai, India",
 
-  projects: [
+  projects: ([
     {
-      slug: "peakform", key: "peak", name: "Peakform", kind: "Health coaching for founders",
+      slug: "peakform", key: "peak", name: "Peakform", tag: "Concept", kind: "Health coaching for founders",
       services: ["Rebrand", "Web design", "Development"],
       summary: "A rebrand and website for a coaching programme built around a founder's calendar. Dark, photographic, and led by the people in it.",
       href: null, shots: ["/deck/peak-0.jpg", "/deck/peak-1.jpg"], alt: "Peakform home page, a founder among plants beside the headline",
     },
     {
-      slug: "araaha", key: "araaha", name: "Araaha", kind: "Lab-grown fine jewellery",
+      slug: "araaha", key: "araaha", name: "Araaha", tag: "In progress", kind: "Lab-grown fine jewellery",
       services: ["Store design", "Development"],
       summary: "A store where gold and stone get the room a showcase would give them. Collections, product pages and custom orders.",
       href: null, shots: ["/deck/araaha-1.jpg", "/deck/araaha-0.jpg"], alt: "Araaha Jewels, a diamond pendant on a necklace",
     },
     {
-      slug: "coachivaa", key: "coach", name: "Coachivaa", kind: "Software for fitness coaches",
+      slug: "coachivaa", key: "coach", name: "Coachivaa", result: "Built in 10 days.",
+      quote: { text: "I feel more confident about my product now.", by: "Founder, Coachivaa" }, /* review call, 21 Dec 2026 */
+      kind: "Software for fitness coaches",
       services: ["Product site", "Interface design", "Development"],
       summary: "Every client on one dashboard, plans built in minutes. The site shows the product working instead of describing it.",
       href: null, shots: ["/deck/coach-0.jpg", "/deck/coach-1.jpg"], alt: "Coachivaa, the coach dashboard over a basketball court",
     },
     {
-      slug: "jash", key: "jash", name: "Jash Doshi", kind: "Personal site",
+      slug: "jash", key: "jash", own: true, name: "Jash Doshi", kind: "Personal site",
       services: ["Design", "Development"],
       summary: "A personal site for an engineer who builds AI systems and lifts. Black, red and direct, written in his own voice.",
       href: "https://jashdoshi.in", shots: ["/deck/jash-0.jpg", "/deck/jash-1.jpg", "/deck/jash-2.jpg"], alt: "Jash Doshi home page, his name around a red portrait",
     },
     {
-      slug: "dheer", key: "dheer", name: "Dheer Chheda", kind: "Interior design portfolio",
+      slug: "dheer", key: "dheer", name: "Dheer Chheda", result: "He\u2019s been offered work since.", kind: "Interior design portfolio",
       services: ["Portfolio design", "Development"],
       summary: "Renders pinned up like a studio wall, above a name set large enough to remember.",
       href: null, shots: ["/deck/dheer-1.jpg", "/deck/dheer-0.jpg", "/deck/dheer-2.jpg"], alt: "Dheer Chheda portfolio, interior renders above his name",
     },
     {
-      slug: "sumedh", key: "sumedh", name: "Sumedh Kudav", kind: "Painted portfolio",
+      slug: "sumedh", key: "sumedh", own: true, name: "Sumedh Kudav", kind: "Painted portfolio",
       services: ["Art direction", "Design", "Development"],
       summary: "A portfolio set on a painted Marine Drive, where people walk the promenade while you read.",
       href: "https://sumedhs-portfolio.vercel.app/", shots: ["/deck/sumedh-dark.jpg", "/deck/sumedh-1.jpg", "/deck/sumedh-2.jpg"], alt: "Sumedh Kudav portfolio, a painted Marine Drive at night",
     },
-  ] as Project[],
+  ] satisfies Project[] as Project[]).filter((p) => NAMES || !p.own),
 
   plans: [
     {

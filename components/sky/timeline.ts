@@ -25,9 +25,11 @@ const between = (a: Key, b: Key, t: number) => blend(LIGHT[a], LIGHT[b], clamp(t
 const sun = (az: number, el: number): V3 => [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)];
 
 /** which words stand in the sky, by their place in WORDS (sky.tsx): wide screen first, then tall */
-export const P = { hero: 0, see: 2, design: 4, people: 6, more: 8, pulse: 10, made: 12 };
+export const P = { hero: 0, see: 2, design: 4, people: 6, more: 8, pulse: 10, made: 12, day: 18 };
 /** the services: a heading first, then one at a time */
-export const MADE = { n: 12, from: 0.13 };
+export const MADE = { n: 6, from: 0.21 };
+/** the three reviews after launch: when each one is on screen */
+export const DAYS: [number, number][] = [[0.25, 0.385], [0.405, 0.54], [0.56, 0.69]];
 export type Where = { id: string; t: number; i: number };
 
 /** intro: seconds since the sky came on. openBy: how far the visitor has opened the cloud by hand. */
@@ -41,6 +43,11 @@ export function at(w: Where, aspect: number, openBy: number, intro: number): Sky
   const { id, t } = w, T = tall ? 1 : 0;
   const say = (word: number, up: number, base: number, wide: number, tallest: number, z: number) => { s.word = word; s.up = up; s.base = base; s.wide = wide; s.tall = tallest; s.z = z; };
 
+  if (id === "lost") { // the 404: night, one word, and the full stop still there to throw
+    s.light = LIGHT.night; s.sun = sun(-0.3, 0.42); s.cam = [0, 2.8, 10]; s.look = [0, 1.9, 0];
+    say(0, smooth(0.3, 1.4, intro), 0.05, 9.5, 0.4, 2);
+    return s;
+  }
   if (id === "hero") {
     const down = smooth(0.38, 1, t);
     s.cam = [0, mix(2.55, 0.35, down), mix(10, 5.4, down)];
@@ -118,7 +125,15 @@ export function at(w: Where, aspect: number, openBy: number, intro: number): Sky
     s.light = m > 0 ? between("dawn", "morning", m) : h > 0 ? between("before", "dawn", h) : between("night", "before", g);
     s.sun = sun(tall ? 0.1 : 0.5 + m * 0.1, mix(-0.10, 0.10, smooth(0.16, 0.64, t)) + m * 0.09);
     s.cam = [0, 2.75, 10]; s.look = [0, 2.0, 0]; s.speed = 1.2; s.flock = t < 0.05 ? 1 : 0;
-    s.mark = [tall ? 0 : 7.4 * Math.min(1.1, aspect / 1.6), !tall && t > 0.78 ? 2.15 : -9, 3.1, -4];
+    s.mark = [tall ? 0 : 7.4 * Math.min(1.1, aspect / 1.6), -9, 3.1, -4];
+    return s;
+  }
+  if (id === "after") {
+    // most sites end at launch. Here the days keep going by, and the full stop is there on each one we come back
+    const g = smooth(0.10, 0.24, t) * (1 - smooth(0.70, 0.86, t)), k = DAYS.findIndex(([a, b]) => t >= a && t <= b), between_ = t > DAYS[0][0] - 0.05 && t < DAYS[2][1] && k < 0;
+    s.light = between("morning", "noon", g); s.light.disc = 1 - g; s.sun = sun(tall ? 0.1 : 0.6, mix(0.19, 0.95, g)); s.cam = [0, 2.75, 10]; s.look = [0, 2.0, 0];
+    s.speed = between_ ? 11 : 1.4;
+    if (k >= 0) say(P.day + k, 1, tall ? 0.15 : 0.05, 9.4, tall ? 0.3 : 0.34, 2);
     return s;
   }
   // the close: the same place as the start, later in the morning

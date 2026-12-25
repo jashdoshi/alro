@@ -14,15 +14,16 @@ export function Nav({ home = true }: { home?: boolean }) {
         <Wordmark className="nav-word" />
       </Link>
       <nav aria-label="Main" className="nav-links">
+        <a href={at("services")}><Roll>Services</Roll></a>
         <a href={at("work")}><Roll>Work</Roll></a>
-        <a href={at("how")}><Roll>How it works</Roll></a>
+        <a href={at("how")}><Roll>How we think</Roll></a>
         <a href={at("contact")}><Roll>Contact</Roll></a>
       </nav>
       <div className="nav-end">
         <SoundToggle />
         <a href={`mailto:${site.email}`} className="nav-mail"><Roll>Email us</Roll></a>
         <a href={at("contact")} className="btn btn-dark btn-sm">
-          <Roll>Get a free teardown</Roll>
+          <Roll>Let&rsquo;s talk</Roll>
         </a>
       </div>
     </header>
@@ -42,10 +43,9 @@ export function Footer() {
           <div className="foot-cols">
             <div>
               <p>Studio</p>
-              <Link href="/#work">Work</Link>
-              <Link href="/#process">Process</Link>
               <Link href="/#services">Services</Link>
-              <Link href="/#plans">Plans</Link>
+              <Link href="/#work">Work</Link>
+              <Link href="/#how">How we think</Link>
               <Link href="/#contact">Contact</Link>
             </div>
             <div>

@@ -1,0 +1,134 @@
+.root { position: relative; color: #fff; font-weight: 500; line-height: 1.35; background: linear-gradient(#5d7ea8, #f0c6ac 62%, #b9a9ae); --ink: #fff; --soft: rgb(255 255 255 / 0.82); }
+.root[data-tone="ink"] { --ink: #10131a; --soft: rgb(16 19 26 / 0.78); }
+.canvas { position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block; z-index: 0; opacity: 0; transition: opacity 1.4s; }
+/* where a full stop belongs: only its place is kept, the real one flies here */
+.stop { display: inline-block; width: 0.122em; height: 0.122em; margin-left: 0.055em; background: #ff4b2b; }
+.root[data-live="yes"] .stop { visibility: hidden; }
+.root main { position: relative; z-index: 1; }
+/* nothing is shown half made: the words wait for the sky (and come anyway if it never does) */
+.root:not([data-live]) main, .root[data-live="yes"]:not([data-run]) main { opacity: 0; animation: anyway 0s 5s forwards; }
+@keyframes anyway { to { opacity: 1; } }
+.root :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* the words live in the sky; these are for screen readers and for browsers without WebGL */
+.w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.root h2, .root h3, .root h1 { font-family: var(--f-serif), sans-serif; font-weight: 500; letter-spacing: -0.04em; line-height: 0.96; }
+
+.s { position: relative; min-height: 100svh; }
+/* full height from the first paint, so a reload or a link to #work lands where it should */
+.root:not([data-live="no"]) .s { height: calc(var(--h) * 1svh); }
+.anchor { position: absolute; top: 45svh; }
+.cap { padding: 0 2.6rem; color: var(--ink); transition: color 0.4s; }
+.root[data-live="yes"] .cap { position: fixed; inset: 0; pointer-events: none; visibility: hidden; transition: visibility 0s 0.5s, color 0.4s; }
+.root[data-live="yes"] .cap[data-on] { visibility: visible; transition: visibility 0s, color 0.4s; }
+.cap[data-on] :is(a, button) { pointer-events: auto; }
+/* words come up one after another, a little past where they belong, and settle */
+.wd { display: inline-block; white-space: nowrap; }
+.root[data-live="yes"] .cap .wd { opacity: 0; transform: translateY(0.9em) rotate(5deg); transition: transform 0.4s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.3s; }
+.root[data-live="yes"] .cap[data-on] .wd { opacity: 1; transform: none; transition: transform 0.75s cubic-bezier(0.2, 1.45, 0.4, 1) calc(var(--i) * 34ms), opacity 0.3s calc(var(--i) * 34ms); }
+.root[data-live="yes"] .cap[data-on] h2 .wd { transition-delay: calc(140ms + var(--i) * 80ms); }
+.root[data-live="yes"] .cap :is(.acts, .under, .btn, small, .made) { opacity: 0; transition: opacity 0.35s, scale 0.25s; }
+.root[data-live="yes"] .cap[data-on] :is(.acts, .under, .btn, small, .made) { opacity: 1; transition-delay: 0.35s, 0s; }
+.root[data-held] { user-select: none; -webkit-user-select: none; }
+.root { cursor: default; -webkit-tap-highlight-color: transparent; }
+.cap p { font-size: 1.45rem; line-height: 1.32; letter-spacing: -0.015em; text-wrap: pretty; }
+
+.hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; padding-bottom: 2.6rem; }
+.hero .lead { flex: 1; }
+.hero .lead p { max-width: 36ch; font-size: 1.25rem; }
+.hero .lead .eye { margin-bottom: 0.5rem; opacity: 0.8; }
+.hero .hint { font-size: 1.05rem; opacity: 0.85; text-align: center; }
+.hero .acts { flex: 1; justify-content: flex-end; }
+.low { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding-bottom: 3.4rem; }
+.low p { max-width: 46ch; }
+.low .hint { font-size: 1.05rem; opacity: 0.75; margin-top: 0.9rem; }
+/* a heading over the sky, with the thing it is about going on behind it */
+.open { display: flex; flex-direction: column; justify-content: flex-end; gap: 1.4rem; padding-bottom: 3.4rem; }
+.open h2 { font-size: clamp(3rem, 7.4vw, 8.4rem); max-width: 13ch; text-wrap: balance; }
+.open p { max-width: 48ch; }
+/* everything we make, all twelve in view; the one standing in the sky is lit */
+.made { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem 1.5rem; max-width: 62rem; padding: 0; margin: 0; list-style: none; }
+.made button { border: 0; background: none; padding: 0.35rem 0; font: inherit; font-size: 1.25rem; letter-spacing: -0.015em; color: inherit; opacity: 0.5; transition: opacity 0.35s; }
+.made :is(button:hover, button[data-on]) { opacity: 1; }
+.big { display: grid; place-content: center; justify-items: center; text-align: center; gap: 2rem; }
+.big h2 { font-size: clamp(3.2rem, 9.2vw, 11rem); text-wrap: balance; max-width: 13ch; }
+
+.workL, .workR { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 2.8rem; gap: 0.5rem; }
+.workL .under { align-self: flex-start; }
+.workR { align-items: flex-end; text-align: right; }
+.cap h3 { font-size: 3.4rem; }
+.cap h3 small { font-family: var(--f-sans); font-size: 0.95rem; letter-spacing: 0; font-weight: 500; vertical-align: super; margin-left: 0.6rem; opacity: 0.75; }
+.workL p, .workR p { max-width: 30ch; color: var(--soft); }
+
+.weeks { display: grid; align-content: center; gap: 2.6rem; }
+.weeks h2 { font-size: clamp(3rem, 7.4vw, 8.4rem); }
+.weeks ol { display: grid; gap: 0.2rem; max-width: 60rem; }
+.weeks li { display: grid; grid-template-columns: 11.5rem 1fr; gap: 1.2rem; padding: 0.75rem 0; font-size: 1.45rem; letter-spacing: -0.015em; opacity: 0.28; translate: 0 0.5rem; transition: opacity 0.7s, translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.weeks li[data-on] { opacity: 1; translate: 0 0; }
+.weeks b { font-weight: 500; opacity: 0.7; }
+
+.nav { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 2.6rem; color: var(--ink); transition: color 0.4s; }
+.mark svg { height: 1.35rem; width: auto; display: block; }
+.links { display: flex; align-items: center; gap: 1.9rem; font-size: 0.98rem; }
+.links button { border: 0; background: none; padding: 0; }
+.pill { padding: 0.72rem 1.2rem; border-radius: 99px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.pill:hover { background: var(--ink); color: #fff; }
+.root[data-tone="light"] .pill:hover { color: #10131a; }
+.acts .under { align-self: center; }
+.acts { display: flex; align-items: center; gap: 1.6rem; }
+.btn { border: 0; border-radius: 99px; padding: 1.05rem 1.7rem; font-size: 1.08rem; font-weight: 500; background: var(--ink); color: #10131a; transition: scale 0.25s; }
+.root[data-tone="ink"] .btn { color: #fff; }
+.btn:hover { scale: 1.04; }
+.under { align-self: flex-end; font-size: 1.08rem; padding-bottom: 0.15rem; box-shadow: inset 0 -1.5px 0 currentColor; }
+
+.close { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 22svh 2.6rem 1.8rem; color: #10131a; }
+.close > div { max-width: 74rem; }
+.close .btn { background: #10131a; color: #fff; }
+.close h2 { font-size: clamp(3.4rem, 8vw, 9.4rem); }
+.close h2 span { display: block; }
+.mailrow { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 2rem; margin-top: 2.6rem; }
+.mail { font-size: 2.2rem; letter-spacing: -0.03em; box-shadow: inset 0 -2px 0 currentColor; }
+.sub { font-size: 1.2rem; max-width: 44ch; margin-top: 1.4rem; }
+.foot { display: flex; justify-content: space-between; margin-top: 6rem; font-size: 1rem; }
+
+/* no WebGL: a plain, readable page */
+.root[data-live="no"] .w { position: static; width: auto; height: auto; clip-path: none; white-space: normal; font-size: clamp(3.4rem, 12vw, 11rem); padding: 20svh 2.6rem 1.5rem; }
+.root[data-live="no"] .s { min-height: 0; padding-bottom: 12svh; }
+
+@media (max-width: 800px) {
+  .cap, .nav { padding-inline: 20px; }
+  .nav { padding-block: 18px; transition: color 0.4s, opacity 0.4s; }
+  .root[data-close] .nav { opacity: 0; pointer-events: none; }
+  .mark svg { height: 20px; }
+  .links { gap: 14px; font-size: 14px; white-space: nowrap; }
+  .links a:not(.pill) { display: none; }
+  .pill { padding: 10px 14px; }
+  .cap p, .hero .lead p { font-size: 17px; }
+  .btn { font-size: 16px; white-space: nowrap; padding: 15px 22px; }
+  .under { font-size: 16px; white-space: nowrap; }
+  .acts { gap: 20px; }
+  .hero { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 18px; padding-bottom: 34px; }
+  .hero .lead, .hero .acts { flex: none; }
+  .hero .hint { font-size: 15px; order: 3; }
+  .low { padding-bottom: 44px; }
+  .big { gap: 24px; }
+  .big h2 { font-size: 54px; }
+  .open { padding-bottom: 44px; gap: 16px; }
+  .open h2 { font-size: 48px; }
+  .made { gap: 0 16px; }
+  .made button { font-size: 16px; padding: 7px 0; }
+  .cap h3 { font-size: 40px; }
+  .cap h3 small { font-size: 13px; }
+  .workL, .workR { align-items: flex-start; text-align: left; padding-bottom: 44px; }
+  .workR .under { align-self: flex-start; }
+  .weeks { gap: 18px; }
+  .weeks h2 { font-size: 48px; }
+  .weeks li { grid-template-columns: 1fr; gap: 1px; padding: 6px 0; font-size: 17px; }
+  .close { padding: 13svh 20px 22px; }
+  .close h2 { font-size: 54px; }
+  .mailrow { margin-top: 28px; }
+  .mail { font-size: 26px; }
+  .sub, .foot { font-size: 16px; }
+  .foot { margin-top: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .root[data-live="yes"] .cap .wd, .root[data-live="yes"] .cap[data-on] .wd { transform: none; transition: opacity 0.3s; } .weeks li { transition: none; } .hero .hint { display: none; } }

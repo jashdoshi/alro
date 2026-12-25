@@ -47,3 +47,7 @@
   .roll { gap: 44px; margin: 26svh auto 30svh; } .roll dt { font-size: 16px; } .roll dd { font-size: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .film[data-live="yes"] .services li { transform: none; } }
+
+/* a slow start: nothing fades out over the picture as it arrives, and until then only the opening words may show */
+.film[data-live="yes"]:not([data-run]) .shot, .film[data-live="yes"]:not([data-run]) .shot * { transition: none !important; }
+.film:not([data-live]) :is(.shot:not([data-shot="open"]), .credits) { visibility: hidden; }

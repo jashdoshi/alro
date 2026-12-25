@@ -202,7 +202,7 @@ export function Film() {
         if (id === "last" && !landed && belongs && !s.dot && mode === "hop" && world.dot.mode === "home") { landed = true; play.current?.land(); } if (id !== "last") landed = false;
         e3.draw(s, dt, look, { ...hand, nx: p.x * 2 - 1, ny: 1 - p.y * 2 }, still || cut || s.crowd > 0.3 || s.under ? 0 : clamp(fast * 0.0022 - 0.01, 0, 0.045)); now_ = s;
 
-        if ((intro > 0.5 || still) && !el.dataset.run) el.dataset.run = "";
+        if (clock > 0.25 && !el.dataset.run) el.dataset.run = "";
         el.dataset.tone = s.ink ? "ink" : "light"; el.toggleAttribute("data-close", id === "credits");
         if (!p.touch && !still) for (const b of pulls) { const r = b.x.getBoundingClientRect(), cx = r.left + r.width / 2 - b.dx, cy = r.top + r.height / 2 - b.dy, dx = p.x * innerWidth - cx, dy = p.y * innerHeight - cy, near = p.on && Math.abs(dx) < r.width / 2 + 60 && Math.abs(dy) < r.height / 2 + 50; b.dx += ((near ? dx * 0.28 : 0) - b.dx) * Math.min(1, raw * 9); b.dy += ((near ? dy * 0.36 : 0) - b.dy) * Math.min(1, raw * 9); b.x.style.translate = `${b.dx.toFixed(1)}px ${b.dy.toFixed(1)}px`; }
         const cur = p.held ? "grabbing" : f === 0 && over() ? "grab" : working() && e3.pick(p.x, p.y) >= 0 ? "pointer" : ""; if (el.style.cursor !== cur) el.style.cursor = cur;

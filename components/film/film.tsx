@@ -73,7 +73,7 @@ export function Film() {
       let now_name = ""; rename.current = (n) => { if (n !== now_name) { now_name = n; e3.rename(words(n), n); } }; rename.current(given());
 
       const secs = REEL.map((r) => el.querySelector<HTMLElement>(`[data-shot=${r.id}]`)!), home = (c: Element) => secs.indexOf(c.closest<HTMLElement>("[data-shot]")!);
-      const caps = [...el.querySelectorAll<HTMLElement>("[data-a]")].map((c) => ({ c, k: home(c), a: +c.dataset.a!, b: +c.dataset.b!, on: false })), dwell = REEL.map((q, i) => (q.id === "heart" ? 0.75 : q.id === "how" ? 2.3 : 0.5 + Math.min(0.7, caps.filter((c) => c.k === i).reduce((n, c) => n + c.c.textContent!.split(/\s+/).length, 0) * 0.018))); // how long a shot stands still at least, so its words can be read
+      const caps = [...el.querySelectorAll<HTMLElement>("[data-a]")].map((c) => ({ c, k: home(c), a: +c.dataset.a!, b: +c.dataset.b!, on: false })), dwell = REEL.map((q, i) => (q.id === "heart" ? 0.6 : q.id === "how" ? 2.3 : 0.45 + Math.min(0.65, caps.filter((c) => c.k === i).reduce((n, c) => n + c.c.textContent!.split(/\s+/).length, 0) * 0.016))); // how long a shot stands still at least, so its words can be read
       const stops = [...el.querySelectorAll<HTMLElement>("[data-stop]")].map((x, i) => ({ x, i, cap: caps.find((c) => c.c.contains(x))! }));
       const stages = [...el.querySelectorAll<HTMLElement>("[data-stage]")], pulls = [...el.querySelectorAll<HTMLElement>("[data-pull]")].map((x) => ({ x, dx: 0, dy: 0 }));
       // tops: where on the page each shot begins. rests: where the page comes to a stop for it (the same places the phone's own scroll snapping uses)
@@ -115,7 +115,7 @@ export function Film() {
           depart(want > k ? 1 : -1);
         }
         // it gathers speed, it slows down, and if you change your mind half way it turns round without a jolt
-        const dir = want > k ? 1 : -1, to = dir * (1 + 1.1 * Math.max(0, Math.abs(want - k - f) - 1)) * (dir < 0 ? 1.15 : 1) * (1 + 0.7 * P.hurry);
+        const dir = want > k ? 1 : -1, to = dir * (1 + 1.1 * Math.max(0, Math.abs(want - k - f) - 1)) * (dir < 0 ? 1.15 : 1) * (1 + 0.9 * P.hurry);
         speed += (to - speed) * (1 - Math.exp(-raw * 7)); f += (raw * speed) / REEL[k].out;
         if (f >= 1) { k++; f = 0; u = ends[1]; age = 0; } else if (f <= 0) { f = 0; u = ends[0]; age = 0; }
       };

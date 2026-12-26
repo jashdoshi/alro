@@ -25,14 +25,14 @@ export type ShotId = "open" | "crowd" | "see" | "people" | "dusk" | "pulse" | "h
 
 /** each shot: how much of the page it takes up, in screens (one push goes through all of it), and how long the move out of it plays, in seconds */
 export const REEL: Reel[] = [
-  { id: "open", len: 0.25, out: 2.2 },
-  { id: "crowd", len: 0.5, out: 1.7 },
-  { id: "see", len: 0.5, out: 1.9 },
-  { id: "people", len: 0.5, out: 2.6 },
-  { id: "dusk", len: 0.5, out: 2.7 },
-  { id: "pulse", len: 0.5, out: 1.5 },
-  { id: "heart", len: 0.2, out: 1.5 },
-  { id: "wall", len: 0.5, out: 2.3 },
+  { id: "open", len: 0.25, out: 1.95 },
+  { id: "crowd", len: 0.5, out: 1.5 },
+  { id: "see", len: 0.5, out: 1.65 },
+  { id: "people", len: 0.5, out: 2.25 },
+  { id: "dusk", len: 0.5, out: 2.35 },
+  { id: "pulse", len: 0.5, out: 1.2 },
+  { id: "heart", len: 0.2, out: 1.35 },
+  { id: "wall", len: 0.5, out: 2.1 },
   ...Array.from({ length: WORKS }, (_, i): Reel => ({ id: `work${i}`, len: 0.5, out: i === WORKS - 1 ? 1.7 : 2.2 })),
   { id: "services", len: 0.5, out: 1.9 },
   { id: "how", len: 0.5, out: 1.6 },
@@ -82,34 +82,35 @@ export function shot(k: number, u: number, e: Env): Frame {
   const say = (w: number, base: number, wide: number, tallest = 0.5, z = 2) => { s.word = w; s.up = 1; s.base = base; s.wide = wide; s.tall = tallest; s.z = z; };
   const far: V3 = T ? [2.4, 5.6, 25] : [9.5, 5.0, 21], farLook: V3 = T ? [0, 2.2, -2] : [0.5, 1.9, -2];
 
-  if (id === "open") {
+  const room = T ? 0 : clamp((e.aspect - 1.45) / 0.3), g = u * (0.2 + 0.8 * room); // how far the camera leans in while a shot is held: hardly at all where the words already reach the edges
+  if (id === "open") { // it stands almost still: this is the one everybody sees
     const p = 1 - Math.pow(1 - clamp(e.intro / 4.2), 3);
-    s.cam = mix3(far, [0, 2.55 + v * -0.5, 10 - u * (T ? 0.1 : 0.9)], p); s.look = mix3(farLook, [0, T ? 0.05 : 1.82, 0], p);
-    s.mark = T ? [0, 3.1, 3.7, -4] : [0, 3.25, 4.3, -4]; s.fold = u * 0.35;
+    s.cam = mix3(far, [0, 2.80 - g * 0.1, 10 - g * 0.25], p); s.look = mix3(farLook, [0, T ? 0.05 : 1.82, 0], p);
+    s.mark = T ? [0, 3.1, 3.7, -4] : [0, 3.25, 4.3, -4]; s.fold = u * 0.06;
     say(W.hero + T, T ? -0.25 : -0.10, 11.4, 0.5, 3.4); s.up = smooth(0.8, 2.4, e.intro);
     s.dim = smooth(2.4, 3.4, e.intro) * (T ? 1.15 : 1); s.speed = 1 + 3 * (1 - p);
     return s;
   }
   if (id === "crowd" || id === "see") {
     const here = id === "see";
-    s.light = LIGHT.noon; s.sun = sun(2.35, 0.62); s.cam = [v * 0.7, 2.7, 10.4 - (here ? u * 0.8 : 0)]; s.look = [v * 0.3, 2.1, 0]; s.ink = true;
+    s.light = LIGHT.noon; s.sun = sun(2.35, 0.62); s.cam = [v * (T ? 0.1 : 0.7), 2.7, 10.4 - (here ? g * 0.8 : 0)]; s.look = [v * (T ? 0.1 : 0.3), 2.1, 0]; s.ink = true;
     const out = here ? 1 : e.openBy; s.crowd = here ? 0 : 1; s.open = here ? 0 : e.openBy; s.cz = -u * 16;
     s.mark = [0, out > 0.12 ? (T ? 4.2 : 3.7) : -9, T ? 3.7 : 4.3, -4]; say(W.see + T, 0, 9.6, 0.5, 3.6); s.up = out > 0.3 ? 1 : 0; s.cloud = here ? 0 : 1;
     return s;
   }
   if (id === "people") {
     s.light = LIGHT.gold; s.sun = sun(-0.42, 0.13); s.orbit = 1; s.dim = 1;
-    s.cam = T ? [0.7 - u * 0.7, 2.3, 10.5 - u * 0.2] : [1.7 - u * 1.2, 2.3, 9.6 - u * 0.7]; s.look = [T ? 0 : -0.1, 1.85, 0]; say(W.people + T, -0.10, 11.8);
+    s.cam = T ? [0.7 - u * 0.7, 2.3, 10.5 - g * 0.2] : [1.7 - u * 1.2, 2.3, 9.6 - g * 0.7]; s.look = [T ? 0 : -0.1 + u * 0.28 * (1 - room), 1.85, 0]; say(W.people + T, -0.10, T ? 11.8 : 10.8 + room);
     return s;
   }
   if (id === "dusk") { // the sun has turned into the full stop
     s.light = DUSK; s.sun = sun(0, 0.078 - u * 0.075); s.sq = [0.15, 1]; s.cut = 1; s.dim = 0.75; s.speed = 1.6; s.dot = OFF; s.hand = 0.6;
-    s.cam = [v * 0.5, 1.9, 9.6 - u * 0.5]; s.look = [0, T ? 2.9 : 3.0, 0]; say(W.more + T, T ? 3.95 : 4.15, T ? 11 : 11.6, T ? 0.31 : 0.5, 0);
+    s.cam = [v * 0.5, 1.9, 9.6 - g * 0.5]; s.look = [0, T ? 2.9 : 3.0, 0]; say(W.more + T, T ? 3.95 : 4.15, T ? 11 : 11.6, T ? 0.31 : 0.5, 0);
     return s;
   }
   if (id === "pulse" || id === "heart") {
     s.light = STORM; s.sun = sun(0.4, 0.3); s.cut = 2; s.under = 1; s.city = 1; s.bot = -3.9; s.rain = 1; s.speed = 1.6; s.mark = [0, -60, 4, -4]; s.drop = true; s.heart = 1;
-    s.cam = [v * 0.9, -7.0, 10.4 - u * 0.5]; s.look = [0, T ? -6.9 : -7.0, 0]; say(W.pulse + T, T ? -7.6 : -8.0, 9.8);
+    s.cam = [v * (T ? 0.3 : 0.9), -7.0, 10.4 - g * 0.5]; s.look = [0, T ? -6.9 : -7.0, 0]; say(W.pulse + T, T ? -7.6 : -8.0, 9.8);
     if (id === "heart") { const b = e.stop(s) ?? { x: 0, y: -7, z: 2.1, side: 0.3, key: "" }, m = b.side / 0.31; s.cam = [b.x - 1.15 * m, b.y + 0.05 * m, b.z + (1.75 - u * 0.35) * m]; s.look = [b.x - 0.34 * m, b.y + 0.24 * m, b.z]; s.fov = T ? 0.95 : 1.4; s.hand = 0.12; }
     return s;
   }
@@ -133,7 +134,7 @@ export function shot(k: number, u: number, e: Env): Frame {
   s.cut = 8;
   // the last line stands where the first one stood
   s.mark = T ? [0, 3.3, 3.7, -4] : [0, 3.25, 4.3, -4]; say(W.last + T, T ? 0.5 : 0.72, T ? 9.2 : 8.4, T ? 0.5 : 0.44, 3.4); s.dim = T ? 1.15 : 1;
-  s.cam = [0, 2.55, T ? 10.9 : 10 - u * 0.6]; s.look = [0, T ? 0.55 : 1.75, 0];
+  s.cam = [0, 2.55, T ? 10.9 : 10 - g * 0.6]; s.look = [0, T ? 0.55 : 1.75, 0];
   // it takes its time getting there
   if (e.age < 0.75) { const p = clamp(e.age / 0.75); s.dot = { x: 7.4 - p * 1.2, y: 0.32, z: -1 + p * 3, side: 0.2, key: "~late" }; s.run = 9; }
   if (id === "credits") { s.light = LIGHT.night; s.sun = sun(0.3, 0.9); s.word = -1; s.up = 0; s.mark = [0, -9, 4, -4]; s.cam = [0, 3.4, 10]; s.look = [0, 9.5, 0]; s.speed = 0.6; s.dim = 0; s.dot = null; s.run = 0; }

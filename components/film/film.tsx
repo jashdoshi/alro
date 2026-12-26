@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/components/measure";
 import { NAMES, site } from "@/content/site";
 import { createSky, type Sky, type V3 } from "@/components/sky/engine";
-import { SERVICES, SHOTS, STAGES, Say, Stop, WORK } from "@/components/sky/sky";
 import { clamp } from "@/components/sky/timeline";
 import type { Hand, Home } from "@/components/sky/world";
 import { Nav } from "./nav";
+import { SERVICES, SHOTS, STAGES, Say } from "./say";
+import { N, WORLDS, Worlds, director } from "./worlds";
 import { first as given, tidy, useName } from "./name";
-import { REEL, at, words, move, shot, type Env, type Frame, type ShotId } from "./reel";
+import { REEL, at, inside as indoors, words, move, shot, type Env, type Frame, type ShotId } from "./reel";
 import { score } from "./score";
 import sky from "@/components/sky/sky.module.css";
 import css from "./film.module.css";
@@ -20,7 +22,7 @@ import css from "./film.module.css";
 
 const LAST = REEL.length - 1, FAR = 3.6;
 /** which chord plays under each shot */
-const ACT: Record<ShotId, number> = { open: 0, crowd: 1, see: 2, people: 2, dusk: 3, pulse: 4, heart: 4, wall: 5, work0: 5, work1: 5, work2: 5, work3: 5, services: 5, how: 6, after: 6, window: 3, lights: 7, last: 7, credits: 7 };
+const CHORD: Partial<Record<ShotId, number>> = { open: 0, crowd: 1, see: 2, people: 2, dusk: 3, pulse: 4, heart: 4, how: 6, after: 6, window: 3, lights: 7, last: 7, credits: 7 }, ACT = (id: ShotId) => CHORD[id] ?? (id.startsWith("work") ? [4, 2, 3, 5, 4][+id.slice(4) % 5] : 5);
 const lenis = () => (window as unknown as { __lenis?: { resize: () => void; scrollTo: (y: number, o?: object) => void } }).__lenis;
 
 /** One shot's stretch of the page. The words on screen in it are fixed; only this length scrolls. */
@@ -51,7 +53,7 @@ function picture(from: HTMLCanvasElement) {
 export function Film() {
   const root = useRef<HTMLDivElement>(null), [live, setLive] = useState<boolean | null>(null), [sound, setSound] = useState(false);
   const play = useRef<ReturnType<typeof score> | null>(null), burst = useRef<() => void>(() => {});
-  const [name, setName] = useName(), called = name.replace(/[\s.]+$/, ""), rename = useRef<((n: string) => void) | null>(null), snap = useRef<(() => void) | null>(null);
+  const [name, setName] = useName(), called = name.replace(/[\s.]+$/, ""), rename = useRef<((n: string) => void) | null>(null), snap = useRef<(() => void) | null>(null), router = useRouter(), enter = useRef<(i: number) => void>(() => {});
 
   useEffect(() => {
     const el = root.current!, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -68,7 +70,7 @@ export function Film() {
       el.prepend(canvas); const made = createSky(canvas, words(), SHOTS, family, still); S = made;
       if (!made) { canvas.remove(); setLive(false); return; }
       setLive(true);
-      const e3 = made, world = e3.world;
+      const e3 = made, world = e3.world, D = director(el, still); off.push(() => D.stop());
       let now_name = ""; rename.current = (n) => { if (n !== now_name) { now_name = n; e3.rename(words(n), n); } }; rename.current(given());
 
       const secs = REEL.map((r) => el.querySelector<HTMLElement>(`[data-shot=${r.id}]`)!), home = (c: Element) => secs.indexOf(c.closest<HTMLElement>("[data-shot]")!);
@@ -108,23 +110,23 @@ export function Film() {
       const busy = (e: Event) => !!(e.target as HTMLElement)?.closest?.("a,button,input,select,label");
       const over = () => world.over(p.x, p.y, e3.toScreen, innerWidth, innerHeight);
       const put = (e: PointerEvent) => { p.x = e.clientX / innerWidth; p.y = e.clientY / innerHeight; };
-      const first = at("work0"), project = (i: number) => { const j = first + clamp(i, 0, WORK.length - 1); go(tops[j] + long[j] * 0.25); };
-      const working = () => k >= first && k < first + WORK.length && f === 0;
+      const first = at("work0"), project = (i: number) => { const j = first + clamp(i, 0, N - 1); go(tops[j] + long[j] * 0.25); };
+      const working = () => k >= first && k < first + N && f === 0; let dark = false, bell = 0;
+      enter.current = (i) => { track(`opened ${WORLDS[i].slug}`); el.dataset.leaving = ""; D.enter(i, () => router.push(`/work/${WORLDS[i].slug}`)); };
       const strike = (e: Event) => {
-        if (busy(e)) return;
-        if (working()) { if (e3.tap(p.x, p.y)) { e3.press(p.x, p.y, 0.35); return; } const i = e3.pick(p.x, p.y); if (i >= 0) { e3.press(p.x, p.y, 0.5); project(i); return; } }
+        if (busy(e) || dark) return;
         e3.press(p.x, p.y, 1); play.current?.thump();
       };
       on("pointermove", (e) => {
         put(e); p.touch = e.pointerType === "touch";
         if (p.touch && !p.held) { if (!p.down) return; if (!p.side) { const dx = Math.abs(e.clientX - p.sx), dy = Math.abs(e.clientY - p.sy); if (dx < 8 || dy > dx) return; p.side = true; p.lx = p.x; p.ly = p.y; } }
         p.on = true; if (p.down) p.drag = (e.clientX - p.sx) / innerWidth;
-        if (!still && !p.held) e3.stroke(p.x, p.y, wiping);
+        if (!still && !p.held && !dark) e3.stroke(p.x, p.y, wiping);
       }, { passive: true });
       on("pointerdown", (e) => {
         put(e); p.lx = p.x; p.ly = p.y; p.down = true; p.side = false; p.sx = e.clientX; p.sy = e.clientY; p.st = performance.now(); p.touch = e.pointerType === "touch"; p.drag = 0; e3.lift();
         if (still || busy(e)) return;
-        if (f === 0 && over()) { p.held = true; p.on = true; world.grab(); el.dataset.held = ""; return; }
+        if (f === 0 && !dark && over()) { p.held = true; p.on = true; world.grab(); el.dataset.held = ""; return; }
         p.card = working(); if (!p.touch) strike(e); if (wiping) e3.stroke(p.x, p.y, true);
       }, { passive: true });
       const up = (e: PointerEvent) => {
@@ -135,12 +137,12 @@ export function Film() {
       };
       on("pointerup", up); on("pointercancel", up);
       const leave = () => { p.on = false; }; document.documentElement.addEventListener("pointerleave", leave); off.push(() => document.documentElement.removeEventListener("pointerleave", leave));
-      const hold = (e: TouchEvent) => { if (p.held) e.preventDefault(); else if (e.type === "touchstart" && !still && !busy(e) && f === 0) { const t = e.touches[0], px = p.x, py = p.y; p.x = t.clientX / innerWidth; p.y = t.clientY / innerHeight; if (over()) e.preventDefault(); else { p.x = px; p.y = py; } } };
+      const hold = (e: TouchEvent) => { if (p.held) e.preventDefault(); else if (e.type === "touchstart" && !still && !busy(e) && f === 0 && !dark) { const t = e.touches[0], px = p.x, py = p.y; p.x = t.clientX / innerWidth; p.y = t.clientY / innerHeight; if (over()) e.preventDefault(); else { p.x = px; p.y = py; } } };
       for (const n of ["touchstart", "touchmove"] as const) { addEventListener(n, hold, { passive: false }); off.push(() => removeEventListener(n, hold)); }
       el.querySelector("[data-clear]")?.addEventListener("click", () => { opening = true; e3.press(0.5, 0.5, 1.2); });
       burst.current = () => e3.press(p.x, p.y, 1.3);
       let rz = 0;
-      on("resize", () => { if (innerWidth === wid && matchMedia("(pointer: coarse)").matches) return; wid = innerWidth; clearTimeout(rz); rz = window.setTimeout(() => { e3.size(); measure(); }, 120); });
+      on("resize", () => { if (innerWidth === wid && matchMedia("(pointer: coarse)").matches) return; wid = innerWidth; clearTimeout(rz); rz = window.setTimeout(() => { e3.size(); D.size(); measure(); }, 120); });
 
       // ?q= is for looking closely: a fixed quality, and time stepped by hand
       const param = new URLSearchParams(location.search).get("q"); let manual = 0, pin: [number, number] | null = null;
@@ -149,9 +151,15 @@ export function Film() {
         const tick = (n: number, ms = 16.7) => { if (!manual) manual = prev; for (let i = 0; i < n; i++) { manual += ms; frame(manual); } };
         (window as unknown as { __film: unknown }).__film = { sky: e3, p, hand, tick, reel: REEL.map((r) => r.id), tops: () => tops, at: () => ({ k, id: REEL[k].id, f, u, want, ink: now_?.ink, dot: world.dot.mode, lift }), pin: (id: ShotId | null, v = 0) => { pin = id ? [at(id), v] : null; }, play: () => { manual = 0; pin = null; prev = performance.now(); } };
       }
+      // the full stop at the end of the sentence before the work, where it stands on the glass
+      const dotAt = el.querySelector<HTMLElement>("[data-shot=wall] [data-stop]")!, standing = () => { let x = 0, y = 0; for (let n: HTMLElement | null = dotAt; n && !n.hasAttribute("data-a"); n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; } const w = dotAt.offsetWidth; return { x: x + w / 2, y: y + w / 2, r: w / 2 }; };
+      // the services: one is lit at a time, and plays what it is talking about
+      const rows = [...el.querySelectorAll<HTMLElement>("[data-serv]")], peeks = [...el.querySelectorAll<HTMLVideoElement>("[data-peek]")]; let row = -1, over_ = -1, painted = false;
+      const offer = (n: number) => { if (n === row) return; row = n; rows.forEach((q, i) => q.toggleAttribute("data-lit", i === n)); peeks.forEach((v, i) => { v.toggleAttribute("data-lit", i === n); if (i === n && !still && getComputedStyle(v).display !== "none") { if (!v.src) v.src = v.dataset.peek!; void v.play().catch(() => {}); } else v.pause(); }); };
+      rows.forEach((q, i) => { q.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") over_ = i; }); q.addEventListener("pointerleave", () => { over_ = -1; }); });
       let shoot = false; snap.current = () => { shoot = true; };
       let slow = 0, seen = 0;
-      const env = (): Env => ({ tall: innerWidth / innerHeight < 0.85, aspect: innerWidth / innerHeight, intro, clock, openBy: openBy * openBy * (3 - 2 * openBy), age, stop: (s) => e3.place(s).stop, lead: e3.leadAt, dot: world.dot.b, heart: pulse, letter: (s, ch, line) => { const L = world.words[s.word].layout, { base, em, z } = e3.place(s).at, l = L.letters.find((q) => q.ch === ch && q.line === line) ?? L.letters[0]; return { x: (l.x + l.w / 2 - L.width / 2) * em, y: base + (L.lines - 1 - l.line) * 0.9 * em + 0.35 * em, z }; } });
+      const env = (): Env => ({ tall: innerWidth / innerHeight < 0.85, aspect: innerWidth / innerHeight, intro, clock, openBy: openBy * openBy * (3 - 2 * openBy), age, stop: (s) => e3.place(s).stop, dot: world.dot.b, heart: pulse, letter: (s, ch, line) => { const L = world.words[s.word].layout, { base, em, z } = e3.place(s).at, l = L.letters.find((q) => q.ch === ch && q.line === line) ?? L.letters[0]; return { x: (l.x + l.w / 2 - L.width / 2) * em, y: base + (L.lines - 1 - l.line) * 0.9 * em + 0.35 * em, z }; } });
 
       const loop = (now: number) => { raf = requestAnimationFrame(loop); if (!manual) frame(now); };
       const frame = (now: number) => {
@@ -159,7 +167,7 @@ export function Film() {
         clock += dt; intro += dt; age += dt;
         if (!param && ++seen > 50 && raw < 0.2) { slow = slow * 0.95 + (raw > 0.024 ? 0.05 : 0); if (slow > 0.72 && e3.q > 0.22) { e3.quality(e3.q - 0.07, e3.q < 0.38 ? 1 : 1.25); slow = 0; seen = 0; } }
 
-        blank = false; if (pin) { const [a, v] = pin; if (v < 1) { if (k !== a) ends = [1, 0]; k = a; f = v; u = v ? u : 0.5; } } else advance(dt);
+        blank = dark; if (pin) { const [a, v] = pin; if (v < 1) { if (k !== a) ends = [1, 0]; k = a; f = v; u = v ? u : 0.5; } } else advance(dt);
         yWas = scrollY;
         const E = env(), x = f * f * (3 - 2 * f), s = f > 0 ? move(k, f, x, E, ends[0], ends[1]) : shot(k, u, E), id = REEL[k].id;
         if (!reached.has(k)) { reached.add(k); track(`reached ${id}`); }
@@ -183,7 +191,6 @@ export function Film() {
           else s.cam = [s.cam[0] + look[0] * 0.95 * h, s.cam[1] + look[1] * 0.42 * h, s.cam[2]];
           s.cam = [s.cam[0], s.cam[1] + Math.sin(clock * 0.7) * 0.05 * h, s.cam[2]];
           if (s.shake) { const w = s.shake * 0.05; s.cam = [s.cam[0] + Math.sin(clock * 31) * w * 0.4, s.cam[1] + Math.sin(clock * 27 + 2) * w * 0.5, s.cam[2]]; bank += Math.sin(clock * 13) * w * 0.12; }
-          if (p.card && Math.abs(p.drag) > 0.01 && s.leadUp) s.side += p.drag * 26;
         }
 
         // lub, dub, rest: it beats whether you move or not
@@ -199,16 +206,24 @@ export function Film() {
         }
 
         // ---- a cut
+        const m = k >= first - 2 && k <= first + N ? k - first : -9, hidden = D.covers(m, f) && !shoot;
         const cut = blank || (cutWas >= 0 && s.cut !== cutWas); cutWas = s.cut;
-        if (cut) { e3.cut(); s.hold = true; if (!blank) play.current?.whoosh(id === "heart" ? 0.4 : 0.8); }
+        if (cut) { e3.cut(); s.hold = true; if (!blank && !dark) play.current?.whoosh(id === "heart" ? 0.4 : 0.8); }
         const v: V3 = cut ? [0, 0, 0] : [(s.cam[0] - was[0]) / raw, (s.cam[1] - was[1]) / raw, (s.cam[2] - was[2]) / raw]; was = s.cam; fast += (Math.hypot(...v) - fast) * Math.min(1, raw * 7); bank += clamp(v[0] * -0.004, -0.05, 0.05) * (s.under ? 0.4 : 1);
-        e3.aim(s, still ? 0 : -look[0] * 0.022 * s.hand + bank);
+        if (!hidden) e3.aim(s, still ? 0 : -look[0] * 0.022 * s.hand + bank);
+        if (m > -9) {
+          let moon = null; if (m === N && f > 0) { const d = s.sun, q = e3.toScreen(s.cam[0] + d[0] * 90, s.cam[1] + d[1] * 90, s.cam[2] + d[2] * 90); moon = { x: q.x * innerWidth, y: q.y * innerHeight, r: innerHeight * (innerWidth < innerHeight ? 0.022 : 0.034) }; }
+          D.paint(m, f, m === -1 ? standing() : null, moon, look);
+          if (f > 0.42 && f < 0.7 && m >= -1 && bell !== k) { bell = k; play.current?.whoosh(0.7); } if (f === 0) bell = 0;
+        } else if (painted) D.paint(-9, 0, null, null, look);
+        painted = m > -9; el.toggleAttribute("data-bleed", m >= -1 && m < N - 1 && f > 0.40 && f < 0.92);
         if (lift > 0) { const c = s.light.hor, l = Math.min(1, lift); s.veil = [c[0], c[1], c[2], Math.max(s.veil?.[3] ?? 0, l * l * (3 - 2 * l))]; }
 
         // ---- the words on the glass
-        const early = id === "open" && !still && intro < 2.3, begin = id === "heart" ? 0.5 : id === "crowd" || id === "open" ? 0.72 : id === "window" ? 0.62 : 0.58;
-        for (const c of caps) { const v = !early && !leap && (f > 0 ? (c.k === k && f < 0.20 && ends[0] >= c.a && ends[0] <= c.b) || (c.k === k + 1 && f > begin && ends[1] >= c.a && ends[1] <= c.b) : c.k === k && u >= c.a && u <= c.b) && !(REEL[c.k].id === "crowd" && openBy > 0.1); if (v !== c.on) { c.on = v; c.c.toggleAttribute("data-on", v); } }
+        const early = id === "open" && !still && intro < 2.3, begin = id === "wall" ? 0.83 : indoors(id) ? (id === "services" ? 0.60 : k === first + N - 1 ? 0.62 : 0.86) : id === "heart" ? 0.5 : id === "crowd" || id === "open" ? 0.72 : id === "window" ? 0.62 : 0.58;
+        for (const c of caps) { const v = !early && !leap && (f > 0 ? (c.k === k && f < (indoors(id) || id === "wall" ? 0.05 : 0.20) && ends[0] >= c.a && ends[0] <= c.b) || (c.k === k + 1 && f > begin && ends[1] >= c.a && ends[1] <= c.b) : c.k === k && u >= c.a && u <= c.b) && !(REEL[c.k].id === "crowd" && openBy > 0.1); if (v !== c.on) { c.on = v; c.c.toggleAttribute("data-on", v); } }
         if (id === "how") { const n = clamp(Math.floor((u + 0.10) / 0.19), 0, 3); stages.forEach((q, i) => q.toggleAttribute("data-on", i <= n)); }
+        if (id === "services" && f === 0) offer(over_ >= 0 ? over_ : clamp(Math.floor(u * rows.length * 0.999), 0, rows.length - 1)); else if (id !== "services" && row !== -1) offer(-1);
 
         // ---- the full stop, which has somewhere to be in every shot
         const cap = stops.find((q) => q.cap.on), glass = (): Home => { if (!cap) return null; const r = cap.x.getBoundingClientRect(); if (!r.width) return null; const z = s.cam[2] - 6, a = e3.onZ((r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight, z), m = e3.toScreen(a.x, a.y, z).k; return { x: a.x, y: a.y, z, side: r.height / innerHeight / m, key: "d" + cap.i }; };
@@ -217,20 +232,20 @@ export function Film() {
           const half = f < 0.46, d = world.dot, q = e3.toScreen(d.b.x, d.b.y, d.b.z), r = cap?.x.getBoundingClientRect(), g = !half && r ? { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, s: r.height / innerHeight } : { x: q.x, y: q.y, s: d.side * q.k };
           s.iris = [(g.x * 2 - 1) * A, 1 - g.y * 2, g.s + (Math.max(4.2, A * 2.6) - g.s) * s.iris[2], 1];
         }
-        const mode = world.dot.mode;
-        e3.move(s, dt, 0, belongs, clamp(v[1] * -0.03, -0.35, 0.35), hand);
+        const mode = world.dot.mode; if (hidden !== dark) dark = hidden;
+        if (!hidden) e3.move(s, dt, 0, belongs, clamp(v[1] * -0.03, -0.35, 0.35), hand);
         if (id === "last" && !landed && belongs && !s.dot && mode === "hop" && world.dot.mode === "home") { landed = true; play.current?.land(); } if (id !== "last") landed = false;
-        e3.draw(s, dt, look, { ...hand, nx: p.x * 2 - 1, ny: 1 - p.y * 2 }, still || cut || s.crowd > 0.3 || s.under ? 0 : clamp(fast * 0.0022 - 0.01, 0, 0.045)); now_ = s; if (shoot) { shoot = false; picture(canvas); }
+        if (!hidden) e3.draw(s, dt, look, { ...hand, nx: p.x * 2 - 1, ny: 1 - p.y * 2 }, still || cut || s.crowd > 0.3 || s.under ? 0 : clamp(fast * 0.0022 - 0.01, 0, 0.045)); now_ = s; if (shoot) { shoot = false; picture(canvas); }
 
         if (clock > 0.25 && !el.dataset.run) el.dataset.run = "";
-        el.dataset.tone = s.ink ? "ink" : "light"; el.toggleAttribute("data-close", id === "credits");
+        const room = f > 0.5 ? k + 1 : k, there = room - first; el.dataset.tone = (there >= 0 && there < N ? WORLDS[there].story.theme.ink : there === N || s.ink) ? "ink" : "light"; el.toggleAttribute("data-close", id === "credits");
         if (!p.touch && !still) for (const b of pulls) { const r = b.x.getBoundingClientRect(), cx = r.left + r.width / 2 - b.dx, cy = r.top + r.height / 2 - b.dy, dx = p.x * innerWidth - cx, dy = p.y * innerHeight - cy, near = p.on && Math.abs(dx) < r.width / 2 + 60 && Math.abs(dy) < r.height / 2 + 50; b.dx += ((near ? dx * 0.28 : 0) - b.dx) * Math.min(1, raw * 9); b.dy += ((near ? dy * 0.36 : 0) - b.dy) * Math.min(1, raw * 9); b.x.style.translate = `${b.dx.toFixed(1)}px ${b.dy.toFixed(1)}px`; }
-        const cur = p.held ? "grabbing" : f === 0 && over() ? "grab" : working() && e3.pick(p.x, p.y) >= 0 ? "pointer" : ""; if (el.style.cursor !== cur) el.style.cursor = cur;
+        const cur = p.held ? "grabbing" : f === 0 && !dark && over() ? "grab" : ""; if (el.style.cursor !== cur) el.style.cursor = cur;
         if (id === "window" && f > 0 && f < 0.96 && Math.random() < dt * 9) play.current?.tick(0.5 + f * 0.5);
 
         // silence, so that the last word can be heard
         const hush = (id === "lights" && f > 0.45) || (id === "last" && !landed && !reached.has(LAST));
-        play.current?.mix({ wind: hush ? 0 : (s.under ? 0.35 : 0.8) + Math.min(0.5, fast * 0.02), cloud: s.cloud, rain: hush ? 0 : s.rain ?? 0, chord: ACT[REEL[f > 0.5 ? k + 1 : k].id] ?? 0, pad: hush ? 0 : s.under ? 0.5 : 0.8, fast: s.speed * 0.5 + fast * 0.4 });
+        play.current?.mix({ wind: hush ? 0 : (s.under ? 0.35 : 0.8) + Math.min(0.5, fast * 0.02), cloud: s.cloud, rain: hush ? 0 : s.rain ?? 0, chord: ACT(REEL[f > 0.5 ? k + 1 : k].id), pad: hush ? 0 : s.under ? 0.5 : 0.8, fast: s.speed * 0.5 + fast * 0.4 });
       };
       raf = requestAnimationFrame(loop);
     };
@@ -253,63 +268,68 @@ export function Film() {
     <div ref={root} className={`${sky.root} ${css.film}`} data-live={live === null ? undefined : live ? "yes" : "no"} data-tone="light">
       <Nav home sound={sound} onSound={toggle} />
 
+      <Worlds onEnter={(i) => enter.current(i)} />
       <main>
         <span id="top" className={css.top} />
         <Shot id="open">
           <h1 className={sky.w}>{`Make ${called || "something"} worth stopping for.`}</h1>
           <Cap className={`${sky.hero} ${css.hero}`}>
             <div className={sky.lead}>
-              <p className={sky.eye}><Say>Digital experiences for founders with a launch coming up.</Say></p>
-              <p><Say>We design and build websites and digital products that capture attention, spark curiosity and give ambitious ideas a presence of their own.</Say></p>
+              <p className={sky.eye}><Say>For founders about to launch something.</Say></p>
+              <p><Say>People decide in seconds whether you’re worth it. We design and build those seconds: websites, stores and launch films.</Say></p>
             </div>
             <Ask name={name} set={setName} label="What are you making?" />
-            <div className={sky.acts}><a href={book} target="_blank" rel="noopener" onClick={() => track("book a call")} className={sky.btn} data-pull>Book a call</a><a href="#work" className={sky.under}>See the work</a></div>
+            <div className={sky.acts}><a href={book} target="_blank" rel="noopener" onClick={() => track("book a call")} className={sky.btn} data-pull>Book a call</a><a href="#work" className={sky.under}>Watch the work</a></div>
           </Cap>
         </Shot>
         <Shot id="crowd">
           <Cap className={sky.big}><h2><Say stop>First, we find what makes you different</Say></h2></Cap>
-          <Cap a={0.22} className={sky.low}><button type="button" data-clear data-pull className={sky.btn}>Clear it for me</button><p className={sky.hint}><Say>Or wipe it away yourself.</Say></p></Cap>
+          <Cap a={0.22} className={sky.low}><button type="button" data-clear data-pull className={sky.btn}>Clear them for me</button><p className={sky.hint}><Say>Everyone else, saying the same thing. Wipe them away.</Say></p></Cap>
         </Shot>
         <Shot id="see">
           <h2 className={sky.w}>Then we make the world see it.</h2>
-          <Cap className={sky.low}><p><Say>Bring the idea. We’ll take it from there.</Say></p></Cap>
+          <Cap className={sky.low}><p><Say>One clear idea, said so well that other people start saying it for you.</Say></p></Cap>
         </Shot>
         <Shot id="people">
           <h2 className={sky.w}>Made with people in mind.</h2>
-          <Cap className={sky.low}><p><Say>Behind every screen is someone experiencing it. We care about what they see, what they feel and what they remember long after they’ve left.</Say></p></Cap>
+          <Cap className={sky.low}><p><Say>Somebody is on your site right now, thumb hovering over the back button. Every word, every frame and every second we make is for that person.</Say></p></Cap>
         </Shot>
         <Shot id="dusk">
           <h2 className={sky.w}>We make more than digital things.</h2>
-          <Cap className={sky.low}><p><Say>We bring strategy, design and technology together to create experiences that mean something, work beautifully and leave something behind.</Say></p></Cap>
+          <Cap className={sky.low}><p><Say>We make goosebumps. The link that gets sent to a friend. The “wait, who built this?” And then the message in your inbox.</Say></p></Cap>
         </Shot>
         <Shot id="pulse">
           <h2 className={sky.w}>Technology with a pulse.</h2>
-          <Cap className={sky.low}><p><Say>The internet doesn’t have to feel mechanical. We bring movement, interaction and a little unexpectedness into the experience, making every detail feel considered, not programmed.</Say></p></Cap>
+          <Cap className={sky.low}><p><Say>Buttons that push back. Pages that breathe. A storm you can press with your finger. When a site feels alive, people stay to see what it does next.</Say></p></Cap>
         </Shot>
         <Shot id="heart">{null}</Shot>
 
         <Shot id="wall" name="work">
           <Cap className={sky.open}>
             <h2><Say stop>A little of what we’ve been up to</Say></h2>
-            <p><Say>A collection of ideas brought to life, problems turned into possibilities and things we’re pretty happy to have made.</Say></p>
+            <p><Say>Real people, real launches, each one a world of its own. Follow the full stop.</Say></p>
           </Cap>
         </Shot>
-        {WORK.map((w, i) => (
-          <Shot key={w.slug} id={`work${i}` as ShotId} label={w.name}>
-            <Cap className={i % 2 ? sky.workR : sky.workL}>
-              <h3><Say stop>{w.name}</Say>{w.tag ? <small>{w.tag}</small> : null}</h3>
-              <p><Say>{`${w.kind}.${w.result ? ` ${w.result}` : ""}`}</Say></p>
-              {w.quote ? <blockquote className={sky.said}><p><Say>{`\u201c${w.quote.text}\u201d`}</Say></p><footer>{w.quote.by}</footer></blockquote> : null}
-              <Link href={`/work/${w.slug}`} className={sky.under}>See the project</Link>
+        {WORLDS.map((w, i) => (
+          <Shot key={w.slug} id={`work${i}`} label={w.name}>
+            <Cap className={`${css.work} ${i % 2 ? css.right : ""}`}>
+              <h3><Say stop>{w.name}</Say></h3>
+              <p className={css.kind}><Say>{`${w.kind}.${w.tag ? ` ${w.tag}.` : ""}`}</Say></p>
+              <p className={css.hook}><Say>{w.hook}</Say></p>
+              {w.quote ? <blockquote><p><Say>{`\u201c${w.quote.text}\u201d`}</Say></p><footer>{w.quote.by}</footer></blockquote> : w.result ? <p className={css.hook}><Say>{w.result}</Say></p> : null}
+              <Link href={`/work/${w.slug}`} className={sky.btn} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); enter.current(i); }} data-pull>Step inside</Link>
             </Cap>
           </Shot>
         ))}
         <Shot id="services" name="services">
           <Cap className={css.services}>
-            <div><h2><Say stop>From the first thought to the final pixel</Say></h2>
-              <p><Say>We partner with ambitious teams to shape ideas into digital experiences. From distinctive websites and launch experiences to fully fledged digital products, we take things from concept to creation.</Say></p></div>
             <div>
-              <ul>{SERVICES.map((s) => <li key={s.name}><b>{s.name}</b><span>{s.see}{s.slug ? <> <Link href={`/work/${s.slug}`}>Have a look</Link></> : null}</span></li>)}</ul>
+              <h2><Say stop>From the first thought to the final pixel</Say></h2>
+              <p><Say>Positioning, words, design, motion and code, from the same two people. Nothing gets lost in the handover, because there isn’t one.</Say></p>
+              <div className={css.peeks} aria-hidden="true">{SERVICES.map((s) => <video key={s.name} data-peek={`/films/${s.clip}.mp4`} poster={undefined} style={{ backgroundImage: `url(/films/${s.clip}.jpg)` }} muted loop playsInline preload="none" />)}</div>
+            </div>
+            <div>
+              <ul>{SERVICES.map((s) => <li key={s.name} data-serv><b>{s.name}</b><span>{s.see}{s.slug ? <> <Link href={`/work/${s.slug}`}>See it</Link></> : null}</span></li>)}</ul>
               <p className={css.offer}>Not sure what yours needs? <Link href="/teardown">Get a free teardown</Link></p>
             </div>
           </Cap>
@@ -323,18 +343,18 @@ export function Film() {
         <Shot id="after">
           <Cap className={css.after}>
             <h2><Say stop>Beautiful isn’t the finish line</Say></h2>
-            <p><Say>Most studios hand over a good-looking site and move on. Yours comes with analytics and heatmaps from day one, and we come back three times to see what it does.</Say></p>
+            <p><Say>A site that wins compliments and loses customers is a poster. Yours ships with analytics and heatmaps switched on, and we come back three times to read them with you.</Say></p>
             <ol>
-              <li><b>Day 30</b><span>We sit down with you and the heatmap. Where people stop, and where they leave.</span></li>
-              <li><b>Day 60</b><span>Two months of real visitors. What’s working, what isn’t, and what to change first.</span></li>
-              <li><b>Day 90</b><span>By now it isn’t about taste anymore. You can see what your site does for you.</span></li>
+              <li><b>Day 30</b><span>We sit down with you and the heatmap. Where people stop, where they leave, and what they never saw.</span></li>
+              <li><b>Day 60</b><span>Two months of real visitors. We find what’s costing you, and change that first.</span></li>
+              <li><b>Day 90</b><span>No more opinions around the table. You can see what your site does for you.</span></li>
             </ol>
           </Cap>
         </Shot>
         <Shot id="window">
           <Cap className={css.over}>
             <h2><Say>Two of us. No account managers.</Say></h2>
-            <p><Say>That’s our window. The people on your call are the people building your site.</Say></p>
+            <p><Say>One light still on, and it’s ours. Whoever picks up your call is who builds your site.</Say></p>
           </Cap>
         </Shot>
         <Shot id="lights">
@@ -349,7 +369,7 @@ export function Film() {
         <Shot id="last" name="contact">
           <h2 className={sky.w}>{`Let\u2019s make ${called || "it"} happen.`}</h2>
           <Cap className={css.last}>
-            <p><Say>Thirty minutes on a call. We look at what you’re making and what it needs, then send you two ways to do it.</Say></p>
+            <p><Say>Give us thirty minutes. Tell us what you’re about to launch, and we’ll tell you what would make people stop. Then we send you two ways to do it.</Say></p>
             <div className={css.ways}>
               <a className={sky.btn} href={book} target="_blank" rel="noopener" onClick={() => track("book a call")} data-pull>Book a call</a>
               <a id="mail" className={sky.under} href={`mailto:${site.email}?subject=A%20project%20for%20Alro`} onClick={() => track("email")}>{site.email}</a>
@@ -362,24 +382,24 @@ export function Film() {
           <div className={sky.cols}>
             <div>
               <h3>Not ready to talk?</h3>
-              <p>Send us your site. We’ll record a free teardown, three to five minutes: what stops people, what loses them, and one idea.</p>
+              <p>Send us your site. We’ll record a free teardown, three to five minutes: what stops people, what loses them, and the one thing we’d change tonight.</p>
               <Link href="/teardown">Get a free teardown</Link>
             </div>
             <div>
               <h3>We’re probably a fit if</h3>
               <ul>
-                <li>you’ve got a launch or a relaunch coming up</li>
-                <li>you treat your brand like your brainchild</li>
-                <li>you care how it feels as much as what it does</li>
+                <li>there’s a launch or a relaunch with a date on it</li>
+                <li>you’d defend your brand like you’d defend your kid</li>
+                <li>“it’s fine” makes you wince</li>
               </ul>
             </div>
-            <div><h3>Two of us. No account managers.</h3><p>The people on your call are the people building your site.</p></div>
+            <div><h3>Two of us. No account managers.</h3><p>The people on your call are the people building your site. You’ll have our numbers, not a ticket.</p></div>
           </div>
           <dl className={css.roll}>
             <div><dt>Directed and built by</dt>{NAMES ? names.map((x) => <dd key={x.key}>{x}</dd>) : <dd>The two of us</dd>}</div>
             <div><dt>Starring</dt><dd>One full stop{called ? <>, and {called}</> : null}</dd></div>
-            <div><dt>With</dt>{WORK.map((w) => <dd key={w.slug}><Link href={`/work/${w.slug}`}>{w.name}</Link>{w.tag === "Concept" ? <small> (a concept)</small> : null}</dd>)}</div>
-            <div><dt>Footage used</dt><dd>None. Every cloud is drawn as you watch.</dd></div>
+            <div><dt>With</dt>{WORLDS.map((w) => <dd key={w.slug}><Link href={`/work/${w.slug}`}>{w.name}</Link></dd>)}</div>
+            <div><dt>Footage used</dt><dd>Only from sites we made. The sky is drawn as you watch.</dd></div>
           </dl>
           <footer className={sky.foot}><span>&copy; 2026 Alro. {site.city}.</span><span><Link href="/privacy">Privacy</Link><a href="#top">Watch it again</a></span></footer>
         </section>

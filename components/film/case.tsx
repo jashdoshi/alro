@@ -1,61 +1,175 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { track } from "@/components/measure";
 import { site, type Project } from "@/content/site";
-import type { Light, V3 } from "@/components/sky/engine";
-import { blend, smooth, sun } from "@/components/sky/timeline";
+import { stories, type Chapter, type Story } from "@/content/stories";
 import sky from "@/components/sky/sky.module.css";
-import css from "./pages.module.css";
+import css from "./case.module.css";
 import { Foot } from "./foot";
 import { Nav } from "./nav";
-import { PLACES } from "./reel";
-import { blank, useStage } from "./stage";
+import { calm, seg, useScene } from "./scene";
+import { SetPiece } from "./sets";
+import { Loop, small } from "./worlds";
 
-const ORDER = ["coachivaa", "araaha", "dheer", "peakform", "jash", "sumedh"];
-const place = (slug: string) => PLACES[Math.max(0, ORDER.indexOf(slug))];
-const mix3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/* One project, told properly, in its own world: its colours, its typeface, its light. Nothing from anybody else's project
+   is ever on this page. The next one is a name and a colour until you go there. */
 
-const low = (l: Light, up: number): Light => { const m = (c: V3, v: number): V3 => { const q = v + (1 - v) * up; return [c[0] * q, c[1] * q, c[2] * q]; }; return { ...l, zen: m(l.zen, 0.60), hor: m(l.hor, 0.74), lit: m(l.lit, 0.72), shade: m(l.shade, 0.62) }; };
+const words = (s: string) => s.split(" ");
 
-/** One project, in its own weather: its name on the horizon, its screen coming down, the story, then into the next one. */
-export function Case({ pr, next }: { pr: Project; next: Project }) {
-  const here = place(pr.slug), there = place(next.slug), parts = pr.name.split(" ");
-  const { root, leave } = useStage((n) => {
-    const s = blank(n.T), T = n.T, a = n.y / n.h, end = n.box("next"), g = smooth(-0.95, -0.15, (n.y - end.top) / n.h), land = smooth(0.35, 0.75, a), story = smooth(1.25, 1.9, a) * (1 - g);
-    s.light = blend(here.ink ? low(here.light, land) : here.light, there.light, g); // in a white place the lights come up once its name has been read
-    s.ink = g > 0.5 ? there.ink : here.ink; s.sun = sun(g > 0.5 ? -0.5 : 0.5, here.el + (there.el - here.el) * g); s.flock = 1 - story * 0.75; s.z = 2.2; s.speed = 0.9 + (1 - smooth(0, 1.6, n.t)) * 4;
-    const first = g < 0.5; s.lead = first ? 0 : 1; s.leadUp = first ? (a > 0.42 && story < 0.6 ? 1 : 0) : 1; s.side = 1;
-    s.word = T && parts.length > 1 ? 1 : 0; s.base = 0.1; s.wide = 10.6; s.z = 2.2; s.tall = 0.42; s.up = a < 0.36 && first ? smooth(0.2, 1.3, n.t) : 0; s.dim = s.ink ? 0 : 0.7;
-    const arrive = 1 - Math.pow(1 - Math.min(1, n.t / 2.6), 3);
-    s.cam = mix3(mix3([T ? 1 : 5, 4.6, T ? 17 : 16], [0, 2.6, 10], arrive), [T ? 0 : -0.7, 2.85, 9.7], land); s.look = mix3([0, T ? 1.7 : 1.9, 0], [T ? 0 : -1.5, 2.25, 0], land);
-    s.cam[1] += story * 2.6; s.look[1] += story * 3.4; s.cam = mix3(s.cam, [T ? 0 : -0.7, 2.85, 9.7], g); s.look = mix3(s.look, [T ? 0 : -1.5, 2.25, 0], g);
-    if (n.away > 0 && g > 0.5) { const l = n.lead(s), q = Math.pow(Math.min(1, n.away / 0.85), 2.2); s.cam = mix3(s.cam, [l[0], l[1] + 0.05, l[2] + 1.5], q); s.look = mix3(s.look, [l[0], l[1], l[2] - 3], Math.min(1, q * 1.6)); s.hand = 1 - q; }
-    return s;
-  }, { words: [[`${pr.name}.`], [parts[0], `${parts.slice(1).join(" ")}.`]], shots: [{ src: pr.shots[0], owner: 0 }, { src: next.shots[0], owner: 1, once: true }, ...pr.shots.slice(1).map((src) => ({ src, owner: 0 }))] });
+/** A headline that comes up a word at a time when it is reached. */
+function Rise({ children, as: As = "h2", className = "" }: { children: string; as?: "h2" | "h3" | "p"; className?: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { const el = ref.current!, o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.dataset.on = ""; o.disconnect(); } }, { rootMargin: "0px 0px -14% 0px" }); o.observe(el); return () => o.disconnect(); }, []);
+  return <As ref={ref} className={`${css.rise} ${className}`}>{words(children).map((w, i) => <span key={i}><span style={{ "--i": i } as React.CSSProperties}>{w}</span>{" "}</span>)}</As>;
+}
 
+/** The whole screen is their site. Then you step back from it. */
+function Opening({ pr, st }: { pr: Project; st: Story }) {
+  const [src, setSrc] = useState<string>(), [from, setFrom] = useState(0);
+  useEffect(() => { setSrc(`/films/${pr.key}${small() ? "-m" : ""}`); try { const s = JSON.parse(sessionStorage.getItem("alro-film") ?? "null"); if (s?.slug === pr.slug) setFrom(s.t); sessionStorage.removeItem("alro-film"); } catch {} }, [pr]);
+  const ref = useScene<HTMLElement>(({ p, el }) => { el.style.setProperty("--q", seg(p, 0.06, 0.72).toFixed(4)); });
   return (
-    <div ref={root} className={`${sky.root} ${css.page}`} data-tone={here.ink ? "ink" : "light"}>
+    <section ref={ref} className={css.open} data-ink={st.theme.ink ? "ink" : "light"}>
+      <div className={css.pin}>
+        <div className={css.film} style={{ "--poster": `url(/films/${pr.key}.jpg)`, "--posterm": `url(/films/${pr.key}-m.jpg)` } as React.CSSProperties}>{src ? <Loop src={src} from={from} alt={pr.alt} eager /> : null}</div>
+        <div className={css.title}><h1 className={css.face}>{pr.name.split(" ").slice(0, -1).map((w) => `${w} `)}<span className={css.keep}>{pr.name.split(" ").at(-1)}<i aria-hidden="true" /></span></h1>
+          <dl>{st.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      </div>
+    </section>
+  );
+}
+
+/** What we were handed. The words light up as fast as you read them. */
+function Brief({ st }: { st: Story }) {
+  const list = words(st.brief), box = useRef<HTMLParagraphElement>(null);
+  const ref = useScene<HTMLElement>(({ p }) => { const n = list.length, at = seg(p, 0.02, 0.86) * 0.35 + 0.65 * Math.min(1, Math.max(0, (p - 0.02) / 0.84)); [...box.current!.children].forEach((c, i) => { (c as HTMLElement).style.opacity = String(Math.min(1, Math.max(0.16, 0.16 + (at * (n + 5) - i) * 0.21))); }); });
+  return (
+    <section ref={ref} className={css.brief} data-ink={st.theme.ink ? "ink" : "light"}>
+      <Rise className={`${css.line} ${css.face}`}>{st.line}</Rise>
+      <div className={css.pin2}><p ref={box}>{list.map((w, i) => <span key={i}>{w} </span>)}</p></div>
+    </section>
+  );
+}
+
+const Film = ({ c }: { c: Chapter }) => <figure className={css.pic} style={{ aspectRatio: c.clip.ar ?? 1.6 }}><Loop src={c.clip.src} alt={c.clip.alt} /></figure>;
+
+/** Panels that land on top of each other, each in its own colour. */
+function Panel({ c, i, bg, fg }: { c: Chapter; i: number; bg: string; fg: string }) {
+  const ref = useScene<HTMLDivElement>(), light = parseInt(bg.slice(1, 3), 16) * 0.3 + parseInt(bg.slice(3, 5), 16) * 0.6 + parseInt(bg.slice(5, 7), 16) * 0.1 > 140;
+  return (
+    <div ref={ref} className={css.panel} data-ink={light ? "ink" : "light"} data-odd={i % 2 ? "" : undefined} style={{ "--bg": bg, "--fg": fg } as React.CSSProperties}>
+      <article><div className={css.tell}><p className={css.label}>{c.label}</p><Rise className={css.face}>{c.h}</Rise><p className={css.body}>{c.p}</p></div><Film c={c} /></article>
+    </div>
+  );
+}
+
+/** The picture stays while the words go by, and changes when they do. */
+function Stick({ st }: { st: Story }) {
+  const [on, setOn] = useState(0), list = st.chapters;
+  const ref = useScene<HTMLElement>(({ el }) => { const mid = innerHeight * 0.55; let k = 0; el.querySelectorAll<HTMLElement>("[data-chap]").forEach((c, i) => { if (c.getBoundingClientRect().top < mid) k = i; }); setOn(k); });
+  return (
+    <section ref={ref} className={css.stick} data-ink={st.theme.ink ? "ink" : "light"}>
+      <div className={css.stage}><div>{list.map((c, i) => <div key={c.label} data-on={i === on || undefined} data-past={i < on || undefined}><Loop src={c.clip.src} alt={c.clip.alt} /></div>)}</div></div>
+      <div className={css.read}>{list.map((c) => <article key={c.label} data-chap><div className={css.small}><Film c={c} /></div><p className={css.label}>{c.label}</p><Rise className={css.face}>{c.h}</Rise><p className={css.body}>{c.p}</p></article>)}</div>
+    </section>
+  );
+}
+
+/** A walk along the sea wall, one lamp at a time. */
+function Walk({ st }: { st: Story }) {
+  const lane = useRef<HTMLDivElement>(null), n = st.chapters.length;
+  const ref = useScene<HTMLElement>(({ p }) => {
+    const l = lane.current!, far = l.scrollWidth - innerWidth; l.style.transform = `translate3d(${(-p * far).toFixed(1)}px,0,0)`;
+    l.querySelectorAll<HTMLElement>("[data-lamp]").forEach((a) => { const r = a.getBoundingClientRect(), x = (r.left + r.width / 2) / innerWidth; a.style.setProperty("--lit", seg(1 - x, 0.02, 0.36).toFixed(3)); });
+  });
+  return (
+    <section ref={ref} className={css.walk} style={{ height: `${n * 135 + 100}svh` }} data-ink="light">
+      <div className={css.pin}><div className={css.wall} aria-hidden="true" />
+        <div ref={lane} className={css.lane}>{st.chapters.map((c) => <article key={c.label}><div className={css.window}><Loop src={c.clip.src} alt={c.clip.alt} /></div><div className={css.under} data-lamp><i className={css.post} aria-hidden="true" /><p className={css.label}>{c.label}</p><h2 className={css.face}>{c.h}</h2><p className={css.body}>{c.p}</p></div></article>)}</div>
+      </div>
+    </section>
+  );
+}
+
+/** The colours and the letters it is made from. */
+function Kit({ st }: { st: Story }) {
+  const ref = useScene<HTMLElement>();
+  return (
+    <section ref={ref} className={css.kit} data-ink={st.theme.ink ? "ink" : "light"}>
+      <p className={`${css.glyphs} ${css.face}`} aria-hidden="true"><span>{`${st.kit.glyphs}   `.repeat(4)}</span></p>
+      <div className={css.kitcopy}><Rise className={css.face}>{st.kit.h}</Rise><p className={css.body}>{st.kit.p}</p></div>
+      <ul className={css.bars}>{st.kit.colours.map(([name, hex], i) => { const v = parseInt(hex.slice(1), 16), lum = ((v >> 16) & 255) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11; return <li key={hex} style={{ background: hex, color: lum > 140 ? "#10131a" : "#fff", "--i": i } as React.CSSProperties}><b>{name}</b><span>{hex}</span></li>; })}</ul>
+    </section>
+  );
+}
+
+/** The same site in one hand. */
+function Phone({ pr, st }: { pr: Project; st: Story }) {
+  const ref = useScene<HTMLElement>();
+  return (
+    <section ref={ref} className={css.phone} data-ink="light">
+      <div className={css.kitcopy}><Rise className={css.face}>{st.phone.h}</Rise><p className={css.body}>{st.phone.p}</p></div>
+      <div className={css.device}><Loop src={`/films/${pr.key}-m`} alt={`${pr.name} on a phone`} tall /></div>
+    </section>
+  );
+}
+
+function Numbers({ list }: { list: [string, string][] }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current!, o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; o.disconnect(); if (calm()) return; const t0 = performance.now(), bs = [...el.querySelectorAll("b")]; const step = (now: number) => { let more = false; bs.forEach((b, i) => { const m = list[i][0].match(/^(\d+)(.*)$/)!, p = Math.min(1, Math.max(0, (now - t0 - i * 140) / 1300)), e = 1 - Math.pow(1 - p, 4); if (p < 1) more = true; b.textContent = `${Math.round(+m[1] * e)}${p === 1 ? m[2] : ""}`; }); if (more) requestAnimationFrame(step); }; requestAnimationFrame(step); }, { threshold: 0.3 });
+    o.observe(el); return () => o.disconnect();
+  }, [list]);
+  return <section ref={ref} className={css.numbers} data-ink="light"><ul>{list.map(([n, l]) => <li key={l}><b className={css.face}>{n}</b><span>{l}</span></li>)}</ul></section>;
+}
+
+/** What happened next, in their words where we have them. */
+function Proof({ pr, st }: { pr: Project; st: Story }) {
+  const ref = useScene<HTMLElement>();
+  if (!pr.quote && !pr.result) return null;
+  return (
+    <section ref={ref} className={css.proof} data-ink={st.theme.ink ? "ink" : "light"}>
+      {pr.quote ? <blockquote><Rise as="p" className={css.face}>{`\u201c${pr.quote.text}\u201d`}</Rise><footer>{pr.quote.by}</footer></blockquote> : <Rise as="p" className={css.face}>{pr.result!}</Rise>}
+    </section>
+  );
+}
+
+export function Case({ pr, next }: { pr: Project; next: Pick<Project, "slug" | "name"> }) {
+  const st = stories[pr.slug], to = stories[next.slug].theme, root = useRef<HTMLDivElement>(null), wipe = useRef<HTMLDivElement>(null), router = useRouter(), t = st.theme;
+  // the bar at the top takes its colour from whatever is under it
+  useEffect(() => {
+    const el = root.current!; let raf = 0; const secs = [...el.querySelectorAll<HTMLElement>("[data-ink]")];
+    const on = () => { raf = 0; let ink = secs[0]?.dataset.ink; for (const s of secs) { const r = s.getBoundingClientRect(); if (r.top <= 44 && r.bottom > 44) ink = s.dataset.ink; } el.dataset.tone = ink === "ink" ? "ink" : "light"; }, ask = () => { raf ||= requestAnimationFrame(on); };
+    on(); addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); return () => { cancelAnimationFrame(raf); removeEventListener("scroll", ask); removeEventListener("resize", ask); };
+  }, []);
+  const leave = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const href = `/work/${next.slug}`; if (calm()) { router.push(href); return; }
+    const w = wipe.current!, d = e.currentTarget.querySelector("i")!.getBoundingClientRect(); w.style.setProperty("--x0", `${d.left + d.width / 2}px`); w.style.setProperty("--y0", `${d.top + d.height / 2}px`); w.dataset.go = ""; setTimeout(() => router.push(href), 640);
+  };
+  return (
+    <div ref={root} className={`${sky.root} ${css.case}`} data-tone={t.ink ? "ink" : "light"} data-set={st.set} style={{ "--bg": t.bg, "--fg": t.fg, "--hot": t.hot, "--second": st.kit.colours[1][1], "--face": `"${t.face}"`, "--w": t.weight, "--track": t.track, "--fs": t.size, "--ts": t.title ?? t.size } as React.CSSProperties}>
       <SmoothScroll /><Nav />
       <main>
-        <section className={css.arrive}>
-          <h1 className={sky.w}>{pr.name}</h1>
-          <div className={css.under}><p>{pr.kind}{pr.tag ? `. ${pr.tag}.` : "."}</p>{pr.result ? <p>{pr.result}</p> : null}</div>
-        </section>
-        <section className={css.screen}><p>{pr.summary}</p>{pr.href ? <a className={sky.btn} href={pr.href} target="_blank" rel="noopener" onClick={() => track(`visit ${pr.slug}`)}>Visit the site</a> : null}</section>
-        <section className={css.story} data-at="story">
-          {pr.quote ? <blockquote><p>{`\u201c${pr.quote.text}\u201d`}</p><footer>{pr.quote.by}</footer></blockquote> : null}
-          <div className={css.did}><h2>What we made</h2><ul>{pr.services.map((x) => <li key={x}>{x}</li>)}</ul></div>
-          {pr.shots.map((src, k) => <figure key={src} data-odd={k % 2 ? "" : undefined}><Image src={src} alt={k === 0 ? pr.alt : `${pr.name}, screen ${k + 1}`} width={1280} height={800} sizes="(max-width: 800px) 100vw, 82vw" /></figure>)}
-        </section>
-        <section className={css.next} data-at="next">
-          <a href={`/work/${next.slug}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); leave.current(`/work/${next.slug}`, 860); }}><span>Next</span><b>{next.name}</b></a>
-          <p>Or start yours. <a href={site.booking} target="_blank" rel="noopener" onClick={() => track("book a call")}>Book a call</a> or <Link href="/teardown">get a free teardown</Link>.</p>
+        <Opening pr={pr} st={st} />
+        <Brief st={st} />
+        <SetPiece pr={pr} st={st} />
+        {st.told === "stick" ? <Stick st={st} /> : st.told === "walk" ? <Walk st={st} /> : <div className={css.stack}>{st.chapters.map((c, i) => <Panel key={c.label} c={c} i={i} {...st.panels![i % st.panels!.length]} />)}</div>}
+        {st.numbers ? <Numbers list={st.numbers} /> : null}
+        <Kit st={st} />
+        <Phone pr={pr} st={st} />
+        <Proof pr={pr} st={st} />
+        <section className={css.end} data-ink="light">
+          <div><Rise>{st.ask}</Rise><p>Thirty minutes with the two people who made this. Bring what you’re launching.</p>
+            <div className={css.acts}><a className={sky.btn} href={site.booking} target="_blank" rel="noopener" onClick={() => track("book a call")}>Book a call</a><Link href="/teardown">Get a free teardown</Link>{pr.href ? <a href={pr.href} target="_blank" rel="noopener" onClick={() => track(`visit ${pr.slug}`)}>See the live site</a> : null}</div></div>
+          <a className={css.next} href={`/work/${next.slug}`} onClick={leave}><span>Next</span><b>{next.name}<i aria-hidden="true" style={{ background: to.bg }} /></b></a>
+          <Foot />
         </section>
       </main>
-      <Foot />
+      <div ref={wipe} className={css.wipe} style={{ background: to.bg }} aria-hidden="true" />
     </div>
   );
 }

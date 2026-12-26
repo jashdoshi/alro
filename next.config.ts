@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
       ...to("/#contact", "/contact"),
       ...to("/teardown", "/audit"),
       ...to("/#services", "/services", "/websites"),
-      ...to("/#work", "/work"),
+      ...to("/#work", "/work", "/work/peakform"),
     ];
   },
 };

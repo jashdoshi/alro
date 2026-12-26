@@ -1,6 +1,6 @@
 /**
  * Everything on the page a founder edits. The projects and people are real.
- * Project `services` and `summary` are read from the shipped sites; check them before launch.
+ * The long story of each project is in content/stories.ts.
  * Plan prices are `null` until the founders set them; the card then reads "On request".
  */
 
@@ -9,13 +9,15 @@ export type Project = {
   name: string;
   kind: string;
   services: string[];
+  /** one line that makes you want to go in, for the home page */
+  hook: string;
   summary: string;
   href: string | null;
   shots: string[];
   alt: string;
   /** card image prefix in /public/cards */
   key: string;
-  /** shown beside the name: Concept, In progress */
+  /** shown beside the name: In progress */
   tag?: string;
   /** what happened since, as the client told us. Get their okay on the wording before launch. */
   result?: string;
@@ -36,44 +38,43 @@ export const site = {
   booking: "https://cal.com/alro-studio",
   city: "Mumbai, India",
 
+  /* The order the work is shown in. Only things we have really made: no concepts. */
   projects: ([
     {
-      slug: "peakform", key: "peak", name: "Peakform", tag: "Concept", kind: "Health coaching for founders",
-      services: ["Rebrand", "Web design", "Development"],
-      summary: "A rebrand and website for a coaching programme built around a founder's calendar. Dark, photographic, and led by the people in it.",
-      href: null, shots: ["/deck/peak-0.jpg", "/deck/peak-1.jpg"], alt: "Peakform home page, a founder among plants beside the headline",
-    },
-    {
-      slug: "araaha", key: "araaha", name: "Araaha", tag: "In progress", kind: "Lab-grown fine jewellery",
-      services: ["Store design", "Development"],
-      summary: "A store where gold and stone get the room a showcase would give them. Collections, product pages and custom orders.",
-      href: null, shots: ["/deck/araaha-1.jpg", "/deck/araaha-0.jpg"], alt: "Araaha Jewels, a diamond pendant on a necklace",
-    },
-    {
-      slug: "coachivaa", key: "coach", name: "Coachivaa", result: "Built in 10 days.",
+      slug: "coachivaa", key: "coach", name: "Coachivaa", kind: "Software for fitness coaches", result: "Built in 10 days.",
+      hook: "They had two hundred quotations on the table. Ten days after picking us, they had this.",
       quote: { text: "I feel more confident about my product now.", by: "Founder, Coachivaa" }, /* review call, 21 Dec 2026 */
-      kind: "Software for fitness coaches",
-      services: ["Product site", "Interface design", "Development"],
-      summary: "Every client on one dashboard, plans built in minutes. The site shows the product working instead of describing it.",
-      href: null, shots: ["/deck/coach-0.jpg", "/deck/coach-1.jpg"], alt: "Coachivaa, the coach dashboard over a basketball court",
+      services: ["Positioning", "Words", "Product site", "Launch film", "Development"],
+      summary: "Coaching software that arrives like an athlete. A launch film, seventeen pages, and a product that works while you read.",
+      href: null, shots: ["/deck/coach-0.jpg", "/deck/coach-1.jpg"], alt: "Coachivaa, a boxer with red gloves looking straight at you",
     },
     {
-      slug: "jash", key: "jash", own: true, name: "Jash Doshi", kind: "Personal site",
-      services: ["Design", "Development"],
-      summary: "A personal site for an engineer who builds AI systems and lifts. Black, red and direct, written in his own voice.",
-      href: "https://jashdoshi.in", shots: ["/deck/jash-0.jpg", "/deck/jash-1.jpg", "/deck/jash-2.jpg"], alt: "Jash Doshi home page, his name around a red portrait",
+      slug: "araaha", key: "araaha", name: "Araaha", tag: "In progress", kind: "Fine jewellery, lab-grown diamonds",
+      hook: "Gold pours, a stone rolls in, and by the time you stop scrolling it is around someone\u2019s neck.",
+      services: ["Brand story", "Words", "Store design", "Film", "Development"],
+      summary: "A jewellery store that opens like a velvet box. You watch the pendant being made before you see a single price.",
+      href: null, shots: ["/deck/araaha-0.jpg", "/deck/araaha-1.jpg"], alt: "Araaha, an oval diamond and an open gold setting on cream silk",
     },
     {
-      slug: "dheer", key: "dheer", name: "Dheer Chheda", result: "He\u2019s been offered work since.", kind: "Interior design portfolio",
-      services: ["Portfolio design", "Development"],
-      summary: "Renders pinned up like a studio wall, above a name set large enough to remember.",
-      href: null, shots: ["/deck/dheer-1.jpg", "/deck/dheer-0.jpg", "/deck/dheer-2.jpg"], alt: "Dheer Chheda portfolio, interior renders above his name",
+      slug: "dheer", key: "dheer", name: "Dheer Chheda", kind: "Interior design portfolio", result: "He\u2019s been offered work since.",
+      hook: "The lights come on before you read a word. Then you walk in.",
+      services: ["Art direction", "Words", "Portfolio design", "Motion", "Development"],
+      summary: "Every room begins with the light, so his portfolio does too. Then it walks you through the room.",
+      href: null, shots: ["/deck/dheer-0.jpg", "/deck/dheer-1.jpg"], alt: "Dheer Chheda, a dark bar between lit columns",
     },
     {
       slug: "sumedh", key: "sumedh", own: true, name: "Sumedh Kudav", kind: "Painted portfolio",
-      services: ["Art direction", "Design", "Development"],
-      summary: "A portfolio set on a painted Marine Drive, where people walk the promenade while you read.",
-      href: "https://sumedhs-portfolio.vercel.app/", shots: ["/deck/sumedh-dark.jpg", "/deck/sumedh-1.jpg", "/deck/sumedh-2.jpg"], alt: "Sumedh Kudav portfolio, a painted Marine Drive at night",
+      hook: "Marine Drive after dark, painted in code. You don\u2019t scroll it. You walk it.",
+      services: ["Art direction", "Illustration", "Words", "Design", "Development"],
+      summary: "Marine Drive after dark, painted in code, with a story under every lamp.",
+      href: "https://sumedhs-portfolio.vercel.app/", shots: ["/deck/sumedh-0.jpg", "/deck/sumedh-1.jpg"], alt: "Sumedh Kudav, a painted Marine Drive at night with the moon over the bay",
+    },
+    {
+      slug: "jash", key: "jash", own: true, name: "Jash Doshi", kind: "Personal site",
+      hook: "One name, one red light, and no small talk.",
+      services: ["Identity", "Words", "Design", "Development"],
+      summary: "One name, edge to edge, around a red portrait. Then his own words, exactly as he says them.",
+      href: "https://jashdoshi.in", shots: ["/deck/jash-0.jpg", "/deck/jash-1.jpg"], alt: "Jash Doshi, his name set huge around a red portrait",
     },
   ] satisfies Project[] as Project[]).filter((p) => NAMES || !p.own),
 
@@ -105,35 +106,3 @@ export const site = {
 };
 
 export const project = (slug: string) => site.projects.find((p) => p.slug === slug);
-
-/** Every card the stage deals, cut from the projects' own screens: Coachivaa, Sumedh's portfolio at
- * night, Araaha and Dheer. */
-const CUTS: Record<string, string[]> = {
-  coach: ["coach-0-0", "coach-0-340", "coach-0-680", "coach-1-0", "coach-1-340", "coach-1-680"],
-  sumedh: ["sumedhd-0-0", "sumedhd-1-1360", "sumedhd-2-1360", "sumedhd-0-1360", "sumedhd-5-680", "sumedhd-1-0", "sumedhd-2-0", "sumedhd-3-1360", "sumedhd-5-0"],
-  araaha: ["araaha-0-0", "araaha-0-340", "araaha-0-680", "araaha-1-0", "araaha-1-340", "araaha-1-680"],
-  dheer: ["dheer-0-340", "dheer-1-680", "dheer-2-340", "dheer-0-0", "dheer-1-0", "dheer-2-680", "dheer-0-680", "dheer-1-340", "dheer-2-0"],
-};
-
-/** The projects shown on the home page, in this order. */
-export const featured = ["coachivaa", "sumedh", "araaha", "dheer"];
-
-/** Interleaved so neighbouring cards come from different projects. */
-export const cards: string[] = (() => {
-  const lists = Object.values(CUTS);
-  const out: string[] = [];
-  for (let i = 0; out.length < lists.flat().length; i++) for (const l of lists) if (l[i]) out.push(l[i]);
-  return out.map((c) => `/cards/${c}.jpg`);
-})();
-
-/** Whose screen each card is: the project slug, in the same order as `cards`. */
-export const cardOwner: string[] = cards.map((c) => {
-  const key = Object.keys(CUTS).find((k) => CUTS[k].some((x) => c === `/cards/${x}.jpg`));
-  return site.projects.find((p) => p.key === key)?.slug ?? "";
-});
-
-/** For each row of the work list, the cards that belong to it. The last row is everyone. */
-export const listCards: number[][] = [
-  ...site.projects.map((p) => (CUTS[p.key] ?? []).map((c) => cards.indexOf(`/cards/${c}.jpg`))),
-  cards.map((_, i) => i),
-];

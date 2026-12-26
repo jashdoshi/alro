@@ -16,8 +16,7 @@ export default async function Work({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   const pr = project(slug);
   if (!pr) notFound();
-  // the same order as the film
-  const order = ["coachivaa", "araaha", "dheer", "peakform", "jash", "sumedh"].map((s) => project(s)).filter((p) => p !== undefined), next = order[(order.indexOf(pr) + 1) % order.length];
+  const list = site.projects, next = list[(list.indexOf(pr) + 1) % list.length]; // the same order as the film
 
-  return <Case pr={pr} next={next} />;
+  return <Case pr={pr} next={{ slug: next.slug, name: next.name }} />; // a name and a colour: none of the next project’s pictures come with it
 }

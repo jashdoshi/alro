@@ -1,6 +1,7 @@
 import type { Light, SkyState, V3 } from "@/components/sky/engine";
 import { L, LIGHT, blend, clamp, smooth, sun } from "@/components/sky/timeline";
 import type { Body, Home } from "@/components/sky/world";
+import { site } from "@/content/site";
 
 /* The shot list. Where the scroll picks a shot, the film plays the move to it by itself: shot() is what the
    camera sees once it has settled, move() is how it gets from one shot to the next. Both are pure, so the film
@@ -17,8 +18,13 @@ export const words = (name = "") => [
 ];
 const W = { hero: 0, see: 2, people: 4, more: 6, pulse: 8, last: 10 };
 
+/** how many projects there are to fall into */
+export const WORKS = site.projects.length;
+type Reel = { id: ShotId; len: number; out: number };
+export type ShotId = "open" | "crowd" | "see" | "people" | "dusk" | "pulse" | "heart" | "wall" | `work${number}` | "services" | "how" | "after" | "window" | "lights" | "last" | "credits";
+
 /** each shot: how much scroll it holds, in screens, and how long the move out of it plays, in seconds */
-export const REEL = [
+export const REEL: Reel[] = [
   { id: "open", len: 0.45, out: 2.3 },
   { id: "crowd", len: 0.9, out: 1.7 },
   { id: "see", len: 0.6, out: 1.9 },
@@ -26,31 +32,20 @@ export const REEL = [
   { id: "dusk", len: 0.65, out: 2.9 },
   { id: "pulse", len: 0.75, out: 1.5 },
   { id: "heart", len: 0.35, out: 1.5 },
-  { id: "wall", len: 0.5, out: 1.6 },
-  { id: "work0", len: 0.7, out: 1.7 },
-  { id: "work1", len: 0.7, out: 1.7 },
-  { id: "work2", len: 0.7, out: 1.7 },
-  { id: "work3", len: 0.7, out: 1.7 },
-  { id: "services", len: 0.8, out: 1.7 },
+  { id: "wall", len: 0.5, out: 2.4 },
+  ...Array.from({ length: WORKS }, (_, i): Reel => ({ id: `work${i}`, len: 0.85, out: i === WORKS - 1 ? 1.7 : 2.3 })),
+  { id: "services", len: 1.3, out: 2.0 },
   { id: "how", len: 1.2, out: 1.6 },
   { id: "after", len: 0.9, out: 2.9 },
   { id: "window", len: 0.7, out: 3.0 },
   { id: "lights", len: 1.0, out: 3.4 },
   { id: "last", len: 1.6, out: 2.2 },
   { id: "credits", len: 0, out: 0 },
-] as const;
-export type ShotId = (typeof REEL)[number]["id"];
-export const at = (id: ShotId) => REEL.findIndex((r) => r.id === id);
-
-/** each client's own weather */
-export const PLACES: { light: Light; ink: boolean; el: number }[] = [
-  { light: L([0.010, 0.045, 0.19], [0.10, 0.27, 0.66], [0.30, 0.46, 0.92], [0.27, 0.42, 0.78], [0.025, 0.06, 0.17], 0.35, 0), ink: false, el: 0.5 }, // floodlights on a court
-  { light: L([0.55, 0.36, 0.20], [1.0, 0.86, 0.64], [1.0, 0.60, 0.24], [1.0, 0.91, 0.78], [0.55, 0.40, 0.29]), ink: true, el: 0.22 }, // a jeweller's window
-  { light: L([0.74, 0.75, 0.77], [0.97, 0.95, 0.91], [0.42, 0.36, 0.28], [0.99, 0.98, 0.96], [0.64, 0.64, 0.66], 0, 0), ink: true, el: 0.7 }, // plaster and paper
-  { light: L([0.020, 0.075, 0.070], [0.24, 0.40, 0.29], [0.42, 0.44, 0.22], [0.32, 0.43, 0.35], [0.035, 0.08, 0.075], 0.1, 0), ink: false, el: 0.35 }, // early, among trees
-  { light: L([0.020, 0.012, 0.016], [0.34, 0.045, 0.035], [0.80, 0.12, 0.06], [0.30, 0.10, 0.10], [0.035, 0.018, 0.025], 0.2, 0), ink: false, el: 0.12 }, // a gym with one red light
-  { light: L([0.030, 0.045, 0.14], [0.42, 0.26, 0.42], [0.85, 0.52, 0.30], [0.40, 0.34, 0.52], [0.05, 0.06, 0.16], 0.7, 1), ink: false, el: 0.09 }, // Marine Drive, painted
 ];
+export const at = (id: ShotId) => REEL.findIndex((r) => r.id === id);
+/** the shots that happen in front of the sky, in the projects' own worlds and in the red room */
+export const inside = (id: ShotId) => id.startsWith("work") || id === "services";
+
 /** the hours after midnight */
 export const HOURS = {
   deep: L([0.008, 0.030, 0.055], [0.045, 0.21, 0.24], [0.10, 0.30, 0.32], [0.13, 0.27, 0.32], [0.015, 0.045, 0.070], 1, 0),
@@ -63,7 +58,7 @@ export const STORM: Light = L([0.012, 0.014, 0.028], [0.185, 0.118, 0.092], [0.0
 export type Frame = SkyState & { cut: number; ink: boolean; hand: number; dot: Home; cloud: number; pf: number; shake: number };
 export type Env = {
   tall: boolean; aspect: number; intro: number; clock: number; openBy: number; age: number;
-  stop: (s: SkyState) => Home; lead: (s: SkyState) => [number, number, number, number];
+  stop: (s: SkyState) => Home;
   letter: (s: SkyState, ch: string, line: number) => { x: number; y: number; z: number }; dot: Body; heart: number;
 };
 
@@ -122,15 +117,10 @@ export function shot(k: number, u: number, e: Env): Frame {
     s.light = LIGHT.night; s.sun = sun(-0.55, 0.42); s.speed = 0.9; s.flock = 1; s.z = 2.2; s.cut = 3; s.cam = [-0.9 + v * 2.4, 3.1 + u * 0.5, 10.6 - u]; s.look = [-0.25, 2.5, 0];
     return s;
   }
-  if (id.startsWith("work")) {
-    const i = +id[4], p = PLACES[i]; s.light = p.light; s.ink = p.ink; s.sun = sun(i % 2 ? -0.5 : 0.55, p.el); s.speed = 0.8; s.flock = 1; s.z = 2.2; s.cut = 3 + i; s.side = i % 2 ? -1 : 1; s.lead = i; s.leadUp = 1; s.dim = p.ink ? 0 : 0.5;
-    s.cam = [s.side * (T ? 0.1 - u * 0.2 : -1.35 + u * 1.5), 2.75, 10 - u * 0.5]; s.look = [s.side * (T ? 0 : -1.5), 2.25, 0];
-    return s;
-  }
   s.cut = 6;
-  if (id === "services") { s.light = HOURS.deep; s.sun = sun(-0.7, 0.35); s.flock = 0.80; s.z = 2.2; s.cam = [0, 4.4 - u * 0.5, 12]; s.look = [0, 4.1, 0]; s.side = -1; s.lead = 3; s.dim = 0.6; return s; }
+  if (inside(id)) return { ...shot(at("how"), 0, e), dot: OFF }; // out of sight
   if (id === "how") { // nothing moves but the moon
-    s.light = HOURS.moon; s.sun = sun(T ? 0.1 : 0.55, mix(-0.05, T ? 0.34 : 0.27, smooth(0, 0.95, u))); s.cam = [0, 2.75, 10]; s.look = [0, 2.0, 0]; s.speed = 0.7; s.dim = 0.4;
+    s.light = HOURS.moon; s.sun = sun(T ? 0.2 : 0.55, mix(T ? 0.30 : -0.05, T ? 0.44 : 0.27, smooth(0, 0.95, u))); s.cam = [0, 2.75, 10]; s.look = [0, 2.0, 0]; s.speed = 0.7; s.dim = 0.4;
     return s;
   }
   if (id === "after") { s.light = HOURS.blue; s.sun = sun(0.5, 0.24); s.cam = [-2 + u * 1.6, 4.4, 11]; s.look = [0, 2.6, 0]; s.speed = 1.4 + 5 * Math.sin(Math.PI * u); s.dim = 0.5; return s; }
@@ -205,13 +195,8 @@ export function move(k: number, f: number, x: number, e: Env, ua = 1, ub = 0): F
     if (f < C) { s.heart = 0; s.beat = 1; s.cam = mix3(a.cam, a.look, (f / C) * 0.25); } else { const g = io((f - C) / (1 - C)); s.cam = mix3([b.cam[0] - 1, 5.5, 13.5], b.cam, g); }
     return s;
   }
-  if (id === "wall") return between(a, b, x);
-  if (id.startsWith("work") && id !== "work3") { // into the screen, and out of the next one
-    const C = 0.48, first = f < C, w = first ? a : b, l = e.lead(w), s = { ...w } as Frame, close: V3 = [l[0], l[1] + 0.05, l[2] + (T ? 1.15 : 2.1)], g = first ? Math.pow(f / C, 2.2) : 1 - Math.pow(1 - (f - C) / (1 - C), 3);
-    s.cam = first ? mix3(a.cam, close, g) : mix3(close, b.cam, g); s.look = first ? mix3(a.look, [l[0], l[1], l[2] - 3], Math.min(1, g * 1.6)) : mix3([l[0], l[1], l[2] - 3], b.look, g); s.hand = first ? 1 - g : g;
-    return s;
-  }
-  if (id === "work3") return between(a, b, x, [0, 6.5, 13]);
+  if (id === "wall") { const s = { ...a } as Frame; s.cam = mix3(a.cam, [a.cam[0], a.cam[1], a.cam[2] - 2.6], x); s.dot = f > 0.03 ? OFF : null; s.speed = a.speed + 5 * x; return s; } // it lets go, and opens onto the first of them
+  if (inside(id)) return b;
   if (id === "after") { // down through the cloud again: the city has gone dark
     const C = 0.46;
     if (f < C) { const g = f / C, d = Math.pow(g, 2), s = { ...a } as Frame; s.cam = [a.cam[0] * (1 - g), a.cam[1] - d * 6.4, a.cam[2] - io(g) * 4]; s.look = [0, a.look[1] - io(g) * 6.5, -io(g) * 4]; s.speed = 8 * g + a.speed; s.hand = 1 - g; s.veil = [0.055, 0.075, 0.135, smooth(0.70, 0.98, g)]; s.cloud = smooth(0.5, 1, g); s.shake = g; return s; }

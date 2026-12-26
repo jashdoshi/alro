@@ -23,23 +23,23 @@ export const WORKS = site.projects.length;
 type Reel = { id: ShotId; len: number; out: number };
 export type ShotId = "open" | "crowd" | "see" | "people" | "dusk" | "pulse" | "heart" | "wall" | `work${number}` | "services" | "how" | "after" | "window" | "lights" | "last" | "credits";
 
-/** each shot: how much scroll it holds, in screens, and how long the move out of it plays, in seconds */
+/** each shot: how much of the page it takes up, in screens (one push goes through all of it), and how long the move out of it plays, in seconds */
 export const REEL: Reel[] = [
-  { id: "open", len: 0.45, out: 2.3 },
-  { id: "crowd", len: 0.9, out: 1.7 },
-  { id: "see", len: 0.6, out: 1.9 },
-  { id: "people", len: 0.65, out: 2.7 },
-  { id: "dusk", len: 0.65, out: 2.9 },
-  { id: "pulse", len: 0.75, out: 1.5 },
-  { id: "heart", len: 0.35, out: 1.5 },
-  { id: "wall", len: 0.5, out: 2.4 },
-  ...Array.from({ length: WORKS }, (_, i): Reel => ({ id: `work${i}`, len: 0.85, out: i === WORKS - 1 ? 1.7 : 2.3 })),
-  { id: "services", len: 1.3, out: 2.0 },
-  { id: "how", len: 1.2, out: 1.6 },
-  { id: "after", len: 0.9, out: 2.9 },
-  { id: "window", len: 0.7, out: 3.0 },
-  { id: "lights", len: 1.0, out: 3.4 },
-  { id: "last", len: 1.6, out: 2.2 },
+  { id: "open", len: 0.25, out: 2.2 },
+  { id: "crowd", len: 0.5, out: 1.7 },
+  { id: "see", len: 0.5, out: 1.9 },
+  { id: "people", len: 0.5, out: 2.6 },
+  { id: "dusk", len: 0.5, out: 2.7 },
+  { id: "pulse", len: 0.5, out: 1.5 },
+  { id: "heart", len: 0.2, out: 1.5 },
+  { id: "wall", len: 0.5, out: 2.3 },
+  ...Array.from({ length: WORKS }, (_, i): Reel => ({ id: `work${i}`, len: 0.5, out: i === WORKS - 1 ? 1.7 : 2.2 })),
+  { id: "services", len: 0.5, out: 1.9 },
+  { id: "how", len: 0.5, out: 1.6 },
+  { id: "after", len: 0.5, out: 2.7 },
+  { id: "window", len: 0.5, out: 2.8 },
+  { id: "lights", len: 0.5, out: 3.1 },
+  { id: "last", len: 1.3, out: 2.0 },
   { id: "credits", len: 0, out: 0 },
 ];
 export const at = (id: ShotId) => REEL.findIndex((r) => r.id === id);
@@ -104,7 +104,7 @@ export function shot(k: number, u: number, e: Env): Frame {
   }
   if (id === "dusk") { // the sun has turned into the full stop
     s.light = DUSK; s.sun = sun(0, 0.078 - u * 0.075); s.sq = [0.15, 1]; s.cut = 1; s.dim = 0.75; s.speed = 1.6; s.dot = OFF; s.hand = 0.6;
-    s.cam = [v * 0.5, 1.9, 9.6 - u * 0.5]; s.look = [0, T ? 2.9 : 3.0, 0]; say(W.more + T, T ? 4.1 : 4.15, T ? 11 : 11.6, 0.5, 0);
+    s.cam = [v * 0.5, 1.9, 9.6 - u * 0.5]; s.look = [0, T ? 2.9 : 3.0, 0]; say(W.more + T, T ? 3.95 : 4.15, T ? 11 : 11.6, T ? 0.31 : 0.5, 0);
     return s;
   }
   if (id === "pulse" || id === "heart") {
@@ -132,7 +132,7 @@ export function shot(k: number, u: number, e: Env): Frame {
   }
   s.cut = 8;
   // the last line stands where the first one stood
-  s.mark = T ? [0, 3.3, 3.7, -4] : [0, 3.25, 4.3, -4]; say(W.last + T, T ? 0.5 : 0.15, 9.2, 0.5, 3.4); s.dim = T ? 1.15 : 1;
+  s.mark = T ? [0, 3.3, 3.7, -4] : [0, 3.25, 4.3, -4]; say(W.last + T, T ? 0.5 : 0.72, T ? 9.2 : 8.4, T ? 0.5 : 0.44, 3.4); s.dim = T ? 1.15 : 1;
   s.cam = [0, 2.55, T ? 10.9 : 10 - u * 0.6]; s.look = [0, T ? 0.55 : 1.75, 0];
   // it takes its time getting there
   if (e.age < 0.75) { const p = clamp(e.age / 0.75); s.dot = { x: 7.4 - p * 1.2, y: 0.32, z: -1 + p * 3, side: 0.2, key: "~late" }; s.run = 9; }

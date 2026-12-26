@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Rests } from "./rests";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { track } from "@/components/measure";
 import { site, type Project } from "@/content/site";
@@ -30,12 +31,13 @@ function Rise({ children, as: As = "h2", className = "" }: { children: string; a
 /** The whole screen is their site. Then you step back from it. */
 function Opening({ pr, st }: { pr: Project; st: Story }) {
   const [src, setSrc] = useState<string>(), [from, setFrom] = useState(0);
-  useEffect(() => { setSrc(`/films/${pr.key}${small() ? "-m" : ""}`); try { const s = JSON.parse(sessionStorage.getItem("alro-film") ?? "null"); if (s?.slug === pr.slug) setFrom(s.t); sessionStorage.removeItem("alro-film"); } catch {} }, [pr]);
+  useEffect(() => { const own = !small() && st.open; setSrc(`/films/${own || pr.key + (small() ? "-m" : "")}`); try { const s = JSON.parse(sessionStorage.getItem("alro-film") ?? "null"); if (s?.slug === pr.slug && !own) setFrom(s.t); sessionStorage.removeItem("alro-film"); } catch {} }, [pr, st]);
   const ref = useScene<HTMLElement>(({ p, el }) => { el.style.setProperty("--q", seg(p, 0.06, 0.72).toFixed(4)); });
   return (
     <section ref={ref} className={css.open} data-ink={st.theme.ink ? "ink" : "light"}>
+      <Rests at={[0.86]} />
       <div className={css.pin}>
-        <div className={css.film} style={{ "--poster": `url(/films/${pr.key}.jpg)`, "--posterm": `url(/films/${pr.key}-m.jpg)` } as React.CSSProperties}>{src ? <Loop src={src} from={from} alt={pr.alt} eager /> : null}</div>
+        <div className={css.film} style={{ "--poster": `url(/films/${st.open ?? pr.key}.jpg)`, "--posterm": `url(/films/${pr.key}-m.jpg)` } as React.CSSProperties}>{src ? <Loop src={src} from={from} alt={pr.alt} eager /> : null}</div>
         <div className={css.title}><h1 className={css.face}>{pr.name.split(" ").slice(0, -1).map((w) => `${w} `)}<span className={css.keep}>{pr.name.split(" ").at(-1)}<i aria-hidden="true" /></span></h1>
           <dl>{st.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
       </div>
@@ -49,6 +51,7 @@ function Brief({ st }: { st: Story }) {
   const ref = useScene<HTMLElement>(({ p }) => { const n = list.length, at = seg(p, 0.02, 0.86) * 0.35 + 0.65 * Math.min(1, Math.max(0, (p - 0.02) / 0.84)); [...box.current!.children].forEach((c, i) => { (c as HTMLElement).style.opacity = String(Math.min(1, Math.max(0.16, 0.16 + (at * (n + 5) - i) * 0.21))); }); });
   return (
     <section ref={ref} className={css.brief} data-ink={st.theme.ink ? "ink" : "light"}>
+      <Rests at={[0.93]} />
       <Rise className={`${css.line} ${css.face}`}>{st.line}</Rise>
       <div className={css.pin2}><p ref={box}>{list.map((w, i) => <span key={i}>{w} </span>)}</p></div>
     </section>
@@ -62,6 +65,7 @@ function Panel({ c, i, bg, fg }: { c: Chapter; i: number; bg: string; fg: string
   const ref = useScene<HTMLDivElement>(), light = parseInt(bg.slice(1, 3), 16) * 0.3 + parseInt(bg.slice(3, 5), 16) * 0.6 + parseInt(bg.slice(5, 7), 16) * 0.1 > 140;
   return (
     <div ref={ref} className={css.panel} data-ink={light ? "ink" : "light"} data-odd={i % 2 ? "" : undefined} style={{ "--bg": bg, "--fg": fg } as React.CSSProperties}>
+      <Rests at={[0]} />
       <article><div className={css.tell}><p className={css.label}>{c.label}</p><Rise className={css.face}>{c.h}</Rise><p className={css.body}>{c.p}</p></div><Film c={c} /></article>
     </div>
   );
@@ -74,20 +78,23 @@ function Stick({ st }: { st: Story }) {
   return (
     <section ref={ref} className={css.stick} data-ink={st.theme.ink ? "ink" : "light"}>
       <div className={css.stage}><div>{list.map((c, i) => <div key={c.label} data-on={i === on || undefined} data-past={i < on || undefined}><Loop src={c.clip.src} alt={c.clip.alt} /></div>)}</div></div>
-      <div className={css.read}>{list.map((c) => <article key={c.label} data-chap><div className={css.small}><Film c={c} /></div><p className={css.label}>{c.label}</p><Rise className={css.face}>{c.h}</Rise><p className={css.body}>{c.p}</p></article>)}</div>
+      <div className={css.read}>{list.map((c) => <article key={c.label} data-chap><i data-rest aria-hidden="true" /><div className={css.small}><Film c={c} /></div><p className={css.label}>{c.label}</p><Rise className={css.face}>{c.h}</Rise><p className={css.body}>{c.p}</p></article>)}</div>
     </section>
   );
 }
 
 /** A walk along the sea wall, one lamp at a time. */
 function Walk({ st }: { st: Story }) {
-  const lane = useRef<HTMLDivElement>(null), n = st.chapters.length;
+  const lane = useRef<HTMLDivElement>(null), n = st.chapters.length, [at, setAt] = useState<number[]>([]);
+  // it stops where a lamp has just come on, with its words beside it
+  useEffect(() => { const fit = () => { const l = lane.current!, far = l.scrollWidth - innerWidth; setAt([...l.querySelectorAll<HTMLElement>("[data-lamp]")].map((a) => { let x = 0; for (let e: HTMLElement | null = a; e && e !== l; e = e.offsetParent as HTMLElement | null) x += e.offsetLeft; return Math.min(1, Math.max(0, (x + a.offsetWidth / 2 - innerWidth * (innerWidth < 800 ? 0.5 : 0.62)) / far)); })); }; fit(); addEventListener("resize", fit); return () => removeEventListener("resize", fit); }, []);
   const ref = useScene<HTMLElement>(({ p }) => {
     const l = lane.current!, far = l.scrollWidth - innerWidth; l.style.transform = `translate3d(${(-p * far).toFixed(1)}px,0,0)`;
     l.querySelectorAll<HTMLElement>("[data-lamp]").forEach((a) => { const r = a.getBoundingClientRect(), x = (r.left + r.width / 2) / innerWidth; a.style.setProperty("--lit", seg(1 - x, 0.02, 0.36).toFixed(3)); });
   });
   return (
     <section ref={ref} className={css.walk} style={{ height: `${n * 135 + 100}svh` }} data-ink="light">
+      <Rests at={at} />
       <div className={css.pin}><div className={css.wall} aria-hidden="true" />
         <div ref={lane} className={css.lane}>{st.chapters.map((c) => <article key={c.label}><div className={css.window}><Loop src={c.clip.src} alt={c.clip.alt} /></div><div className={css.under} data-lamp><i className={css.post} aria-hidden="true" /><p className={css.label}>{c.label}</p><h2 className={css.face}>{c.h}</h2><p className={css.body}>{c.p}</p></div></article>)}</div>
       </div>
@@ -146,13 +153,14 @@ export function Case({ pr, next }: { pr: Project; next: Pick<Project, "slug" | "
     const on = () => { raf = 0; let ink = secs[0]?.dataset.ink; for (const s of secs) { const r = s.getBoundingClientRect(); if (r.top <= 44 && r.bottom > 44) ink = s.dataset.ink; } el.dataset.tone = ink === "ink" ? "ink" : "light"; }, ask = () => { raf ||= requestAnimationFrame(on); };
     on(); addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); return () => { cancelAnimationFrame(raf); removeEventListener("scroll", ask); removeEventListener("resize", ask); };
   }, []);
+  useEffect(() => { const d = document.documentElement.style; d.backgroundColor = t.bg; return () => { d.backgroundColor = ""; }; }, [t.bg]); // what shows if the page is pulled past its edge
   const leave = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const href = `/work/${next.slug}`; if (calm()) { router.push(href); return; }
     const w = wipe.current!, d = e.currentTarget.querySelector("i")!.getBoundingClientRect(); w.style.setProperty("--x0", `${d.left + d.width / 2}px`); w.style.setProperty("--y0", `${d.top + d.height / 2}px`); w.dataset.go = ""; setTimeout(() => router.push(href), 640);
   };
   return (
     <div ref={root} className={`${sky.root} ${css.case}`} data-tone={t.ink ? "ink" : "light"} data-set={st.set} style={{ "--bg": t.bg, "--fg": t.fg, "--hot": t.hot, "--second": st.kit.colours[1][1], "--face": `"${t.face}"`, "--w": t.weight, "--track": t.track, "--fs": t.size, "--ts": t.title ?? t.size } as React.CSSProperties}>
-      <SmoothScroll /><Nav />
+      <SmoothScroll rests /><Nav />
       <main>
         <Opening pr={pr} st={st} />
         <Brief st={st} />
@@ -163,6 +171,7 @@ export function Case({ pr, next }: { pr: Project; next: Pick<Project, "slug" | "
         <Phone pr={pr} st={st} />
         <Proof pr={pr} st={st} />
         <section className={css.end} data-ink="light">
+          <i data-rest aria-hidden="true" />
           <div><Rise>{st.ask}</Rise><p>Thirty minutes with the two people who made this. Bring what you’re launching.</p>
             <div className={css.acts}><a className={sky.btn} href={site.booking} target="_blank" rel="noopener" onClick={() => track("book a call")}>Book a call</a><Link href="/teardown">Get a free teardown</Link>{pr.href ? <a href={pr.href} target="_blank" rel="noopener" onClick={() => track(`visit ${pr.slug}`)}>See the live site</a> : null}</div></div>
           <a className={css.next} href={`/work/${next.slug}`} onClick={leave}><span>Next</span><b>{next.name}<i aria-hidden="true" style={{ background: to.bg }} /></b></a>

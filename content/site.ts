@@ -46,7 +46,7 @@ export const site = {
       quote: { text: "I feel more confident about my product now.", by: "Founder, Coachivaa" }, /* review call, 21 Dec 2026 */
       services: ["Positioning", "Words", "Product site", "Launch film", "Development"],
       summary: "Coaching software that arrives like an athlete. A launch film, seventeen pages, and a product that works while you read.",
-      href: null, shots: ["/deck/coach-0.jpg", "/deck/coach-1.jpg"], alt: "Coachivaa, a boxer with red gloves looking straight at you",
+      href: null, shots: ["/deck/coach-0.jpg", "/deck/coach-1.jpg"], alt: "Coachivaa’s home page: an athlete mid leap over the words Coach, Connect, Conquer",
     },
     {
       slug: "araaha", key: "araaha", name: "Araaha", tag: "In progress", kind: "Fine jewellery, lab-grown diamonds",

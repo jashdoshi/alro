@@ -5,7 +5,7 @@
 @font-face { font-family: "Cormorant Garamond"; src: url("/f/brand/cormorant-garamond.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: "Archivo"; src: url("/f/brand/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
-.case { --gut: 2.6rem; background: var(--bg); color: var(--fg); }
+div.case { --gut: 2.6rem; background: var(--bg); color: var(--fg); }
 .case main { opacity: 1 !important; animation: none !important; }
 .case main > section, .case .stack { position: relative; }
 .case .face { font-family: var(--face), var(--f-serif), sans-serif; font-weight: var(--w); letter-spacing: var(--track); line-height: 0.98; }
@@ -78,7 +78,7 @@
 .stage > div > div { position: absolute; inset: 0; overflow: hidden; border-radius: 50% 50% 1rem 1rem / 34% 34% 1rem 1rem; clip-path: inset(100% 0 0 0); transition: clip-path 0.95s cubic-bezier(0.7, 0, 0.2, 1); z-index: 1; }
 .stage > div > div[data-on], .stage > div > div[data-past] { clip-path: inset(0); } .stage > div > div[data-on] { z-index: 3; } .stage > div > div[data-past] { z-index: 2; }
 .stage video { transform: scale(1.12); transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); } .stage [data-on] video { transform: scale(1); }
-.read article { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; } .read h2 { font-size: calc(clamp(2.8rem, 4.9vw, 6.2rem) * var(--fs, 1)); } .read .body { max-width: 32ch; } .small { display: none; }
+.read article { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; } .read h2 { font-size: calc(clamp(2.8rem, 4.9vw, 6.2rem) * var(--fs, 1)); } .read .body { max-width: 32ch; } .small { display: none; }
 
 /* ---- a walk along the sea wall */
 .walk { background: #0b1520; } .walk .pin { background: linear-gradient(#0a141f, #14283a 58%, #1c3a4e 72%, #0c1a26 72.2%, #0a1520); }
@@ -111,15 +111,15 @@
 
 /* ---- and then it's about you */
 .end { background: #ff4b2b; color: #10131a; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 12svh; padding-top: 16svh; }
-.end > div:first-child { padding: 0 var(--gut); } .end h2 { font-size: clamp(3.4rem, 8.6vw, 11rem); max-width: 11ch; line-height: 0.92; letter-spacing: -0.05em; text-wrap: balance; } .end p { margin: 1.8rem 0 1.8rem; font-size: 1.45rem; max-width: 34ch; line-height: 1.32; letter-spacing: -0.015em; }
+.end > div:first-of-type { padding: 0 var(--gut); } .end h2 { font-size: clamp(3.4rem, 8.6vw, 11rem); max-width: 11ch; line-height: 0.92; letter-spacing: -0.05em; text-wrap: balance; } .end p { margin: 1.8rem 0 1.8rem; font-size: 1.45rem; max-width: 34ch; line-height: 1.32; letter-spacing: -0.015em; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; font-size: 1.1rem; } .acts > a:not(:first-child) { box-shadow: inset 0 -1.5px 0 currentColor; } .acts > a:first-child { background: #10131a !important; color: #fff !important; }
 .next { display: block; padding: 0 var(--gut); } .next span { display: block; font-size: 1.15rem; margin-bottom: 0.3rem; } .next b { font-family: var(--f-serif), sans-serif; font-weight: 500; font-size: clamp(2.8rem, 5.4vw, 6.4rem); line-height: 1; letter-spacing: -0.045em; }
 .next i { display: inline-block; width: 0.16em; height: 0.16em; margin-left: 0.08em; border-radius: 50%; transition: scale 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); } .next:hover i { scale: 2.4; }
 .end > :last-child { color: #10131a; --ink: #10131a; }
 .wipe { position: fixed; inset: 0; z-index: 20; pointer-events: none; clip-path: circle(0 at var(--x0, 50%) var(--y0, 50%)); } .wipe[data-go] { clip-path: circle(160vmax at var(--x0) var(--y0)); transition: clip-path 0.72s cubic-bezier(0.6, 0, 0.3, 1); }
 
-@media (max-width: 800px) {
-  .case { --gut: 20px; } .body { font-size: 17px; } .label { font-size: 15px; }
+@media (max-aspect-ratio: 17/20), (max-width: 560px) {
+  div.case { --gut: 20px; } .body { font-size: 17px; } .label { font-size: 15px; }
   .film { background-image: var(--posterm); clip-path: inset(calc(var(--q) * 76px) calc(var(--q) * 22vw) calc(var(--q) * 42svh) round calc(var(--q) * 22px)); }
   .film video { object-position: 50% 30%; }
   .title { flex-direction: column; align-items: flex-start; gap: 16px; inset: auto 20px 30px; } .title h1 { font-size: min(17.5vw, 84px); white-space: normal; } .title dl { width: auto; gap: 8px; } .title dt { font-size: 13.5px; } .title dd { font-size: 16px; }
@@ -138,3 +138,19 @@
   .end h2 { font-size: 15.5vw; } .end p { font-size: 18px; } .acts { font-size: 16px; } .next b { font-size: 44px; } .next span { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .rise > span > span { translate: 0 0; rotate: 0deg; opacity: 1; transition: none; } .title h1 { animation: none; } .device, .pic { transform: none; } .stage > div > div { transition: none; } }
+@media (max-aspect-ratio: 17/20), (max-width: 560px) { .read [data-rest] { scroll-snap-align: none; } }
+/* a tablet held upright */
+@media (max-aspect-ratio: 17/20) and (min-width: 600px) {
+  div.case { --gut: 40px; } .body { font-size: 22px; } .label { font-size: 18px; }
+  .title { inset: auto 40px 48px; gap: 24px; } .title h1 { font-size: 118px; } .title dt { font-size: 17px; } .title dd { font-size: 21px; }
+  .line { font-size: 13vw !important; } .pin2 p { font-size: 44px; } .tag { font-size: 58px; } .stone .said, .lamp .said { font-size: 64px; }
+  .panel article, .panel[data-odd] article { padding: 110px 40px 44px; gap: 44px; } .tell h2, .read h2, .kitcopy h2, .phone h2 { font-size: calc(66px * var(--fs, 1)); } .under { padding: 0 40px 11svh; } .under h2 { font-size: calc(60px * var(--fs, 1)); }
+  .kitcopy { padding: 6svh 40px; } .bars li { padding: 20px 40px; } .bars b { font-size: 28px; } .phone { padding: 10svh 40px 12svh; } .numbers { padding: 12svh 40px; } .numbers span { font-size: 20px; }
+  .end p { font-size: 24px; } .acts { font-size: 20px; } .next b { font-size: 68px; } .next span { font-size: 20px; }
+}
+/* a phone on its side */
+@media (max-height: 540px) and (min-aspect-ratio: 17/20) {
+  .film { clip-path: inset(calc(var(--q) * 54px) calc(var(--q) * 2.6rem) calc(var(--q) * 30svh) round calc(var(--q) * 12px)); } .title h1 { font-size: 23svh; } .title dl { display: none; }
+  .body { font-size: 14px; } .pin2 p { font-size: 24px; } .stone .said { font-size: 26px; bottom: 4svh; }
+  .panel article { padding-top: 56px; } .stage { padding-top: 52px; } .under h2, .tell h2, .read h2 { font-size: calc(27px * var(--fs, 1)); }
+}

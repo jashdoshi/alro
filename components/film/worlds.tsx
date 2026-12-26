@@ -6,7 +6,7 @@ import { stories } from "@/content/stories";
 import { clamp } from "@/components/sky/timeline";
 import css from "./worlds.module.css";
 
-/* The work, as places you fall into. The full stop flies to something round in the next project (a glove, a stone, a lamp,
+/* The work, as places you fall into. The full stop flies to something round in the next project (the sole of a shoe, a stone, a lamp,
    the moon, a portrait), opens onto it, and the camera pulls back until you see it was a website all along.
    Everything is worked out from how far the move has got, so it runs backwards just as well. */
 
@@ -42,13 +42,15 @@ export function director(root: HTMLElement, still: boolean) {
   let T = small(), W = innerWidth, H = innerHeight, tx = 0, ty = 0; const shown = els.map(() => false), loaded = films.map(() => false), playing = films.map(() => false);
   const name = (i: number) => `/films/${WORLDS[i].key}${T ? "-m" : ""}`;
   const load = (i: number) => { if (i < 0 || i >= N || loaded[i]) return; loaded[i] = true; const v = films[i]; reels[i].style.backgroundImage = `url(${name(i)}.jpg)`; if (still) return; v.preload = "auto"; v.src = `${name(i)}.mp4`; };
+  /** a film nobody is near gives its memory back */
+  const drop = (i: number) => { if (!loaded[i]) return; loaded[i] = false; playing[i] = false; const v = films[i]; v.pause(); if (v.src) { v.removeAttribute("src"); v.load(); } };
   const size = () => { const was = T; T = small(); W = innerWidth; H = innerHeight; if (was !== T) films.forEach((v, i) => { loaded[i] = false; playing[i] = false; v.removeAttribute("src"); v.load(); }); };
   const run = (i: number, on: boolean, fresh = false) => { const v = films[i]; if (still || on === playing[i]) return; playing[i] = on; if (on) { if (fresh) try { v.currentTime = 0; } catch {} void v.play().catch(() => { playing[i] = false; }); } else v.pause(); };
   /** where a project's film hangs once the camera has pulled back */
   const frame = (i: number) => {
     const ar = T ? 390 / 844 : WORLDS[i].story.ar;
-    if (T) { const h = Math.min(H * 0.50, 460), w = h * ar; return { w, h, x: (W - w) / 2, y: 74 }; }
-    const w = Math.min(W * 0.55, H * 0.74 * ar), h = w / ar; return { w, h, x: i % 2 ? 42 : W - w - 42, y: (H - h) * 0.5 + 6 };
+    if (T) { const h = Math.min(H * 0.50, W < 600 ? 460 : 640, Math.max(180, H - 372)), w = h * ar; return { w, h, x: (W - w) / 2, y: 74 }; }
+    const w = Math.min(W * 0.55, H * 0.74 * ar), h = w / ar, y = (H - h) * 0.5 + 6; return { w, h, x: i % 2 ? 42 : W - w - 42, y: H < 540 ? H - h - 18 : y };
   };
   const cover = (r: { w: number; h: number }) => Math.max(W / r.w, H / r.h);
   const lens = (i: number): Spot => { const [x, y, r] = T ? WORLDS[i].story.lensM : WORLDS[i].story.lens, f = frame(i), s = cover(f); return { x: W / 2 + (x - 0.5) * f.w * s, y: H / 2 + (y - 0.5) * f.h * s, r: r * f.h * s }; };
@@ -73,6 +75,7 @@ export function director(root: HTMLElement, still: boolean) {
       let dotAt: Spot | null = null, round = 0, op = 0;
       if (m >= -2 && m < N) for (let j = m; j <= m + 2; j++) load(j);
       if (m === N) load(N - 1);
+      for (let j = 0; j < N; j++) if (m < -2 ? true : Math.abs(j - m) > 2) drop(j);
       if (m === -1 && f > 0 && from) { // the wall: the full stop lets go of its sentence
         const L = N ? lens(0) : from, p = seg(f, 0.04, 0.40), q = seg(f, 0.38, 0.70); dotAt = go(from, L, p); round = p; op = 1 - seg(f, 0.40, 0.52);
         if (f > 0.38) { set(0); hang(0, 1 - seg(f, 0.62, 0.92), 0, true); iris(0, q, L); run(0, true, true); }
@@ -80,8 +83,8 @@ export function director(root: HTMLElement, still: boolean) {
         const fr = frame(m), mid = { x: fr.x + fr.w / 2, y: fr.y + fr.h / 2, r: 11 };
         set(m); iris(m, 1, mid); els[m].style.zIndex = "1"; const gone = seg(f, 0, 0.24); hang(m, 0, gone, true); run(m, f < 0.24);
         if (f > 0) {
-          const room = m === N - 1, L = room ? { x: mid.x, y: mid.y, r: T ? 26 : 40 } : lens(m + 1), p = seg(f, 0.18, 0.46), q = room ? seg(f, 0.34, 0.80) : seg(f, 0.44, 0.74);
-          dotAt = f < 0.18 ? { ...mid, r: 11 * seg(f, 0.08, 0.18) } : go(mid, L, p); round = p; op = f < 0.08 ? 0 : room ? 1 - seg(f, 0.44, 0.5) : 1 - seg(f, 0.46, 0.57);
+          const room = m === N - 1, L = room ? { x: mid.x, y: mid.y, r: T ? 26 : 40 } : lens(m + 1), p = seg(f, 0.18, 0.46), q = room ? seg(f, 0.45, 0.84) : seg(f, 0.44, 0.74);
+          dotAt = f < 0.18 ? { ...mid, r: 11 * seg(f, 0.08, 0.18) } : go(mid, L, p); round = p; op = f < 0.08 ? 0 : room ? 1 - seg(f, 0.47, 0.52) : 1 - seg(f, 0.46, 0.57);
           if (q > 0) { set(m + 1); els[m + 1].style.zIndex = "2"; if (!room) { hang(m + 1, 1 - seg(f, 0.68, 0.94), 0, true); run(m + 1, true, true); } iris(m + 1, q, L); }
         }
       } else if (m === N) { // the red room closes to a disc, and the disc is the moon
@@ -109,7 +112,7 @@ export function Loop({ src, alt, tall = false, className = "", eager = false, fr
   useEffect(() => {
     const v = ref.current!, still = matchMedia("(prefers-reduced-motion: reduce)").matches, base = v.dataset.base!; let on = false; v.poster = `${base}.jpg`;
     const play = () => { if (on && !still) void v.play().catch(() => {}); };
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.src && !still) { if (from) v.addEventListener("loadedmetadata", () => { v.currentTime = from % v.duration; }, { once: true }); v.preload = "auto"; v.src = `${base}.mp4`; play(); } }, { rootMargin: "120% 60%" }), here = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) play(); else v.pause(); }, { threshold: 0.01 });
+    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (v.src) { v.pause(); v.removeAttribute("src"); v.load(); } return; } if (!v.src && !still) { if (from) v.addEventListener("loadedmetadata", () => { v.currentTime = from % v.duration; }, { once: true }); v.preload = "auto"; v.src = `${base}.mp4`; play(); } }, { rootMargin: "120% 60%" }), here = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) play(); else v.pause(); }, { threshold: 0.01 });
     near.observe(v); here.observe(v); v.addEventListener("canplay", play); return () => { near.disconnect(); here.disconnect(); v.removeEventListener("canplay", play); v.pause(); };
   }, [src, from]);
   return <video ref={ref} key={src} data-base={src} poster={eager ? `${src}.jpg` : undefined} className={`${css.loop} ${className}`} data-tall={tall || undefined} muted loop playsInline preload="none" aria-label={alt} role="img" />;

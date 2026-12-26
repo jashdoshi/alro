@@ -61,6 +61,7 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
   for (const c of cards) if (c.owner >= 0) { if (seen.has(c.owner)) c.owner = -1; else seen.add(c.owner); }
 
   const dot = { b: body(0.6, 13, 3), m: [1, 0, 0, 0, 1, 0, 0, 0, 1], w: [2, 1, 3] as V3, side: 0.16, mode: "wait" as "wait" | "home" | "hop" | "held" | "free", t: 0, T: 1, from: [0, 0, 0] as V3, H: 2, key: "", last: null as Home, hot: 0, bounces: 0 };
+  const knocked = new Map<Body, number>(); // letters it has just hit, and when, so that one knock is one knock
   let shocks: Shock[] = [], t = 0, gust = { x: -99, z: 0, k: 0 }, nextGust = 3.2;
   const splashes: { x: number; z: number; k: number }[] = [];
   const splash = (x: number, z: number, k: number) => splashes.push({ x, z, k });
@@ -100,12 +101,13 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
       const p = toScreen(dot.b.x, dot.b.y, dot.b.z), r = Math.max(30, dot.side * p.k * h * 0.5 * 1.15);
       return dot.mode !== "wait" && Math.hypot((nx - p.x) * w, (ny - p.y) * h) < r;
     },
-    grab() { dot.mode = "held"; dot.hot = 1; },
+    grab() { dot.mode = "held"; dot.hot = 1; dot.b.vx = dot.b.vy = dot.b.vz = 0; },
     letGo(vx: number, vy: number) {
       if (dot.mode !== "held") return;
-      const s = Math.hypot(vx, vy), c = Math.min(1, 17 / Math.max(s, 0.001));
-      dot.mode = "free"; dot.t = 0; dot.bounces = 0;
-      dot.b.vx = vx * c; dot.b.vy = vy * c + (s > 3 ? 1.5 : 0); dot.b.vz = -Math.min(s, 17) * 0.42;
+      const s = Math.hypot(vx, vy), c = Math.min(1, 15 / Math.max(s, 0.001));
+      dot.mode = "free"; dot.bounces = 0; knocked.clear();
+      if (s < 2) { dot.t = 9; return; } // put down, not thrown: it simply goes home
+      dot.t = 0; dot.b.vx = vx * c; dot.b.vy = vy * c + 1.5; dot.b.vz = -Math.min(s, 15) * 0.36;
       dot.w = [-vy * 0.5 * c, vx * 0.5 * c, -vx * 0.35 * c];
     },
     step(dtAll: number, s: {
@@ -205,21 +207,30 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
         // ---- the full stop
         const D = dot, b = D.b; D.t += dt; D.hot *= 1 - 3 * dt;
         const h = s.home ?? D.last; if (s.home) D.last = s.home;
-        const hop = (T: number) => { D.mode = "hop"; D.t = 0; D.T = T; D.from = [b.x, b.y, b.z]; D.H = 1.5 + 0.16 * Math.hypot((h?.x ?? 0) - b.x, (h?.y ?? 0) - b.y); D.w = [(rnd(D.t + t, 1) - 0.5) * 9 - 7, (rnd(t, 2) - 0.5) * 7, ((h?.x ?? 0) - b.x) * -1.6]; };
+        const hop = (T: number) => { D.mode = "hop"; D.t = 0; D.T = T; D.from = [b.x, b.y, b.z]; D.H = 0.7 + 0.14 * Math.hypot((h?.x ?? 0) - b.x, (h?.y ?? 0) - b.y); D.w = [(rnd(D.t + t, 1) - 0.5) * 9 - 7, (rnd(t, 2) - 0.5) * 7, ((h?.x ?? 0) - b.x) * -1.6]; };
         if (h) D.side += (h.side - D.side) * Math.min(1, dt * 6);
         let spin = true;
         if (D.mode === "wait") { if (s.home) { D.mode = "hop"; D.t = 0; D.T = 0.95; D.key = s.home.key; D.from = [s.home.x - 1.2, s.home.y + 9, s.home.z]; D.H = 0.4; b.x = D.from[0]; b.y = D.from[1]; b.z = D.from[2]; } }
-        else if (D.mode === "held") { const p = hand.at(b.z); pull(b, "x", "vx", p.x, 260, 24, dt); pull(b, "y", "vy", p.y, 260, 24, dt); D.w = [D.w[0] * (1 - 3 * dt) - b.vy * dt * 3, D.w[1] * (1 - 3 * dt) + b.vx * dt * 3, D.w[2] * (1 - 3 * dt)]; }
+        else if (D.mode === "held") { const p = hand.at(b.z); pull(b, "x", "vx", p.x, 900, 56, dt); pull(b, "y", "vy", p.y, 900, 56, dt); D.w = [D.w[0] * (1 - 3 * dt) - b.vy * dt * 3, D.w[1] * (1 - 3 * dt) + b.vx * dt * 3, D.w[2] * (1 - 3 * dt)]; }
         else if (D.mode === "free") {
           b.vy -= 21 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
           // it stays where you can see it: off the sides of the window, and off the mark, which rings
           const lim = Math.max(1, (10 - b.z) * s.edge - D.side); if (Math.abs(b.x) > lim) { b.x = Math.sign(b.x) * lim; b.vx *= -0.62; D.w[1] *= -1; D.hot = 1; }
           if (b.z < mz + 0.9 && b.vz < 0) { leaves.forEach((l, i) => { const ex = (b.x - l.x) / (ms * 0.42), ey = (b.y - l.y) / (ms * 0.62); if (shown && ex * ex + ey * ey < 1.1) { l.wy += clamp(b.vx * 0.12 + (i ? 1 : -1) * 2.6, -5, 5); l.wx -= 1.3; l.vz -= 2.5; D.hot = 1; press(b.x, b.y, b.z, 0.3); } }); b.z = mz + 0.9; b.vz *= -0.45; }
           const fl = s.floor + D.side * 0.5;
-          if (b.y < fl && b.vy < 0) { b.y = fl; b.vy *= -0.58; b.vx *= 0.8; b.vz *= 0.8; D.bounces++; splash(b.x, b.z, 1); if (D.bounces < 4) press(b.x, s.floor, b.z, 0.32); D.w = [b.vz * 0.9, D.w[1] * 0.6, -b.vx * 0.9]; }
-          // it knocks into the letters
-          const w = W[s.word]; if (w && w.up > 0.3) w.layout.letters.forEach((l, i) => { const o = w.b[i], em = w.at.em, ex = Math.max(0, Math.abs(b.x - o.x) - l.w * em * 0.42), ey = Math.max(0, Math.abs(b.y - o.y) - 0.34 * em); if (Math.abs(b.z - o.z) < 0.9 && Math.hypot(ex, ey) < D.side * 0.6) { o.vx += b.vx * 0.55; o.vy += b.vy * 0.4 + 1; o.vz -= 2; o.wz -= b.vx * 0.5; o.wy += b.vx * 0.4; if (Math.abs(b.x - o.x) / (l.w + 0.01) > Math.abs(b.y - o.y)) { b.x += Math.sign(b.x - o.x) * 0.06; b.vx = Math.sign(b.x - o.x) * Math.abs(b.vx) * 0.55; } else { b.y += Math.sign(b.y - o.y) * 0.06; b.vy = Math.sign(b.y - o.y) * (Math.abs(b.vy) * 0.55 + 1); } w.hit[i] = 1; } });
-          if (D.t > 2.6 || b.y < s.floor - 6) hop(1.05);
+          if (b.y < fl && b.vy < 0) { b.y += Math.min(fl - b.y, 9 * dt + 0.02); /* let go of under the cloud, it floats up out of it */ b.vy *= -0.58; b.vx *= 0.8; b.vz *= 0.8; D.bounces++; splash(b.x, b.z, 1); if (Math.abs(b.vy) < 1.3) b.vy = 0; else if (D.bounces < 4) press(b.x, s.floor, b.z, 0.32); D.w = [b.vz * 0.9, D.w[1] * 0.6, -b.vx * 0.9]; }
+          // it knocks into the letters: each knock pushes the letter once, and the block comes off it cleanly instead of rattling against it
+          const w = W[s.word]; if (w && w.up > 0.3) w.layout.letters.forEach((l, i) => {
+            const o = w.b[i], em = w.at.em, hw = l.w * em * 0.42 + D.side * 0.5, hh = 0.34 * em + D.side * 0.5, dx = b.x - o.x, dy = b.y - o.y, px = hw - Math.abs(dx), py = hh - Math.abs(dy);
+            if (px <= 0 || py <= 0 || Math.abs(b.z - o.z) > 0.9) return;
+            const side = px < py, n = Math.sign(side ? dx : dy) || 1, into = -(side ? b.vx : b.vy) * n;
+            if (side) b.x += n * Math.min(px, 6 * dt); else b.y += n * Math.min(py, 6 * dt); // eased out of the letter, never jumped
+            if (into <= 0) return;
+            if (side) b.vx = n * into * 0.5; else b.vy = n * (into < 1.2 ? 0 : into * 0.5);
+            if (D.t - (knocked.get(o) ?? -9) < 0.22 || into < 0.8) return; knocked.set(o, D.t);
+            if (side) o.vx -= n * into * 0.6; else { o.vy -= n * into * 0.5; o.wz -= (dx / hw) * into * 0.5; } o.vz -= Math.min(3, into * 0.3); o.wy += b.vx * 0.3; w.hit[i] = 1; D.hot = 1;
+          });
+          if (D.t > 2.4 || b.y < s.floor - 6 || (D.t > 0.7 && Math.hypot(b.vx, b.vy) < 0.5)) hop(clamp(0.6 + Math.hypot((h?.x ?? 0) - b.x, (h?.y ?? 0) - b.y) * 0.05, 0.6, 1.05));
         } else if (h) {
           if (s.home && s.home.key[0] === "~") { D.key = s.home.key; if (D.mode === "hop") D.mode = "home"; } // carried by the shot: no hopping
           else if (s.home && D.mode === "home" && D.key[0] === "~" && s.home.key !== D.key && Math.hypot(h.x - b.x, h.y - b.y, h.z - b.z) < 0.9) { D.key = s.home.key; D.hot = 1; press(b.x, b.y, b.z, 0.3); } // the shot put it down where it belongs

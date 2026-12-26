@@ -182,7 +182,7 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
   lights("Alro");
 
   // the projects' screens, all in one stack
-  const SW = small ? 768 : 1280, SH = small ? 480 : 800, tint: V3[] = shots.map(() => [0.2, 0.2, 0.2]);
+  const SW = small ? 512 : 768, SH = small ? 320 : 480, /* they never fly closer than this */ tint: V3[] = shots.map(() => [0.2, 0.2, 0.2]);
   const stack = tex(gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE, gl.TEXTURE_2D_ARRAY);
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.floor(Math.log2(SW)) + 1, gl.RGBA8, SW, SH, shots.length);
   if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);

@@ -118,7 +118,7 @@
 .root[data-live="no"] .w { position: static; width: auto; height: auto; clip-path: none; white-space: normal; font-size: clamp(3.4rem, 12vw, 11rem); padding: 20svh 2.6rem 1.5rem; }
 .root[data-live="no"] .s { min-height: 0; padding-bottom: 12svh; }
 
-@media (max-width: 800px) {
+@media (max-aspect-ratio: 17/20), (max-width: 560px) {
   .cap, .nav { padding-inline: 20px; }
   .nav { padding-block: 18px; transition: color 0.4s, opacity 0.4s; }
   .root[data-close] .nav { opacity: 0; pointer-events: none; }

@@ -10,6 +10,7 @@ export type Story = {
   theme: { bg: string; fg: string; hot: string; ink: boolean; face: string; weight: number; track: string; size: number; title?: number };
   /** where the full stop opens onto their world, as a share of the picture: x, y, radius. Then the same on a phone. */
   lens: [number, number, number]; lensM: [number, number, number];
+  open?: string; // what fills the screen at the top of its page, where the home page's own clip would sit badly under the name
   /** width over height of the main film */
   ar: number;
   line: string;
@@ -32,7 +33,7 @@ const clip = (name: string, alt: string, ar?: number): Clip => ({ src: `/films/$
 export const stories: Record<string, Story> = {
   coachivaa: {
     theme: { bg: "#0033dd", fg: "#ffffff", hot: "#ff4b2b", ink: false, face: "Inter Tight", weight: 700, track: "-0.045em", size: 1 },
-    lens: [0.35, 0.605, 0.15], lensM: [0.17, 0.165, 0.075], ar: 16 / 9,
+    open: "coach-open", lens: [0.383, 0.235, 0.15], lensM: [0.17, 0.165, 0.075], ar: 16 / 10,
     line: "Coaching software that walks out like an athlete.",
     facts: [["What it is", "Software for fitness coaches"], ["What we did", "Positioning, words, design, launch film, build"], ["How long", "Ten days"]],
     brief: "Four founders had built something coaches would love, and a website nobody could feel. They read quotations for a month. More than two hundred of them. Then they called us.",

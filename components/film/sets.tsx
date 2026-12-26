@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { Project } from "@/content/site";
 import type { Story } from "@/content/stories";
 import { bell, calm, seg, useScene } from "./scene";
+import { Rests } from "./rests";
 import { stone } from "./stone";
 import css from "./case.module.css";
 
@@ -40,6 +41,7 @@ export function Quotes({ st }: { st: Story }) {
   });
   return (
     <section ref={ref} className={`${css.set} ${css.quotes}`} data-ink="light">
+      <Rests at={[0.32, 0.565, 0.98]} />
       <div className={css.pin}><canvas ref={canvas} aria-hidden="true" /><div ref={flood} className={css.flood} style={{ background: st.theme.bg }} aria-hidden="true" />
         <p ref={(e) => { lines.current[0] = e; }} className={`${css.said} ${css.tag}`}>{st.setLines[0]}</p><p ref={(e) => { lines.current[1] = e; }} className={`${css.said} ${css.tag} ${css.low}`}>{st.setLines[1]}</p>
         <p ref={(e) => { lines.current[2] = e; }} className={css.day}><span>{st.setLines[2]} </span><b ref={day}>10</b></p></div>
@@ -60,6 +62,7 @@ export function Stone({ st }: { st: Story }) {
   });
   return (
     <section ref={ref} className={`${css.set} ${css.stone}`} data-ink="ink">
+      <Rests at={[0.18, 0.5, 0.86]} />
       <div className={css.pin}><div ref={glow} className={css.glow} aria-hidden="true" /><canvas ref={canvas} aria-hidden="true" />{st.setLines.map((l, i) => <p key={l} ref={(e) => { lines.current[i] = e; }} className={css.said}>{l}</p>)}</div>
     </section>
   );
@@ -77,6 +80,7 @@ export function Lamp({ st }: { st: Story }) {
   });
   return (
     <section ref={ref} className={`${css.set} ${css.lamp}`} data-ink="light">
+      <Rests at={[0.4, 0.88]} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <div className={css.pin}><img ref={lit} src="/films/dheer-room.jpg" alt="A brick-walled kitchen at night, one round paper lamp over the table" /><div ref={globe} className={css.globe} aria-hidden="true" />
         <p className={css.said}><span ref={(e) => { lines.current[0] = e; }}>{st.setLines[0]}</span><span ref={(e) => { lines.current[1] = e; }}>{st.setLines[1]}</span></p><p ref={(e) => { lines.current[2] = e; }} className={css.said}>{st.setLines[2]}</p></div>
@@ -91,6 +95,7 @@ export function Slam({ st }: { st: Story }) {
   const ref = useScene<HTMLElement>(({ p }) => rows.current.forEach((r, i) => { if (!r) return; const a = i / n, f = (p - a) * n, inn = i === 0 ? 1 : seg(f, 0, 0.26), s = r.style; s.visibility = f < 0 && i > 0 ? "hidden" : f > 1.35 ? "hidden" : "visible"; s.clipPath = inn >= 1 ? "none" : `circle(${(inn * 120).toFixed(2)}% at 50% 50%)`; const t = r.firstElementChild as HTMLElement; t.style.transform = `scale(${(mix(2.2, 1, i === 0 ? seg(p, -0.1, 0.06) : seg(f, 0.02, 0.34)) + Math.max(0, f) * 0.05).toFixed(4)})`; }));
   return (
     <section ref={ref} className={`${css.set} ${css.slam}`} style={{ height: `${n * 95 + 60}svh` }} data-ink="light">
+      <Rests at={st.setLines.map((_, i) => (i + 0.58) / n)} />
       <div className={css.pin}>{st.setLines.map((l, i) => <div key={l} ref={(e) => { rows.current[i] = e; }} className={css.row} style={{ background: tint[i % 4][0], color: tint[i % 4][1] }}><span data-long={l.length > 14 || undefined}>{l}</span></div>)}</div>
     </section>
   );

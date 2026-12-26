@@ -135,6 +135,9 @@ in vec2 uv; out vec4 o;
 ${COMMON}
 uniform sampler2D uV1,uV2;
 uniform float uStars,uDisc,uTime,uPx,uCity; uniform vec3 uBolt;
+uniform vec2 uSq;                  // the sun as the full stop: how big, how much of it glows
+uniform vec4 uWall, uLit2;         // the row of towers over the bay. wall: how wide the name is, how far, where it starts, how high. lit2: how much of the name is on, how dark the city is, our own window, one window's size
+uniform sampler2D uName;
 
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 
@@ -145,6 +148,8 @@ vec3 sky(vec3 rd){
   float s=max(dot(rd,uSun),0.);
   c+=uSunCol*(pow(s,5.)*.13+pow(s,48.)*.30+pow(s,700.)*.8);
   c=mix(c,vec3(1.,.97,.92)*max(max(max(uSunCol.r,uSunCol.g),.35)*1.25,max(c.r,max(c.g,c.b))*1.04),smoothstep(.99935,.99965,s)*uDisc);
+  if(uSq.x>.001){ vec3 r0=normalize(cross(vec3(0,1,0),uSun)), u0=cross(uSun,r0); vec2 q=vec2(dot(rd,r0),dot(rd,u0))/max(s,.01); float d=max(abs(q.x),abs(q.y))-uSq.x;
+    c+=uSq.y*vec3(1.,.42,.20)*(.26*exp(-max(d,0.)*16.)+.10*exp(-max(d,0.)*4.)); c=mix(c,vec3(1.,.25,.13)*1.12,smoothstep(.0016,-.0016,d)); }
   if(rd.y>.015){
     vec2 q=rd.xz/(rd.y+.06); q.y-=uTravel*.05;
     float f=fbm2(q*vec2(.42,.9)+vec2(uT*.03,0.)+fbm2(q*.7)*.8);
@@ -189,13 +194,35 @@ vec3 city(vec3 ro, vec3 rd){
   col+=(1.-land)*(vec3(1.,.70,.36)*rip*(.34*exp(-max(-d,0.)*.16)+.07*exp(-max(-d,0.)*.035))*smoothstep(-16.,14.,g.x+44.)+vec3(.020,.022,.032));
   col=mix(col,AIR,1.-exp(-t*.0048));
   // towers against the glow, three rows deep, their windows still on
-  float hl=length(rd.xz), az=atan(rd.x,-rd.z);
-  for(int i=2;i>=0;i--){ float fi=float(i), D=104.+fi*46., wd=(3.4+fi*.9)/D, id=floor(az/wd), fx=fract(az/wd), h=h21(vec2(id,fi*17.+2.)); vec2 foot=ro.xz+rd.xz/hl*D; if(shore(foot)<4.||t<D/hl*.98) { if(shore(foot)<4.) continue; }
+  float hl=length(rd.xz), az=atan(rd.x,-rd.z), wall=step(.5,uWall.y);
+  vec3 air=mix(AIR,vec3(.060,.045,.045),smoothstep(0.,.35,rd.y));
+  col=mix(col*mix(1.,.16,uLit2.y),air*mix(1.,.42,uLit2.y),wall*step(-.0006,rd.y)); if(wall<.5) col=mix(col,air,step(-.0006,rd.y));
+  if(wall<.5) for(int i=2;i>=0;i--){ float fi=float(i), D=104.+fi*46., wd=(3.4+fi*.9)/D, id=floor(az/wd), fx=fract(az/wd), h=h21(vec2(id,fi*17.+2.)); vec2 foot=ro.xz+rd.xz/hl*D; if(shore(foot)<4.||t<D/hl*.98) { if(shore(foot)<4.) continue; }
     float top=3.+13.*h*h+(h>.93?9.:0.), yy=ro.y+27.+rd.y/hl*D, e=uPx*D*.6, m=smoothstep(e,-e,yy-top)*smoothstep(0.,.03,fx-.06)*smoothstep(0.,.03,.94-fx)*step(0.,yy)*step(.28,h);
     vec2 wv=vec2(fx*10.,yy/.78), wi=floor(wv), wf=abs(fract(wv)-.5); float on=step(.60,h21(wi+vec2(id*13.,fi*5.)));
     float lit=on*smoothstep(.40,.22,wf.x)*smoothstep(.40,.20,wf.y); vec3 body=mix(vec3(.030,.024,.026),AIR,.34+fi*.20);
     vec3 b2=body+mix(warm,cool,step(.8,h21(wi+id)))*lit*(.62-fi*.16); if(h>.93) b2+=vec3(1.,.10,.05)*smoothstep(1.0,0.,abs(yy-top+.4))*smoothstep(.10,0.,abs(fx-.5))*(.5+.5*sin(uTime*2.+id));
     col=mix(col,b2,m); }
+  if(wall>.5){
+    float D=uWall.y, x=az*D, cw=uLit2.w, nh=uWall.w, base=uWall.z, yy=ro.y+27.+rd.y/hl*D, bw=8.; float bx=(x+400.)/(bw*cw), id=floor(bx), edge=fract(bx), h=h21(vec2(id,5.)), h2=h21(vec2(id,8.));
+    float top=mix(base+nh*1.12+h*7.+(h2>.86?5.:0.),3.+h*13.,smoothstep(uWall.x*.5+10.,uWall.x*.5+22.,abs(x))), e2=uPx*D*.5;
+    float body=smoothstep(e2,-e2,yy-top)*step(0.,yy)*smoothstep(0.,.02,edge-.03)*smoothstep(0.,.02,.97-edge);
+    vec2 wv=vec2((x+400.)/cw,yy/cw), wi=floor(wv), wf=abs(fract(wv)-.5), nm=vec2(((wi.x+.5)*cw-400.)/uWall.x+.5,((wi.y+.5)*cw-base)/nh); float rnd=h21(wi+3.);
+    float in_n=step(0.,nm.x)*step(nm.x,1.)*step(0.,nm.y)*step(nm.y,1.), on=in_n*smoothstep(.42,.55,textureLod(uName,vec2(nm.x,1.-nm.y),0.).r)*smoothstep(rnd*.86,rnd*.86+.10,uLit2.x);
+    float win=smoothstep(.41,.33,wf.x)*smoothstep(.41,.30,wf.y);
+    vec3 tower=mix(vec3(.014,.016,.026),AIR*.55,.12+.22*h2+.10*smoothstep(10.,0.,yy))*mix(1.,.62,uLit2.y);
+    vec3 cc=tower+win*(on*vec3(1.,.76,.44)*(1.25+.35*rnd)+(1.-on)*step(.962,rnd)*vec3(1.,.6,.3)*.34*(1.-uLit2.y)*(1.-in_n*uLit2.x));
+    vec2 me=vec2(floor((400.+uWall.x*.5+cw*2.2)/cw),floor((base+nh*.078)/cw+.5)); float ours=step(me.x,wi.x)*step(wi.x,me.x+2.)*step(me.y,wi.y)*step(wi.y,me.y+2.);
+    cc=mix(cc,tower+vec3(1.,.24,.12)*1.35*uLit2.z*mix(win,1.,.80),ours*step(.01,uLit2.z));
+    col=mix(col,cc,body);
+    float mx=(me.x+1.5)*cw-400., my=(me.y+1.5)*cw, dd=length(vec2(x-mx,yy-my)); col+=vec3(1.,.20,.08)*uLit2.z*(.34*exp(-dd*.42)+.05*exp(-dd*.10));
+    if(uLit2.x>.01){ float halo=0.; vec2 q=vec2(x/uWall.x+.5,(yy-base)/nh); for(int j=0;j<9;j++){ float a=float(j)*2.4; vec2 o2=q+vec2(cos(a)*nh/uWall.x,sin(a))*(.04+.022*float(j)); halo+=textureLod(uName,vec2(o2.x,1.-o2.y),0.).r*step(0.,o2.x)*step(o2.x,1.)*step(0.,o2.y)*step(o2.y,1.); } col+=vec3(1.,.52,.20)*halo/9.*.24*uLit2.x; }
+    if(yy<0.&&shore(g)<0.){ // the bay gives it all back
+      float dn=-yy, wv2=fbm2(vec2(x*.9,dn*2.6)+uTime*.2)-.5, rough=.55+.9*fbm2(vec2(x*.5,dn*7.)-uTime*.3); vec2 q=vec2((x+wv2*3.4)/uWall.x+.5,(dn*1.25-base+wv2*2.)/nh); float r=0.;
+      for(int j=0;j<7;j++) r+=textureLod(uName,vec2(q.x,1.-(q.y+float(j-3)*.05)),0.).r; r*=step(0.,q.x)*step(q.x,1.)*step(-.1,q.y)*step(q.y,1.1)/7.;
+      col+=vec3(1.,.60,.27)*r*.66*rough*uLit2.x; float dx=x-mx+wv2*2.2; col+=vec3(1.,.18,.07)*exp(-dx*dx*.9)*rough*.62*exp(-dn*.045)*uLit2.z;
+    }
+  }
   return col+vec3(.35,.42,.62)*uBolt.z*.16;
 }
 float one(vec2 p,int i){ vec2 d=sdLeaves(p); return i==0?d.r:d.g; }
@@ -243,7 +270,7 @@ vec4 leaf(vec3 ro, vec3 rw, int i){
 void main(){
   vec3 rd=rayOf(uv);
   vec3 c=sky(rd);
-  if(uCity>.001){ vec3 under=rd.y<.10?city(uCam,rd):AIR; under=mix(under,mix(AIR,vec3(.060,.045,.045),smoothstep(0.,.35,rd.y))+vec3(.35,.42,.62)*uBolt.z*.16,smoothstep(-.004,.004,rd.y)*step(under.r,AIR.r+.02)); c=mix(c,under,uCity); }
+  if(uCity>.001){ vec3 under=rd.y<.34?city(uCam,rd):vec3(.060,.045,.045)*mix(1.,.42,uLit2.y)+vec3(.35,.42,.62)*uBolt.z*.16; c=mix(c,under,uCity); }
   vec4 l=texture(uV2,uv); c=c*(1.-l.a)+l.rgb;
   if(uLeafC[0].y>-7.){ vec4 k=leaf(uCam,rd,0); c=mix(c,k.rgb,k.a); k=leaf(uCam,rd,1); c=mix(c,k.rgb,k.a); }
   l=texture(uV1,uv); c=c*(1.-l.a)+l.rgb;

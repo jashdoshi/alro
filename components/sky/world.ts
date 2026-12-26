@@ -49,13 +49,13 @@ const square = (m: number[]): V3 => {
   return [o[0] / 2, o[1] / 2, o[2] / 2];
 };
 
-export function createWorld(words: Layout[], shots: { layer: number; owner: number }[], small: boolean, still: boolean) {
+export function createWorld(words: Layout[], shots: { layer: number; owner: number; once?: boolean }[], small: boolean, still: boolean) {
   const W: Word[] = words.map((layout) => ({ layout, b: layout.letters.map((_, i) => ({ ...body(0, -9, 0), rx: -1.2, rz: (rnd(i, 3) - 0.5) * 1.4 })), under: layout.letters.map(() => true), hit: layout.letters.map(() => 0), at: { cx: 0, base: 0, em: 1, z: 2 }, up: 0, stopUp: false, drop: false }));
   const leaves = [body(0, -8, -4), body(0, -8, -4)];
   leaves[0].ry = -1.9; leaves[1].ry = 2.1;
   const wet = [true, true];
-  const n = small ? 10 : 18;
-  const cards: Card[] = Array.from({ length: n }, (_, i) => { const s = shots[i % shots.length]; const b = body((rnd(i, 1) - 0.5) * 30, 16 + rnd(i, 2) * 10, -50 - rnd(i, 3) * 20); return { b, w: 1.4, vw: 0, bx: 0, by: 0, tap: null, layer: s.layer, owner: i < shots.length ? s.owner : -1, lead: false }; });
+  const n = small ? 10 : 18, again = shots.some((s) => !s.once) ? shots.filter((s) => !s.once) : shots;
+  const cards: Card[] = Array.from({ length: n }, (_, i) => { const s = i < shots.length ? shots[i] : again[i % again.length]; const b = body((rnd(i, 1) - 0.5) * 30, 16 + rnd(i, 2) * 10, -50 - rnd(i, 3) * 20); return { b, w: 1.4, vw: 0, bx: 0, by: 0, tap: null, layer: s.layer, owner: i < shots.length ? s.owner : -1, lead: false }; });
   // the first screen of each project is the one that lands
   const seen = new Set<number>();
   for (const c of cards) if (c.owner >= 0) { if (seen.has(c.owner)) c.owner = -1; else seen.add(c.owner); }
@@ -85,6 +85,12 @@ export function createWorld(words: Layout[], shots: { layer: number; owner: numb
   const rest = (b: Body) => { b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; };
 
   return {
+    /** other words for the same places: a letter that was there already stays, a new one climbs out */
+    reword(next: Layout[]) {
+      next.forEach((layout, wi) => { const w = W[wi], old = w.layout.letters, b = w.b, used = new Set<number>(); if (old.length === layout.letters.length && old.every((l, i) => l.ch === layout.letters[i].ch && l.line === layout.letters[i].line)) { w.layout = layout; return; }
+        const keep = layout.letters.map((l, i) => { const at = [i, ...old.keys()].find((j) => old[j] && !used.has(j) && old[j].ch === l.ch && old[j].line === l.line && Math.abs(j - i) <= Math.abs(old.length - layout.letters.length)); if (at === undefined) return -1; used.add(at); return at; });
+        w.b = keep.map((j, i) => (j >= 0 ? b[j] : { ...body(0, w.at.base - layout.lines * w.at.em - 2, w.at.z), rx: -1.2, rz: (rnd(i, 3) - 0.5) * 1.4 })); w.under = keep.map((j) => (j >= 0 ? w.under[j] : true)); w.hit = keep.map((j) => (j >= 0 ? w.hit[j] : 0)); w.layout = layout; w.stopUp = false; });
+    },
     /** the next step finds everything already where the new shot wants it */
     cut() { cutting = true; },
     words: W, leaves, cards, dot, splashes, press, splash,

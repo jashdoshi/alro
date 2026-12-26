@@ -18,9 +18,11 @@ export type SkyState = {
   drop?: boolean;         // the letters fall out of the cloud above instead of climbing out of the one below
   run?: number;           // how fast the full stop spins as it rolls
   hold?: boolean;         // after a cut, find the words already standing
+  sq?: [number, number];  // the sun as a square: half its size in radians, and its glow
+  wall?: [number, number, number, number, number]; // the towers that spell the name: lit, city dark, our window, how far, how wide the name may be
   heart: number; beat: number; // is the full stop beating, and how bright it is right now
 };
-export type Shot = { src: string; owner: number };
+export type Shot = { src: string; owner: number; once?: boolean }; // once: it flies by itself, the others fill the sky
 
 const EM = 440, CELL = 500, PAD = 16;
 type Cut = { u: [number, number, number, number]; x0: number; x1: number };
@@ -55,17 +57,18 @@ function atlas(chars: string[], family: string) {
 }
 
 /** The website everybody has. */
-function siteCanvas() {
+function siteCanvas(name = "", family = "sans-serif") {
   const c = document.createElement("canvas");
   c.width = 1024; c.height = 640;
   const x = c.getContext("2d")!;
   const r = (a: number, b: number, w: number, h: number, rr: number, f: string) => { x.fillStyle = f; x.beginPath(); x.roundRect(a, b, w, h, rr); x.fill(); };
   r(0, 0, 1024, 640, 0, "#f3f4f6");
   r(0, 0, 1024, 58, 0, "#fbfbfc");
-  r(40, 20, 84, 18, 5, "#a9adb5");
+  const say = (px: number, a: number, b: number, max: number, f: string) => { x.fillStyle = f; x.font = `600 ${px}px ${family}`; const w = x.measureText(name).width, k = Math.min(1, max / w); x.save(); x.translate(a, b); x.scale(k, k); x.fillText(name, 0, 0); x.restore(); };
+  if (name) say(34, 40, 41, 300, "#6d727c"); else r(40, 20, 84, 18, 5, "#a9adb5");
   for (let i = 0; i < 4; i++) r(600 + i * 74, 24, 50, 10, 5, "#c9ccd2");
   r(904, 14, 84, 30, 15, "#9ba0a9");
-  r(64, 120, 400, 40, 8, "#9fa4ad"); r(64, 172, 320, 40, 8, "#9fa4ad");
+  if (name) say(92, 60, 206, 440, "#7d828c"); else { r(64, 120, 400, 40, 8, "#9fa4ad"); r(64, 172, 320, 40, 8, "#9fa4ad"); }
   r(64, 236, 360, 12, 6, "#ccd0d6"); r(64, 258, 300, 12, 6, "#ccd0d6");
   r(64, 296, 128, 42, 21, "#8f949e"); r(206, 296, 128, 42, 21, "#dfe1e6");
   r(548, 104, 412, 250, 16, "#d5d8de");
@@ -164,11 +167,19 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
   const site = tex(gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, siteCanvas()); gl.generateMipmap(gl.TEXTURE_2D);
 
-  const at = atlas([...new Set(words.flat().join("").replace(/[ .]/g, ""))], family);
+  const alphabet = (w: string[][]) => [...new Set(w.flat().join("").replace(/[ .]/g, ""))];
+  let at = atlas(alphabet(words), family);
   const letters = tex(gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, at.c); gl.generateMipmap(gl.TEXTURE_2D);
   if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-  const layouts = words.map(at.lay);
+  let layouts = words.map(at.lay), nameR = 4;
+  const nameT = tex(gl.LINEAR, gl.CLAMP_TO_EDGE);
+  /** the name as the city writes it: stretched to fill the picture, which is squeezed back to its own shape on the towers */
+  const lights = (n: string) => {
+    const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const x = c.getContext("2d")!; x.fillStyle = "#000"; x.fillRect(0, 0, 1024, 256); x.fillStyle = "#fff"; x.font = `700 300px ${family}`;
+    const w = Math.max(1, x.measureText(n).width); nameR = w / 256; x.setTransform(1008 / w, 0, 0, 1, 8, 236); x.fillText(n, 0, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, nameT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  };
+  lights("Alro");
 
   // the projects' screens, all in one stack
   const SW = small ? 768 : 1280, SH = small ? 480 : 800, tint: V3[] = shots.map(() => [0.2, 0.2, 0.2]);
@@ -187,7 +198,7 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
     im.src = s.src;
   });
 
-  const world: World = createWorld(layouts, shots.map((s, layer) => ({ layer, owner: s.owner })), small, still);
+  const world: World = createWorld(layouts, shots.map((s, layer) => ({ layer, owner: s.owner, once: s.once })), small, still);
 
   // where the visitor has wiped (screen) and what has passed through the sea (world)
   const paint = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d")!; x.fillStyle = "#000"; x.fillRect(0, 0, w, h); return { c, x, w, h, t: tex(gl.LINEAR, gl.CLAMP_TO_EDGE) }; };
@@ -333,6 +344,12 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
     },
     place, leadAt,
     /** a cut: nothing of the last shot may show in the next, not even in the cloud's memory */
+    /** new words, and the name they carry: the sentence, the grey sites and the towers all change to it */
+    rename(next: string[][], name: string) {
+      gl.activeTexture(gl.TEXTURE0); at = atlas(alphabet(next), family); gl.bindTexture(gl.TEXTURE_2D, letters); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, at.c); gl.generateMipmap(gl.TEXTURE_2D);
+      layouts = next.map(at.lay); world.reword(layouts); lights(name || "Your name");
+      gl.bindTexture(gl.TEXTURE_2D, site); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, siteCanvas(name, family)); gl.generateMipmap(gl.TEXTURE_2D);
+    },
     cut() { fresh = 2; world.cut(); lastW = null; },
     quality(nq: number, cap: number) { if (Math.abs(nq - q) > 0.01 || cap !== dprCap) { q = nq; dprCap = cap; size(); } },
     get q() { return q; }, get cap() { return dprCap; }, size,
@@ -396,7 +413,8 @@ export function createSky(canvas: HTMLCanvasElement, words: string[][], shots: S
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, sceneF); gl.viewport(0, 0, W, H); common(behind, s);
         bind(3, a.t[1]); gl.uniform1i(behind.u("uV1"), 3); bind(4, a.t[2]); gl.uniform1i(behind.u("uV2"), 4);
-        gl.uniform1f(behind.u("uCity"), s.city ?? 0); gl.uniform3fv(behind.u("uBolt"), s.bolt ?? [0, 0, 0]); gl.uniform1f(behind.u("uStars"), s.light.stars); gl.uniform1f(behind.u("uDisc"), s.light.disc); gl.uniform1f(behind.u("uTime"), still ? 0 : clock); gl.uniform1f(behind.u("uPx"), 2 / (s.fov * H));
+        gl.uniform1f(behind.u("uCity"), s.city ?? 0); gl.uniform2fv(behind.u("uSq"), s.sq ?? [0, 0]); bind(9, nameT); gl.uniform1i(behind.u("uName"), 9);
+        { const w = s.wall, wide = w ? Math.min(w[4], 17 * nameR) : 1, high = wide / nameR, cell = Math.min(0.92, high / 13); gl.uniform4f(behind.u("uWall"), wide, w ? w[3] : 0, w ? 4.4 + (17 - high) * 0.55 : 0, high); gl.uniform4f(behind.u("uLit2"), w ? w[0] : 0, w ? w[1] : 0, w ? w[2] : 0, cell); } gl.uniform3fv(behind.u("uBolt"), s.bolt ?? [0, 0, 0]); gl.uniform1f(behind.u("uStars"), s.light.stars); gl.uniform1f(behind.u("uDisc"), s.light.disc); gl.uniform1f(behind.u("uTime"), still ? 0 : clock); gl.uniform1f(behind.u("uPx"), 2 / (s.fov * H));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         // the things, far to near

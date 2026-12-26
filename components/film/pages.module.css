@@ -1,0 +1,65 @@
+/* every page that isn't the film: the same sky, with something to read or do in front of it */
+.page { min-height: 100svh; display: flex; flex-direction: column; background: linear-gradient(#26395e, #8b93b4 62%, #59617f); }
+.page.night { background: linear-gradient(#0d0e15, #2b1e1b 60%, #07080c); }
+.page.blue { background: linear-gradient(#1b3266, #6f86b8 60%, #2c3d66); }
+.page main { flex: 1; animation: come 0.9s 0.15s both; }
+.page[data-leaving] main, .page[data-leaving] header, .page[data-leaving] footer { opacity: 0; transition: opacity 0.22s; animation: none; }
+@keyframes come { from { opacity: 0; } }
+.page h1:not([class]), .page h2 { font-family: var(--f-serif), sans-serif; font-weight: 500; letter-spacing: -0.04em; line-height: 0.98; }
+.page[data-tone="light"] main { color: #fff; } .page[data-tone="ink"] main { color: #10131a; }
+.page main { transition: color 0.4s; }
+.page main > section, .page main > div { padding-inline: 2.6rem; }
+
+.arrive { height: 100svh; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3.4rem; text-align: center; }
+.under p { font-size: 1.45rem; letter-spacing: -0.015em; line-height: 1.32; }
+.screen { height: 110svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1.6rem; padding-bottom: 3.4rem; }
+.screen p { max-width: 34ch; font-size: 1.45rem; line-height: 1.32; letter-spacing: -0.015em; text-wrap: pretty; }
+.page[data-tone="light"] :is(.under, .screen, .read) { text-shadow: 0 0 1.4em rgb(16 28 52 / 0.45), 0 0 0.25em rgb(16 28 52 / 0.25); }
+
+.story { padding-block: 34svh 24svh; display: grid; gap: 9rem; }
+.story blockquote { margin: 0; max-width: 62rem; }
+.story blockquote p { font-family: var(--f-serif), sans-serif; font-weight: 500; font-size: clamp(2.8rem, 6vw, 7rem); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
+.story blockquote footer { margin-top: 1.4rem; font-size: 1.15rem; }
+.did { justify-self: end; width: min(100%, 46rem); }
+.did h2 { font-size: 1.45rem; letter-spacing: -0.02em; margin-bottom: 1.2rem; }
+.did ul { list-style: none; margin: 0; padding: 0; }
+.did li { border-top: 1.5px solid currentColor; padding: 0.9rem 0 1.1rem; font-family: var(--f-serif), sans-serif; font-size: clamp(2rem, 3.6vw, 4rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.04em; }
+.story figure { margin: 0; width: 82%; } .story figure[data-odd] { justify-self: end; }
+.story img { width: 100%; height: auto; display: block; border-radius: 1rem; box-shadow: 0 3rem 6rem rgb(8 12 28 / 0.35); }
+
+.next { height: 125svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1rem; padding-bottom: 3.4rem; }
+.next > a { display: block; } .next > a span { display: block; font-size: 1.15rem; margin-bottom: 0.4rem; }
+.next > a b { font-family: var(--f-serif), sans-serif; font-weight: 500; font-size: clamp(3.4rem, 7vw, 8rem); line-height: 0.95; letter-spacing: -0.045em; }
+.next > a:hover b { box-shadow: inset 0 -3px 0 currentColor; }
+.next p { font-size: 1.15rem; } .next p a, .lost a, .read a, .tear p a { box-shadow: inset 0 -1.5px 0 currentColor; }
+
+.lost { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem; padding: 15svh 2.6rem 0; min-height: 92svh; }
+.lost h1 { font-size: clamp(3rem, 6vw, 7rem); } .lost p { font-size: 1.45rem; max-width: 46ch; text-wrap: balance; line-height: 1.32; letter-spacing: -0.015em; }
+
+.page main.tear { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 5rem; align-items: end; padding: 8.5rem 2.6rem 3.4rem; min-height: 94svh; }
+.tear > div { padding: 0 !important; } .tear h1 { font-size: clamp(2.8rem, 5vw, 6rem); max-width: 12ch; text-wrap: balance; margin-bottom: 1.4rem; } .tear > div p { font-size: 1.35rem; line-height: 1.34; max-width: 40ch; letter-spacing: -0.015em; }
+.tear form { display: grid; gap: 1.7rem; padding: 2rem; border-radius: 1.4rem; background: rgb(9 10 17 / 0.72); }
+.tear form > label, .tear legend { font-size: 1.05rem; letter-spacing: -0.012em; padding: 0; }
+.tear form > label input { display: block; width: 100%; margin-top: 0.4rem; padding: 0.35rem 0 0.55rem; border: 0; border-bottom: 1.5px solid rgb(255 255 255 / 0.7); border-radius: 0; background: none; color: inherit; font: inherit; font-size: 1.6rem; letter-spacing: -0.03em; outline: none; caret-color: #ff4b2b; }
+.tear input::placeholder { color: rgb(255 255 255 / 0.62); } .tear form > label input:focus { border-bottom-color: #ff4b2b; }
+.tear fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .tear fieldset label { display: inline-block; margin: 0.6rem 0.45rem 0 0; cursor: pointer; }
+.tear fieldset input { position: absolute; opacity: 0; width: 1px; height: 1px; } .tear fieldset span { display: block; padding: 0.55rem 1rem; border-radius: 99px; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.5); font-size: 1rem; transition: background 0.2s, color 0.2s; }
+.tear fieldset input:checked + span { background: #fff; color: #10131a; } .tear fieldset input:focus-visible + span { outline: 2px solid #ff4b2b; outline-offset: 3px; }
+.tear form button { justify-self: start; } .tear form p { font-size: 1rem; min-height: 0; } .tear form p:empty { display: none; }
+.trap { position: absolute; left: -9999px; }
+
+.read { width: min(100%, 50rem); margin: 0 auto; padding-block: 6svh 22svh; }
+.read h2 { font-size: 2.1rem; margin: 3.2rem 0 0.8rem; } .read p { font-size: 1.3rem; line-height: 1.5; letter-spacing: -0.012em; margin-bottom: 0.9rem; max-width: 62ch; }
+
+.foot { position: relative; z-index: 1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem 1.6rem; padding: 0 2.6rem 1.8rem; font-size: 1rem; color: var(--ink); } .foot span:last-child { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; }
+
+@media (max-width: 800px) {
+  .page main > section, .page main > div { padding-inline: 20px; } .under p, .screen p, .lost p { font-size: 17px; } .arrive, .screen, .next { padding-bottom: 44px; }
+  .story { gap: 64px; padding-block: 24svh 12svh; } .story figure { width: 100%; } .story blockquote p { font-size: 40px; } .story blockquote footer, .next p { font-size: 16px; } .did li { font-size: 30px; }
+  .lost { padding: 14svh 20px 0; } .lost h1 { font-size: 46px; }
+  .page main.tear { grid-template-columns: 1fr; gap: 30px; padding: 104px 20px 40px; } .tear h1 { font-size: 42px; max-width: 14ch; } .tear > div p { font-size: 17px; } .tear form { padding: 22px 18px; gap: 24px; } .tear form > label, .tear legend { font-size: 16px; } .tear form > label input { font-size: 22px; } .tear fieldset span { font-size: 15px; padding: 9px 14px; }
+  .read { padding-block: 3svh 14svh; } .read h2 { font-size: 27px; } .read p { font-size: 17px; }
+  .foot { padding: 0 20px 22px; font-size: 15px; gap: 8px 18px; } .foot span:last-child { gap: 8px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .page main { animation: none; } }
+.page .tear form > label input:focus-visible { outline: none; }

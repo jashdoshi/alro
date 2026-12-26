@@ -7,7 +7,8 @@ const nextConfig: NextConfig = {
     const to = (destination: string, ...from: string[]) => from.map((source) => ({ source, destination, permanent: false }));
     return [
       ...to("/", "/security", "/terms", "/brain", "/company-brain", "/company-intelligence", "/intelligent-systems", "/digital-experiences", "/studio", "/about"),
-      ...to("/#contact", "/audit", "/contact"),
+      ...to("/#contact", "/contact"),
+      ...to("/teardown", "/audit"),
       ...to("/#services", "/services", "/websites"),
       ...to("/#work", "/work"),
     ];

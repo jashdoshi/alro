@@ -6,39 +6,36 @@ import type { Body, Home } from "@/components/sky/world";
    camera sees once it has settled, move() is how it gets from one shot to the next. Both are pure, so the film
    runs the same backwards. */
 
-export const WORDS = [
-  ["Make something", "worth stopping for."], ["Make", "something", "worth", "stopping for."],
+/** The sentences, with the visitor's own name in them once they have told us. Each has a wide setting and a tall one. */
+export const words = (name = "") => [
+  [`Make ${name || "something"}`, "worth stopping for."], ["Make", name || "something", "worth", "stopping for."],
   ["Then we make", "the world see it."], ["Then we make", "the world", "see it."],
-  ["Distinctive", "by design."], ["Distinctive", "by design."],
   ["Made with", "people in mind."], ["Made with", "people", "in mind."],
   ["We make more", "than digital things."], ["We make", "more than", "digital", "things."],
   ["Technology", "with a pulse."], ["Technology", "with a", "pulse."],
-  ["Day 30."], ["Day 60."], ["Day 90."],
-  ["Let\u2019s make", "it happen."], ["Let\u2019s make", "it happen."],
+  ["Let\u2019s make", `${name || "it"} happen.`], name ? ["Let\u2019s make", name, "happen."] : ["Let\u2019s make", "it happen."],
 ];
-const W = { hero: 0, see: 2, design: 4, people: 6, more: 8, pulse: 10, d30: 12, last: 15 };
+const W = { hero: 0, see: 2, people: 4, more: 6, pulse: 8, last: 10 };
 
 /** each shot: how much scroll it holds, in screens, and how long the move out of it plays, in seconds */
 export const REEL = [
-  { id: "open", len: 0.4, out: 2.3 },
+  { id: "open", len: 0.45, out: 2.3 },
   { id: "crowd", len: 0.9, out: 1.7 },
   { id: "see", len: 0.6, out: 1.9 },
-  { id: "design", len: 0.65, out: 1.8 },
-  { id: "people", len: 0.65, out: 2.5 },
-  { id: "road", len: 0.7, out: 3.0 },
+  { id: "people", len: 0.65, out: 2.7 },
+  { id: "dusk", len: 0.65, out: 2.9 },
   { id: "pulse", len: 0.75, out: 1.5 },
-  { id: "heart", len: 0.4, out: 1.5 },
-  { id: "wall", len: 0.6, out: 1.6 },
+  { id: "heart", len: 0.35, out: 1.5 },
+  { id: "wall", len: 0.5, out: 1.6 },
   { id: "work0", len: 0.7, out: 1.7 },
   { id: "work1", len: 0.7, out: 1.7 },
   { id: "work2", len: 0.7, out: 1.7 },
   { id: "work3", len: 0.7, out: 1.7 },
-  { id: "services", len: 0.8, out: 1.8 },
-  { id: "how", len: 1.3, out: 1.6 },
-  { id: "after", len: 0.6, out: 1.6 },
-  { id: "day30", len: 0.5, out: 1.4 },
-  { id: "day60", len: 0.5, out: 1.4 },
-  { id: "day90", len: 0.5, out: 3.2 },
+  { id: "services", len: 0.8, out: 1.7 },
+  { id: "how", len: 1.2, out: 1.6 },
+  { id: "after", len: 0.9, out: 2.9 },
+  { id: "window", len: 0.7, out: 3.0 },
+  { id: "lights", len: 1.0, out: 3.4 },
   { id: "last", len: 1.6, out: 2.2 },
   { id: "credits", len: 0, out: 0 },
 ] as const;
@@ -51,12 +48,21 @@ export const PLACES: { light: Light; ink: boolean; el: number }[] = [
   { light: L([0.55, 0.36, 0.20], [1.0, 0.86, 0.64], [1.0, 0.60, 0.24], [1.0, 0.91, 0.78], [0.55, 0.40, 0.29]), ink: true, el: 0.22 }, // a jeweller's window
   { light: L([0.74, 0.75, 0.77], [0.97, 0.95, 0.91], [0.42, 0.36, 0.28], [0.99, 0.98, 0.96], [0.64, 0.64, 0.66], 0, 0), ink: true, el: 0.7 }, // plaster and paper
   { light: L([0.020, 0.075, 0.070], [0.24, 0.40, 0.29], [0.42, 0.44, 0.22], [0.32, 0.43, 0.35], [0.035, 0.08, 0.075], 0.1, 0), ink: false, el: 0.35 }, // early, among trees
+  { light: L([0.020, 0.012, 0.016], [0.34, 0.045, 0.035], [0.80, 0.12, 0.06], [0.30, 0.10, 0.10], [0.035, 0.018, 0.025], 0.2, 0), ink: false, el: 0.12 }, // a gym with one red light
+  { light: L([0.030, 0.045, 0.14], [0.42, 0.26, 0.42], [0.85, 0.52, 0.30], [0.40, 0.34, 0.52], [0.05, 0.06, 0.16], 0.7, 1), ink: false, el: 0.09 }, // Marine Drive, painted
 ];
-const STORM: Light = L([0.012, 0.014, 0.028], [0.215, 0.128, 0.080], [0.05, 0.05, 0.07], [0.10, 0.10, 0.14], [0.030, 0.030, 0.045], 0, 0);
+/** the hours after midnight */
+export const HOURS = {
+  deep: L([0.008, 0.030, 0.055], [0.045, 0.21, 0.24], [0.10, 0.30, 0.32], [0.13, 0.27, 0.32], [0.015, 0.045, 0.070], 1, 0),
+  moon: L([0.022, 0.030, 0.085], [0.17, 0.20, 0.36], [0.46, 0.52, 0.72], [0.34, 0.39, 0.57], [0.040, 0.055, 0.125], 0.8, 1),
+  blue: L([0.030, 0.085, 0.24], [0.30, 0.40, 0.62], [0.18, 0.20, 0.32], [0.38, 0.47, 0.67], [0.085, 0.125, 0.245], 0.4, 0),
+};
+const DUSK: Light = L([0.045, 0.075, 0.20], [0.93, 0.58, 0.42], [0.42, 0.12, 0.05], [0.66, 0.48, 0.48], [0.10, 0.12, 0.24], 0.2, 0);
+export const STORM: Light = L([0.012, 0.014, 0.028], [0.185, 0.118, 0.092], [0.05, 0.05, 0.07], [0.10, 0.10, 0.14], [0.030, 0.030, 0.045], 0, 0);
 
 export type Frame = SkyState & { cut: number; ink: boolean; hand: number; dot: Home; cloud: number; pf: number; shake: number };
 export type Env = {
-  tall: boolean; intro: number; clock: number; openBy: number; age: number;
+  tall: boolean; aspect: number; intro: number; clock: number; openBy: number; age: number;
   stop: (s: SkyState) => Home; lead: (s: SkyState) => [number, number, number, number];
   letter: (s: SkyState, ch: string, line: number) => { x: number; y: number; z: number }; dot: Body; heart: number;
 };
@@ -66,9 +72,8 @@ const mix3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1
 const bend = (a: V3, c: V3, b: V3, t: number): V3 => mix3(mix3(a, c, t), mix3(c, b, t), t);
 const unit = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const io = (t: number) => t * t * (3 - 2 * t);
-const D: V3[] = [[2.7, 1.15, 7.8], [-2.9, 4.2, 8.8], [0.4, 0.95, 8.0]];
-export const ROAD = (clock: number): V3 => [Math.sin(clock * 0.8) * 0.22, 0.30, 3.9];
-const DOOR = sun(0, 0.13); // the sun in the middle of the o
+const DOOR = sun(0, 0.075); // the sun in the middle of the o
+const OFF = { x: 0, y: -40, z: -30, side: 0.1, key: "~off" }; // the full stop is the sun just now, or a window
 
 /** The settled shot. u runs 0 to 1 through its stretch of scroll: enough to feel the camera breathe. */
 export function shot(k: number, u: number, e: Env): Frame {
@@ -97,21 +102,14 @@ export function shot(k: number, u: number, e: Env): Frame {
     s.mark = [0, out > 0.12 ? (T ? 4.2 : 3.7) : -9, T ? 3.7 : 4.3, -4]; say(W.see + T, 0, 9.6, 0.5, 3.6); s.up = out > 0.3 ? 1 : 0; s.cloud = here ? 0 : 1;
     return s;
   }
-  if (id === "design") {
-    s.light = LIGHT.noon; s.sun = sun(2.2, 0.75); s.ink = true; s.speed = 0.7; s.shake = 0;
-    s.cam = T ? [-1.0 + v * 0.5, 0.95, 9.6] : [-3.0 + v * 1.3, 0.85 + v * 0.2, 7.0]; s.look = T ? [0, 2.7, 0] : [0.55, 2.75, 0]; s.fov = T ? 1.12 : 1.16;
-    say(W.design + T, T ? 1.5 : 0.75, 10.6);
-    return s;
-  }
   if (id === "people") {
     s.light = LIGHT.gold; s.sun = sun(-0.42, 0.13); s.orbit = 1; s.dim = 1;
     s.cam = T ? [0.7 - u * 0.7, 2.3, 10.5 - u * 0.2] : [1.7 - u * 1.2, 2.3, 9.6 - u * 0.7]; s.look = [T ? 0 : -0.1, 1.85, 0]; say(W.people + T, -0.10, 11.8);
     return s;
   }
-  if (id === "road") {
-    const d = ROAD(e.clock); s.light = blend(LIGHT.gold, LIGHT.dusk, 0.5); s.sun = sun(0, T ? 0.13 : 0.25); s.cut = 1; s.road = 1; s.dim = 0.7; s.speed = 6.5; s.run = 13; s.hand = 0.35;
-    s.cam = [d[0] * 0.5 + v * 0.3, 1.30, (T ? 9.7 : 7.6) - u * (T ? 0.2 : 0.4)]; s.look = [d[0] * 0.25, 1.62, 0]; s.fov = T ? 1.2 : 1.35;
-    say(W.more + T, T ? 0.9 : 1.05, T ? 14 : 12.2, 0.5, 0); s.dot = { x: d[0], y: d[1], z: d[2], side: 0.36, key: "~road" };
+  if (id === "dusk") { // the sun has turned into the full stop
+    s.light = DUSK; s.sun = sun(0, 0.078 - u * 0.075); s.sq = [0.15, 1]; s.cut = 1; s.dim = 0.75; s.speed = 1.6; s.dot = OFF; s.hand = 0.6;
+    s.cam = [v * 0.5, 1.9, 9.6 - u * 0.5]; s.look = [0, T ? 2.9 : 3.0, 0]; say(W.more + T, T ? 4.1 : 4.15, T ? 11 : 11.6, 0.5, 0);
     return s;
   }
   if (id === "pulse" || id === "heart") {
@@ -129,26 +127,23 @@ export function shot(k: number, u: number, e: Env): Frame {
     s.cam = [s.side * (T ? 0.1 - u * 0.2 : -1.35 + u * 1.5), 2.75, 10 - u * 0.5]; s.look = [s.side * (T ? 0 : -1.5), 2.25, 0];
     return s;
   }
-  if (id === "services") {
-    s.light = LIGHT.before; s.sun = sun(0.4, -0.1); s.cut = 6; s.flock = 0.72; s.z = 2.2; s.cam = [0, 4.6 - u * 0.5, 12]; s.look = [0, 4.2, 0]; s.side = -1; s.lead = 3; s.dim = 1.2;
-    return s;
-  }
   s.cut = 6;
-  if (id === "how") {
-    // nothing moves but the sun
-    const h = smooth(0.10, 0.80, u), m = smooth(0.80, 1, u);
-    s.light = m > 0 ? blend(LIGHT.dawn, LIGHT.morning, m) : blend(LIGHT.before, LIGHT.dawn, h); s.sun = sun(T ? 0.1 : 0.55, mix(-0.09, 0.11, smooth(0, 0.85, u)) + m * 0.06); s.cam = [0, 2.75, 10]; s.look = [0, 2.0, 0]; s.speed = 0.7; s.ink = u > 0.5;
+  if (id === "services") { s.light = HOURS.deep; s.sun = sun(-0.7, 0.35); s.flock = 0.80; s.z = 2.2; s.cam = [0, 4.4 - u * 0.5, 12]; s.look = [0, 4.1, 0]; s.side = -1; s.lead = 3; s.dim = 0.6; return s; }
+  if (id === "how") { // nothing moves but the moon
+    s.light = HOURS.moon; s.sun = sun(T ? 0.1 : 0.55, mix(-0.05, T ? 0.34 : 0.27, smooth(0, 0.95, u))); s.cam = [0, 2.75, 10]; s.look = [0, 2.0, 0]; s.speed = 0.7; s.dim = 0.4;
     return s;
   }
-  if (id === "after") { s.light = LIGHT.morning; s.sun = sun(T ? 0.1 : 0.5, 0.24); s.cam = [-2 + u * 1.2, 4.4, 11]; s.look = [0, 2.6, 0]; s.ink = true; return s; }
-  if (id.startsWith("day")) {
-    const i = +id.slice(3) / 30 - 1, c = D[i]; s.light = LIGHT.noon; s.sun = sun(2.2, 0.8); s.ink = true; s.speed = 1.4; s.cam = T ? [c[0] * 0.35, c[1] + 0.6, c[2] + 1] : [c[0] * (1 - u * 0.5), c[1], c[2]]; s.look = T ? [0, 1.9, 0] : [0, i === 1 ? 1.5 : 2.3, 0]; s.fov = T ? 1.25 : 1.4;
-    say(W.d30 + i, T ? 0.6 : i === 1 ? 0.2 : 0.55, 9.6, T ? 0.3 : 0.36);
+  if (id === "after") { s.light = HOURS.blue; s.sun = sun(0.5, 0.24); s.cam = [-2 + u * 1.6, 4.4, 11]; s.look = [0, 2.6, 0]; s.speed = 1.4 + 5 * Math.sin(Math.PI * u); s.dim = 0.5; return s; }
+  if (id === "window" || id === "lights") { // the whole city is dark but for us, and then it isn't
+    const on = id === "lights"; s.cut = 7; s.light = STORM; s.sun = sun(0.4, 0.3); s.under = 1; s.city = 1; s.bot = -3.9; s.rain = on ? 0.65 : 0.5; s.speed = 1.2; s.mark = [0, -60, 4, -4]; s.dot = OFF; s.hand = 0.5;
+    s.wall = [on ? 1 : 0, on ? 0.35 : 1, 1, 66, 132 * Math.min(0.60, Math.atan(e.aspect / (T ? 1.15 : 1.45)) * 0.76)];
+    s.cam = [v * 1.6, -16.5, on ? -37.5 - u * 2.5 : -41 - u * 2]; s.look = [v * 0.6, T ? -12.5 : on ? -12.4 : -11.4, -110]; s.fov = T ? 1.15 : 1.45;
     return s;
   }
+  s.cut = 8;
   // the last line stands where the first one stood
   s.mark = T ? [0, 3.3, 3.7, -4] : [0, 3.25, 4.3, -4]; say(W.last + T, T ? 0.5 : 0.15, 9.2, 0.5, 3.4); s.dim = T ? 1.15 : 1;
-  s.cam = [0, 2.55, 10 - u * 0.6]; s.look = [0, T ? 0.55 : 1.75, 0];
+  s.cam = [0, 2.55, T ? 10.9 : 10 - u * 0.6]; s.look = [0, T ? 0.55 : 1.75, 0];
   // it takes its time getting there
   if (e.age < 0.75) { const p = clamp(e.age / 0.75); s.dot = { x: 7.4 - p * 1.2, y: 0.32, z: -1 + p * 3, side: 0.2, key: "~late" }; s.run = 9; }
   if (id === "credits") { s.light = LIGHT.night; s.sun = sun(0.3, 0.9); s.word = -1; s.up = 0; s.mark = [0, -9, 4, -4]; s.cam = [0, 3.4, 10]; s.look = [0, 9.5, 0]; s.speed = 0.6; s.dim = 0; s.dot = null; s.run = 0; }
@@ -161,6 +156,7 @@ function between(a: Frame, b: Frame, x: number, via?: V3): Frame {
   for (const k of ["fov", "road", "speed", "swell", "fold", "dim", "flock", "rain", "heart", "hand", "orbit", "run"] as const) n(k);
   s.cam = via ? bend(a.cam, via, b.cam, x) : mix3(a.cam, b.cam, x); s.look = mix3(a.look, b.look, x); s.light = blend(a.light, b.light, x); s.sun = unit(mix3(a.sun, b.sun, x));
   if (a.word !== b.word) { const first = x < 0.36, w = first ? a : b; for (const k of ["word", "base", "z", "wide", "tall", "drop"] as const) (s as Record<string, unknown>)[k] = w[k]; s.up = first ? (x < 0.10 ? a.up : 0) : b.up * smooth(0.40, 0.72, x); }
+  if (a.wall && b.wall) s.wall = a.wall.map((q, i) => mix(q, b.wall![i], x)) as Frame["wall"];
   s.dot = x < 0.5 ? a.dot : b.dot; s.leadUp = x < 0.25 ? a.leadUp : x > 0.55 ? b.leadUp : 0;
   return s;
 }
@@ -179,28 +175,24 @@ export function move(k: number, f: number, x: number, e: Env, ua = 1, ub = 0): F
     return s;
   }
   if (id === "crowd") { const o = Math.max(e.openBy, x), s = { ...b, cam: mix3(a.cam, b.cam, x), look: mix3(a.look, b.look, x) } as Frame; s.crowd = 1; s.open = o; s.cz = a.cz; s.up = o > 0.3 ? 1 : 0; s.mark = [b.mark[0], o > 0.12 ? b.mark[1] : -9, b.mark[2], b.mark[3]]; s.cloud = 1 - x; return s; }
-  if (id === "see") return between(a, b, x, T ? [-3, 0.5, 5.5] : [-6.6, 0.4, 5.0]); // down, round, and up at it
-  if (id === "design") return between(a, b, x, T ? [2.5, 1.2, 8] : [2.5, 0.8, 11.5]);
+  if (id === "see") return between(a, b, x, T ? [3.4, 0.7, 6.5] : [7.2, 0.6, 5.4]); // down to the cloud, round, and up again
 
   if (id === "people") { // through the o, and out the other side somewhere else
     const o = e.letter(a, "o", 1), C = 0.60;
     if (f < C) {
       const g = f / C, s = { ...a } as Frame, near: V3 = [o.x, o.y - 0.03, o.z + 1.7], p = io(clamp(g / 0.62)), t = clamp((g - 0.62) / 0.38); s.orbit = 1 - smooth(0, 0.3, g); s.hand = s.orbit;
       s.cam = mix3(mix3(a.cam, near, p), [o.x, o.y - 0.02, o.z - 0.35], t * t); s.look = mix3(a.look, [o.x, o.y + 0.05, o.z - 7], smooth(0.05, 0.6, g)); s.fov = mix(a.fov, 1.5, p);
-      s.light = blend(a.light, b.light, g); s.sun = unit(mix3(a.sun, DOOR, smooth(0.05, 0.75, g))); s.dim = 1 - p; s.speed = mix(1, 6, g);
+      s.light = blend(a.light, b.light, g); s.light.disc = 1 - smooth(0.10, 0.34, g); s.sq = [0.15 * smooth(0.12, 0.62, g), smooth(0.12, 0.62, g)]; s.sun = unit(mix3(a.sun, DOOR, smooth(0.05, 0.62, g))); s.dim = 1 - p; s.speed = mix(1, 6, g);
       return s;
     }
     const g = io((f - C) / (1 - C)), s = { ...b } as Frame; s.cam = mix3([0, 1.75, T ? 12.4 : 10.6], b.cam, g); s.look = mix3([0, 1.95, -2], b.look, g); s.fov = mix(1.5, b.fov, g); s.up = g > 0.05 ? smooth(0.05, 0.6, g) : 0; s.dim = b.dim * g; s.sun = unit(mix3(DOOR, b.sun, g));
-    s.dot = b.dot && { ...b.dot, z: b.dot.z + (1 - g) * 3.2, y: b.dot.y + (1 - g) * 0.5 };
     return s;
   }
-  if (id === "road") { // off the edge, down through the cloud, out into the rain
-    const C = 0.50, d = ROAD(e.clock), wash: V3 = [0.33, 0.23, 0.24];
+  if (id === "dusk") { // it goes down into the cloud, and so do we
+    const C = 0.50, wash: V3 = [0.30, 0.15, 0.15];
     if (f < C) {
-      const g = f / C, s = { ...a } as Frame, r = smooth(0, 0.55, g), q = Math.max(0, g - 0.34) / 0.66;
-      s.dot = { x: d[0] * (1 - g), y: 0.3 + r * 0.25 - q * q * 9, z: 3.9 - r * 4.5 - q * 2, side: 0.36, key: "~road" }; s.run = 22;
-      s.cam = [d[0] * 0.5 * (1 - g), 1.30 - smooth(0.05, 0.45, g) * 0.35 - Math.pow(clamp((g - 0.45) / 0.55), 2) * 3.4, a.cam[2] - smooth(0.05, 1, g) * (a.cam[2] - 0.4)]; s.look = [0, mix(1.62, -5, smooth(0.32, 0.92, g)), s.cam[2] - 6.5];
-      s.up = g < 0.30 ? 1 : 0; s.speed = 8; s.hand = 0.2; s.dim = a.dim * (1 - g); s.veil = [...wash, smooth(0.74, 0.98, g)]; s.cloud = smooth(0.6, 1, g); s.shake = g;
+      const g = f / C, s = { ...a } as Frame, d = Math.pow(clamp((g - 0.25) / 0.75), 2); s.sun = unit(mix3(a.sun, sun(0, -0.22), io(clamp(g / 0.85)))); s.up = g < 0.18 ? 1 : 0; s.speed = mix(a.speed, 9, g);
+      s.cam = [a.cam[0] * (1 - g), a.cam[1] - d * 4.2, a.cam[2] - io(g) * 6]; s.look = [0, a.look[1] - smooth(0.2, 0.95, g) * 7.5, a.look[2] - io(g) * 6]; s.hand = 0.3 * (1 - g); s.dim = a.dim * (1 - g); s.veil = [...wash, smooth(0.72, 0.98, g)]; s.cloud = smooth(0.55, 1, g); s.shake = g;
       return s;
     }
     const g = (f - C) / (1 - C), s = { ...b } as Frame, p = 1 - Math.pow(1 - g, 3); s.cam = mix3([0, -3.2, 14.5], b.cam, p); s.look = mix3([0, -11, 2], b.look, p); s.up = g > 0.30 ? 1 : 0; s.veil = [0.10, 0.085, 0.10, 1 - smooth(0.02, 0.34, g)]; s.cloud = 1 - smooth(0, 0.3, g); s.heart = smooth(0.8, 1, g); s.shake = 1 - g;
@@ -220,11 +212,18 @@ export function move(k: number, f: number, x: number, e: Env, ua = 1, ub = 0): F
     return s;
   }
   if (id === "work3") return between(a, b, x, [0, 6.5, 13]);
-  if (id === "day30" || id === "day60" || id === "after") { const s = between(a, b, x, id === "day30" ? [0, 5.6, 11.5] : id === "day60" ? [-3.5, 0.8, 11] : [3, 1, 12]); s.speed = 1.4 + 11 * Math.sin(Math.PI * clamp(f)); return s; } // a month goes by
-  if (id === "day90") { // back to where it started, one morning later, and no sound at all
-    const far: V3 = T ? [2.4, 5.6, 25] : [9.5, 5.0, 21], s = between(a, b, x), m = 0.55;
-    s.cam = f < m ? mix3(a.cam, far, io(f / m)) : mix3(far, b.cam, io((f - m) / (1 - m))); s.look = mix3(a.look, b.look, io(clamp(f / m))); s.light = blend(a.light, b.light, io(clamp(f / 0.6))); s.sun = unit(mix3(a.sun, b.sun, io(clamp(f / 0.6)))); s.ink = f < 0.4;
-    s.dot = f > 0.3 ? { x: 7.4, y: 0.32, z: -9 + f * 8, side: 0.2, key: "~late" } : null; s.run = 9;
+  if (id === "after") { // down through the cloud again: the city has gone dark
+    const C = 0.46;
+    if (f < C) { const g = f / C, d = Math.pow(g, 2), s = { ...a } as Frame; s.cam = [a.cam[0] * (1 - g), a.cam[1] - d * 6.4, a.cam[2] - io(g) * 4]; s.look = [0, a.look[1] - io(g) * 6.5, -io(g) * 4]; s.speed = 8 * g + a.speed; s.hand = 1 - g; s.veil = [0.055, 0.075, 0.135, smooth(0.70, 0.98, g)]; s.cloud = smooth(0.5, 1, g); s.shake = g; return s; }
+    const g = (f - C) / (1 - C), s = { ...b } as Frame, p = 1 - Math.pow(1 - g, 3); s.cam = mix3([0, -7.5, -24], b.cam, p); s.look = mix3([0, -26, -96], b.look, p); s.veil = [0.012, 0.013, 0.022, 1 - smooth(0.04, 0.5, g)]; s.cloud = 1 - smooth(0, 0.4, g); s.wall = [0, 1, smooth(0.45, 0.95, g), b.wall![3], b.wall![4]];
+    return s;
+  }
+  if (id === "window") { const s = between(a, b, io(clamp((f - 0.1) / 0.9))); s.wall = [smooth(0.12, 0.96, f), mix(1, 0.35, smooth(0.5, 1, f)), 1, a.wall![3], a.wall![4]]; return s; } // one, then a few, then all of them
+  if (id === "lights") { // up through the cloud into the morning
+    const C = 0.36;
+    if (f < C) { const g = f / C, d = g * g, s = { ...a } as Frame; s.cam = [a.cam[0], a.cam[1] + d * 13, a.cam[2]]; s.look = [a.look[0], a.look[1] + io(g) * 46, a.look[2]]; s.veil = [0.62, 0.47, 0.42, smooth(0.62, 0.98, g)]; s.hand = 1 - g; s.cloud = smooth(0.5, 1, g); return s; }
+    const g = (f - C) / (1 - C), s = { ...b } as Frame, far: V3 = T ? [2.0, 5.0, 21] : [7.5, 4.4, 18.5]; s.cam = bend([0, 0.3, 15], far, b.cam, io(g)); s.look = mix3([0, 3.4, -2], b.look, io(g)); s.up = g > 0.22 ? smooth(0.22, 0.75, g) : 0; s.veil = [0.80, 0.66, 0.56, 1 - smooth(0.0, 0.34, g)]; s.cloud = 1 - smooth(0, 0.4, g); s.speed = 1 + 3 * (1 - g); s.dim = b.dim * g;
+    s.dot = g > 0.12 ? { x: 7.4, y: 0.32, z: -9 + f * 8, side: 0.2, key: "~late" } : OFF; s.run = 9;
     return s;
   }
   if (id === "last") { const s = between(a, b, x); s.dot = null; return s; }

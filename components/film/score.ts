@@ -29,6 +29,8 @@ export function score() {
     thump(k = 1) { if (on) tone(92, 38, 0.6, 0.42 * k); },
     whoosh(k = 1) { if (on) burst(brown, "bandpass", 260, 1500, 1.1, 0.9 * k, 0.6); },
     thunder(k = 1) { if (on) { burst(brown, "lowpass", 260, 60, 3.4, 0.9 * k, 0.12); } },
+    /** a light going on in somebody's window */
+    tick(k = 1) { if (on) tone(1100 + Math.random() * 900, 700, 0.09, 0.012 * k, "triangle"); },
     /** the full stop comes down on the last line */
     land() { if (on) { tone(92, 40, 0.8, 0.5); tone(440, 440, 3.2, 0.07, "sine", 0.03); tone(587.3, 587.3, 3.6, 0.05, "sine", 0.12); tone(880, 880, 4.0, 0.03, "sine", 0.2); } },
     stop() { void c.close(); },
